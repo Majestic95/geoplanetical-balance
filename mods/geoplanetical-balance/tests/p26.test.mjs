@@ -2,6 +2,7 @@
 // monthly people step (iMa) passes the person's sex and the country's GDP per head to it. Kso is taken from both
 // bundles and run with the game's own clamp; the call site is checked in the patched text.
 // Usage: node mods/geoplanetical-balance/tests/p26.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -19,7 +20,7 @@ const fnSrc = (text, name) => {
   return text.slice(s, i + 1);
 };
 const Xo = (e, t, a) => Math.max(t, Math.min(a, e));
-const load = (text) => new Function('Xo', `${fnSrc(text, 'Kso')};return Kso;`)(Xo);
+const load = (text) => new Function('Uo', `${fnSrc(text, 'hWr')};return hWr;`)(Xo);
 const P = load(patched), O = load(original);
 const pct = (x) => (x * 100).toFixed(2) + '%';
 
@@ -46,8 +47,8 @@ check(Math.abs(P(50, 0.7, 0.02, 'm', 50) - P(50, 0.7, 0, 'm', 50) - 0.02) < 1e-1
 check(P(16, 1, 0, 'f', 50) > 0 && P(16, 1, 0, 'f', 50) < 0.001, 'young adults near zero');
 check([...Array(90).keys()].every((i) => P(i + 16, 0.7, 0, 'm', 50) < P(i + 17, 0.7, 0, 'm', 50) || P(i + 17, 0.7, 0, 'm', 50) === 0.92), 'rises with age');
 // Call site.
-const step = fnSrc(patched, 'iMa');
-check(step.includes('Kso(l,s.traits.health,p,s.g,c?.gdpCap)'), 'iMa passes sex and GDP per head');
-check(!fnSrc(original, 'iMa').includes('s.g,c?.gdpCap'), 'original iMa does not');
+const step = fnSrc(patched, 'MAa');
+check(step.includes('hWr(s,i.traits.health,d,i.g,l?.gdpCap)'), 'MAa passes sex and GDP per head');
+check(!fnSrc(original, 'MAa').includes('i.g,l?.gdpCap'), 'original MAa does not');
 console.log(failures ? `${failures} of ${checks} checks failed` : `all ${checks} checks passed`);
 process.exit(failures ? 1 : 0);

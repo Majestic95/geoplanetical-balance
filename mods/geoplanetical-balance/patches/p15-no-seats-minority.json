@@ -7,8 +7,8 @@
     {
       "anchor": "\"minority_government\"",
       "near": 3000,
-      "find": "(l.pct||.5,0,.5)",
-      "replace": "(l.pct??.5,0,.5)"
+      "find": "(s.pct||.5,0,.5)",
+      "replace": "(s.pct??.5,0,.5)"
     }
   ]
 }

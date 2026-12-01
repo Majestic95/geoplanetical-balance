@@ -7,8 +7,8 @@
     {
       "anchor": "reasonId:\"declaration\"",
       "near": 200,
-      "find": "if(!sfe(e,t.key,n,i,r.objective.statusProfileId,a.key))return",
-      "replace": "if(!He(t,\"defense\")||!He(t,\"diplomacy\")||!sfe(e,t.key,n,i,r.objective.statusProfileId,a.key))return"
+      "find": "if(!S6e(e,t.key,o,n,a.objective.statusProfileId,A.key))return",
+      "replace": "if(!ze(t,\"defense\")||!ze(t,\"diplomacy\")||!S6e(e,t.key,o,n,a.objective.statusProfileId,A.key))return"
     }
   ]
 }

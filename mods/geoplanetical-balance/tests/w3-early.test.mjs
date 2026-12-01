@@ -6,6 +6,7 @@
 // it retires as the game does, every fallback to the game's own step, the flag's lifetime, the refusal path, and that
 // the game's a9B (whose body __geobalW3Early follows) is unchanged. End to end: w3.headless.mjs.
 // Usage: node mods/geoplanetical-balance/tests/w3-early.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -31,28 +32,28 @@ const fnSource = (text, name) => {
   throw new Error(`${name}: unbalanced`);
 };
 
-// The game's a9B, which __geobalW3Early follows step by step: a change here needs W3's copy re-checked.
-ok(fnSource(original, 'jTt') === 'function jTt(e,t,a=0){let r=String(t||"");if(!r||!Number.isSafeInteger(a)||a<0)throw new Error("economic-obligation:retirement-input");let o=w3(e,{touchedAccountIds:[]}),n=FTt(e,r,o.open);if(!n)return Object.freeze({retiredCount:0,amountBn:0});let{rows:i,entries:s,amountBn:l}=n;ke(e,{day:a,kind:"economic_obligation_country_retirement",refs:{countryKey:r,retiredCount:i.length,amountBn:l},entries:s});for(let c of i)delete o.open[c.id];return Kne(o),w3(e,{touchedAccountIds:s.map(c=>c.accountId)}),Object.freeze({retiredCount:i.length,amountBn:l})}',
-  "the game's jTt is the body __geobalW3Early follows (unchanged)");
+// The game's gnA, which __geobalW3Early follows step by step: a change here needs W3's copy re-checked.
+ok(fnSource(original, 'gnA') === 'function gnA(e,t,A=0){let a=String(t||"");if(!a||!Number.isSafeInteger(A)||A<0)throw new Error("economic-obligation:retirement-input");let r=yQ(e,{touchedAccountIds:[]}),o=mnA(e,a,r.open);if(!o)return Object.freeze({retiredCount:0,amountBn:0});let{rows:n,entries:i,amountBn:s}=o;_e(e,{day:A,kind:"economic_obligation_country_retirement",refs:{countryKey:a,retiredCount:n.length,amountBn:s},entries:i});for(let l of n)delete r.open[l.id];return CEe(r),yQ(e,{touchedAccountIds:i.map(l=>l.accountId)}),Object.freeze({retiredCount:n.length,amountBn:s})}',
+  "the game's gnA is the body __geobalW3Early follows (unchanged)");
 // The early step calls the helper, which runs the game's own a9B whenever W3 is not taking over.
-ok(patched.includes('id:"finance:economic-obligations"') && patched.includes('run:(e,t)=>__geobalW3Early(e,t,()=>jTt(e.finance,t.country.key,e.day||0))})') &&
-  original.includes('run:(e,t)=>jTt(e.finance,t.country.key,e.day||0)})'), 'the early obligation step goes through __geobalW3Early');
+ok(patched.includes('id:"finance:economic-obligations"') && patched.includes('run:(e,t)=>__geobalW3Early(e,t,()=>gnA(e.finance,t.country.key,e.day||0))})') &&
+  original.includes('run:(e,t)=>gnA(e.finance,t.country.key,e.day||0)})'), 'the early obligation step goes through __geobalW3Early');
 
 // The helpers, from `var __geobalW3Spare` to the hook they precede, and the game's resolver and selection.
-const hs = patched.indexOf('var __geobalW3Spare=null;'), he = patched.indexOf('function G_o(e,t,a){', hs);
+const hs = patched.indexOf('var __geobalW3Spare=null;'), he = patched.indexOf('function TBo(e,t,A){', hs);
 if (hs < 0 || he < hs || he - hs > 3000) throw new Error('W3 early helpers not found');
 const calls = [];
 const gA = x => Math.round(x * 1e8);
 const W = a => a.reduce((t, x) => t + gA(x), 0) / 1e8;
 const o9B = (F, items) => items.flatMap(({ row, units }) => [
   { accountId: row.payer.payableAccountId, side: 'debitBn', units }, { accountId: row.payee.receivableAccountId, side: 'creditBn', units }]);
-const QKA = new Function(`return (${fnSource(original, 'MVe')})`)();
-const E9B = new Function('MVe', 'qTt', 'le', 'Y', `return (${fnSource(original, 'FTt')})`)(QKA, o9B, gA, W);
+const QKA = new Function(`return (${fnSource(original, 'Eut')})`)();
+const E9B = new Function('Eut', 'QnA', 'Be', 'Z', `return (${fnSource(original, 'mnA')})`)(QKA, o9B, gA, W);
 const zt = (F, opts) => { calls.push(['zt', opts.touchedAccountIds.slice()]); return F.economicObligations; };
 const kA = (F, entry) => { calls.push(['ke', entry.kind, entry.refs.countryKey, entry.refs.retiredCount, entry.day]); };
 const n$ = () => { calls.push(['zte']); };
-const a9B = (F, k, d) => { calls.push(['jTt', k, d]); return 'game jTt'; };
-const H = new Function('w3', 'FTt', 'ke', 'Kne', 'MVe', 'jTt', 'Y',
+const a9B = (F, k, d) => { calls.push(['gnA', k, d]); return 'game gnA'; };
+const H = new Function('yQ', 'mnA', '_e', 'CEe', 'Eut', 'gnA', 'Z',
   `${patched.slice(hs, he)};return {Spare0:__geobalW3Spare0,Early:__geobalW3Early,Unspare:__geobalW3Unspare,flag:()=>__geobalW3Spare}`)(zt, E9B, kA, n$, QKA, a9B, W);
 
 // A world: Austria (040) conquered by Switzerland (756, heir), Germany (276) alive; companies and households of each.
@@ -97,7 +98,7 @@ const conquest = { country: '040', heir: '756' };
   const k = calls.find(c => c[0] === 'ke');
   ok(k && k[1] === 'economic_obligation_country_retirement' && k[2] === '040' && k[3] === 6 && k[4] === 40, 'conquest: one ledger entry of the game\'s kind, for the conquered country, on today', JSON.stringify(k));
   const z = calls.filter(c => c[0] === 'zt');
-  ok(z.length === 2 && z[0][1].length === 0 && z[1][1].length === 12 && calls.some(c => c[0] === 'zte'), 'conquest: validation before and after over the touched accounts, caches invalidated, as jTt does');
+  ok(z.length === 2 && z[0][1].length === 0 && z[1][1].length === 12 && calls.some(c => c[0] === 'zte'), 'conquest: validation before and after over the touched accounts, caches invalidated, as gnA does');
   ok(!calls.some(c => c[0] === 'vanilla'), "conquest: the game's step is replaced, not run as well");
   ok(H.flag() === null, 'the flag is cleared after the early steps');
 }
@@ -136,13 +137,13 @@ for (const [what, x, key, extra] of [
 {
   calls.length = 0;
   H.Unspare(world(), '040');
-  ok(calls.length === 1 && calls[0][0] === 'jTt' && calls[0][1] === '040' && calls[0][2] === 40, "refusal: the game's jTt retires the conquered state's rows, today");
+  ok(calls.length === 1 && calls[0][0] === 'gnA' && calls[0][1] === '040' && calls[0][2] === 40, "refusal: the game's gnA retires the conquered state's rows, today");
   calls.length = 0;
   H.Unspare({ day: 3, finance: {} }, '040');
   ok(calls.length === 0, 'refusal without an obligation store: nothing to do');
 }
 // Call site: the flag is set only for a conquest with an heir, and the refusal runs only when W3 refused.
-ok(patched.includes('A=__geobalW3Spare0(r.integration||R==null?null:{country:String(_),heir:String(R)},()=>mWe(e,x));G_o(e,_,p);let __gbW3R=r.integration?null:__geobalW3(e,_,p,R);r.integration||__gbW3R||__geobalW3Unspare(e,_);'),
+ok(patched.includes('D=__geobalW3Spare0(a.integration||R==null?null:{country:String(C),heir:String(R)},()=>dtt(e,P));TBo(e,C,d);let __gbW3R=a.integration?null:__geobalW3(e,C,d,R);a.integration||__gbW3R||__geobalW3Unspare(e,C);'),
   'call site: flag for conquests with an heir only; refusal fallback only when W3 refused');
 
 console.log(failures ? `${failures} of ${checks} checks FAILED` : `${checks}/${checks} checks passed`);

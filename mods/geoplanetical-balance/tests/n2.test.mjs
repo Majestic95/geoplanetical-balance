@@ -1,6 +1,7 @@
 // N2 function test: Iran is OPEC+ quota-exempt in the cartel's member data (sb), and the game's own quota pass (g7Q),
 // sliced from the patched bundle, leaves day-0 quotas unchanged and spares Iran's entitlement in a cut.
 // Usage: node mods/geoplanetical-balance/tests/n2.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -25,7 +26,7 @@ const literal = (text, head) => {
   }
   throw new Error(`${head}: unbalanced`);
 };
-const cartel = text => literal(text, 'var fF={');
+const cartel = text => literal(text, 'var FJ={');
 const P = cartel(patched), V = cartel(original);
 check(P._note.includes('Iran') && /exempt/.test(P._note), "the data note names Iran as quota-exempt");
 check(P.members['364'].exempt === true && V.members['364'].exempt === false, 'Iran (364): exempt in the patch, not in the unmodded data');
@@ -36,12 +37,12 @@ check(others.every(k => JSON.stringify(P.members[k]) === JSON.stringify(V.member
 
 // The game's quota pass on the cartel's own members (countries absent, so only the quota scale runs).
 const fn = text => {
-  const s = text.indexOf('function hNa(');
+  const s = text.indexOf('function z7a(');
   let depth = 0, i = text.indexOf('{', s);
   for (; i < text.length; i++) { if (text[i] === '{') depth++; else if (text[i] === '}' && --depth === 0) break; }
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
   const UDB = B => { let b = 0, c = 0; for (const k of B.members) { b += B.entitlement.get(k) || 0; c += (B.entitlement.get(k) || 0) * 1.2; } return { sumBase: b, sumCeil: c }; };
-  return new Function('yNa', 'Lp', 'zS', 'zZ', 'XDe', 'Vme', 'uNa', '_ht', 'N3o', 'PAe', 'Sht', 'G3o', 'aNa', `return (${text.slice(s, i + 1)})`)(
+  return new Function('j7a', 'I2', 'AI', 'tne', 'ott', 'Vme', 'L7a', 'mGt', 'U1o', 'PAe', 'EGt', 'L1o', '_7a', `return (${text.slice(s, i + 1)})`)(
     UDB, clamp, () => null, () => 0, () => 0, () => false, () => 1, () => 1, 1, 0, () => 0, 1, 30);
 };
 const world = (data, target) => {

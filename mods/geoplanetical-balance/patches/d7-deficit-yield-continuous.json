@@ -7,8 +7,8 @@
     {
       "anchor": "_glut||0)*1.5",
       "near": 200,
-      "find": "Math.max(0,o-n-6)*.12",
-      "replace": "Math.max(0,o-n)*.12"
+      "find": "Math.max(0,r-o-6)*.12",
+      "replace": "Math.max(0,r-o)*.12"
     }
   ]
 }

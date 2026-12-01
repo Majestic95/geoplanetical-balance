@@ -2,17 +2,18 @@
 // Minified names in comments are those of build 26296134; the code and strings use the current build's names.
 // built bundle and runs them with stubs for the game's pgA (project quote) and $3Q (project start), recording the
 // terms each receives. Usage: node mods/geoplanetical-balance/tests/c1.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { workspaceBuild as pinnedBuild, buildAll, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
 
 const text = buildAll(pinnedBuild(), loadMods(MODS_DIR, { only: ['geoplanetical-balance'] })).get('simulation-worker.bundle.js').text;
-const at = text.indexOf('Tt("finance.startCorporateInvestment"');
-const vStart = text.indexOf('validate(e,t,a){', at);
-const aEnd = text.indexOf('}})', text.indexOf('apply(e,t,a){', vStart)) + 1;
+const at = text.indexOf('_t("finance.startCorporateInvestment"');
+const vStart = text.indexOf('validate(e,t,A){', at);
+const aEnd = text.indexOf('}})', text.indexOf('apply(e,t,A){', vStart)) + 1;
 if (at < 0 || vStart < 0 || aEnd <= vStart || aEnd - vStart > 2000) throw new Error('verb not found in the patched bundle');
 const calls = [];
-const verb = new Function('Bde', 'VYa', `return {${text.slice(vStart, aEnd)}};`)(
-  (A, terms) => { calls.push({ fn: 'Bde', terms }); return { ok: true }; },
+const verb = new Function('ghe', 'U9a', `return {${text.slice(vStart, aEnd)}};`)(
+  (A, terms) => { calls.push({ fn: 'ghe', terms }); return { ok: true }; },
   (A, actor, terms) => { calls.push({ fn: 'uUQ', terms }); return { ok: true }; },
 );
 
@@ -30,6 +31,7 @@ for (const [label, co] of [['private', priv], ['no ownership record', noOwn]]) {
   const A = world({ [co.id]: co });
   check(verb.validate(A, B, Q(co.id)) === true, `${label}: validate passes when the quote is ok`);
   check(calls[0]?.terms?.requireProfitable === true, `${label}: validate asks pgA for a profitable route`);
+  check(calls[0]?.terms?.companyId === co.id && calls[0].terms.costBn === 1, `${label}: the player's own terms are passed on (not the company record)`);
   verb.apply(A, B, Q(co.id));
   check(calls[1]?.fn === 'uUQ' && calls[1].terms.requireProfitable === true, `${label}: apply uses the same terms`);
 }

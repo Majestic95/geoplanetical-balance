@@ -5,10 +5,10 @@
   "bundle": "simulation-worker.bundle.js",
   "edits": [
     {
-      "anchor": "l.backlog>0?120:0",
+      "anchor": ".backlog>0?120:0",
       "near": 200,
-      "find": "l.backlog=Math.max(0,d+(p-y)),",
-      "replace": "l.backlog=Math.max(0,d+(p-y)),s===\"fiscal\"&&Number.isFinite(l.baseline?.backlog)&&Number.isFinite(o)&&(l.backlog-=.03*Math.max(0,l.backlog-l.baseline.backlog*o)),"
+      "find": "c.backlog=Math.max(0,E+(B-m)),",
+      "replace": "c.backlog=Math.max(0,E+(B-m)),l===\"fiscal\"&&Number.isFinite(c.baseline?.backlog)&&Number.isFinite(n)&&(c.backlog-=.03*Math.max(0,c.backlog-c.baseline.backlog*n)),"
     }
   ]
 }

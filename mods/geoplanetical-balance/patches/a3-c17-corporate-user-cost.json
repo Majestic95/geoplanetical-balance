@@ -7,14 +7,14 @@
     {
       "anchor": "\"business-structures:catalog\"",
       "near": 4800,
-      "find": "function Fra(e){let t=Number(e?.bondRate),a=Number(e?.inflExp);return",
-      "replace": "function __geobalRealRates(A){let B=Number(A?.bondRate),Q=Number(A?.inflExp),P=Number(A?.policyRate);if(!Number.isFinite(B)||!Number.isFinite(Q))return null;let H=A?.policyRate!=null&&Number.isFinite(P),L=Math.max(.25,P+2.4),w=.3+.5*Math.max(0,Math.min(1,(B-P-1)/4));return{s:(B-Q)/100,c:((H?(1-w)*L+w*B:B)-Q)/100,c1:((H?.7*L+.3*B:B)-Q)/100}}function __geobalC0(U,R){return U.v===2?U.c0:U.c0+R.c-R.c1}function Fra(e){let U=e?.geobalUserCost0,R=U&&__geobalRealRates(e);if(R)return Math.max(0,U.s1+R.c-__geobalC0(U,R));let t=Number(e?.bondRate),a=Number(e?.inflExp);return"
+      "find": "function xvA(e){let t=Number(e?.bondRate),A=Number(e?.inflExp);return",
+      "replace": "function __geobalRealRates(A){let B=Number(A?.bondRate),Q=Number(A?.inflExp),P=Number(A?.policyRate);if(!Number.isFinite(B)||!Number.isFinite(Q))return null;let H=A?.policyRate!=null&&Number.isFinite(P),L=Math.max(.25,P+2.4),w=.3+.5*Math.max(0,Math.min(1,(B-P-1)/4));return{s:(B-Q)/100,c:((H?(1-w)*L+w*B:B)-Q)/100,c1:((H?.7*L+.3*B:B)-Q)/100}}function __geobalC0(U,R){return U.v===2?U.c0:U.c0+R.c-R.c1}function xvA(e){let U=e?.geobalUserCost0,R=U&&__geobalRealRates(e);if(R)return Math.max(0,U.s1+R.c-__geobalC0(U,R));let t=Number(e?.bondRate),A=Number(e?.inflExp);return"
     },
     {
       "anchor": "\"CGE omitted its transport allocation receipt\"",
       "near": 1500,
-      "find": "t&&(zra(l,o),Yra(l,o),MPe(l));",
-      "replace": "t&&(zra(l,o),Yra(l,o),MPe(l),o>=365&&(R=>{if(!R)return;let U=l.geobalUserCost0;U==null?l.geobalUserCost0={s1:Math.max(0,R.s),c0:R.c,v:2}:U.v!==2&&(U.c0=__geobalC0(U,R),U.v=2)})(__geobalRealRates(l)));"
+      "find": "t&&(NvA(s,r),OvA(s,r),CTe(s));",
+      "replace": "t&&(NvA(s,r),OvA(s,r),CTe(s),r>=365&&(R=>{if(!R)return;let U=s.geobalUserCost0;U==null?s.geobalUserCost0={s1:Math.max(0,R.s),c0:R.c,v:2}:U.v!==2&&(U.c0=__geobalC0(U,R),U.v=2)})(__geobalRealRates(s)));"
     }
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "id": "en13-break-even-hint",
+  "finding": "EN13",
+  "effect": "A site's explanation says the break-even price is an estimate that no one pays. English and French only; the other 16 languages keep the old text.",
+  "bundle": "app.bundle.js",
+  "edits": [
+    {
+      "anchor": "\"rf.lossHint\":\"Le prix net est inf\\xE9rieur a",
+      "near": 40,
+      "find": "\"rf.lossHint\":\"Le prix net est inf\\xE9rieur au seuil de rentabilit\\xE9. Le site continue de produire.\"",
+      "replace": "\"rf.lossHint\":\"Le prix net est inf\\xE9rieur au seuil de rentabilit\\xE9 estim\\xE9. Le site reste en service ; cette estimation n\\u2019est factur\\xE9e \\xE0 personne.\""
+    },
+    {
+      "anchor": "\"rf.lossHint\":\"The net price is below the bre",
+      "near": 40,
+      "find": "\"rf.lossHint\":\"The net price is below the break-even price. The site is still producing.\"",
+      "replace": "\"rf.lossHint\":\"The net price is below the estimated break-even price. The site stays online; the estimate is not a cost anyone pays.\""
+    }
+  ]
+}

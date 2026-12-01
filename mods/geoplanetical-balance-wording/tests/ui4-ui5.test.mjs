@@ -4,6 +4,7 @@
 // entry appears once in English and French, the old text is gone, nothing else in the bundle moved, and the panel code
 // still reads the same keys.
 // Usage: node mods/geoplanetical-balance-wording/tests/ui4-ui5.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -45,7 +46,7 @@ let restored = patched;
 for (const p of wording.patches) for (const e of p.edits) restored = restored.replace(e.replace, () => e.find);
 check(restored.includes(original), 'undoing the wording edits gives back the original bundle');
 // The panel still reads the same keys (no code change).
-for (const k of ['o("security.verdict.balanced")', 'o("security.verdict.balanced.help")', 'q2(r.crime.clearedLastMonthPer100k)'])
+for (const k of ['o("security.verdict.balanced")', 'o("security.verdict.balanced.help")', 'xf(r.crime.clearedLastMonthPer100k)'])
   check(patched.includes(k) && original.includes(k), `panel code unchanged: ${k}`);
 
 console.log(failures ? `${failures} of ${checks} checks failed` : `all ${checks} checks passed`);

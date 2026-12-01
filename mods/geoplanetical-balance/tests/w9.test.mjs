@@ -1,9 +1,12 @@
-// W9 function test: the monthly AI defence budget (err, holding `aiBudgetAnchor||=`) lowers its target at war by
+// W9 function test: the monthly AI defence budget (BPa, holding `aiBudgetAnchor||=`) lowers its target at war by
 // 0.4 x the larger of two danger ramps (fiscal pressure 0.7 -> 1, public debt 80 -> 100% of GDP), applied to the
 // target outside the anchored desire delta, so it bites at the first review and vanishes when the danger passes.
-// err and the patch's helpers are taken from the bundles; the environment, desire (Tko), fiscal state (Zn), budget
-// object and its setters are stubbed, and A2 (the budget commit) records the new defence line.
+// BPa and the patch's helpers are taken from the bundles; the environment, desire (Hgo), fiscal state (Un), budget
+// object and its setters are stubbed, and aB (the budget commit) records the new defence line. Since game 1.2.0 the
+// budget moves only once the country has a force plan (first review on day 91) or an anchor, so the test country
+// carries a force-plan strategy.
 // Usage: node mods/geoplanetical-balance/tests/w9.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -22,17 +25,17 @@ const enclosing = (text, needle) => {
   return text.slice(s, i + 1);
 };
 const fnSrc = (text, name) => enclosing(text, `function ${name}(`);
-check(original.includes('-(e.atWar?0:a*.8)}') && patched.includes('-(e.atWar?0:a*.8)}'), 'the desire function itself is unchanged');
-// err's free names, by their call shapes in its body.
+check(original.includes('-(e.atWar?0:A*.8)}') && patched.includes('-(e.atWar?0:A*.8)}'), 'the desire function itself is unchanged');
+// BPa's free names, by their call shapes in its body.
 const load = (text) => {
   const src = enclosing(text, 'aiBudgetAnchor||=');
   const name = /function ([\w$]+)\(/.exec(src)[1];
   const pick = (re) => re.exec(src)[1];
   const ids = {
-    ctx: pick(/,s=([\w$]+)\(e\);/), unc: pick(/if\(e\.playerControlsGovernment\(l\)\)\{[^}]*\}if\(o&&!o\.has\(String\(l\.key\)\)\|\|!([\w$]+)\(l\)/),
-    env: pick(/let c=([\w$]+)\(e,l,s\);/), seen: pick(/;([\w$]+)\(e,l,c\.rivalArms\)/), desire: pick(/let u=([\w$]+)\(l,c,/),
-    zn: pick(/,([\w$]+)\(l\)\.pressure\);/), ke: pick(/let d=([\w$]+)\(l\.spend\?\.mil\)/), bud: pick(/h=([\w$]+)\(l\),g=/),
-    set: pick(/g=([\w$]+)\(([\w$]+)\.mil,/), tbl: pick(/g=[\w$]+\(([\w$]+)\.mil,/), commit: pick(/v\|\|([\w$]+)\(e,l,h,/),
+    ctx: pick(/,i=([\w$]+)\(e\);/), unc: pick(/if\(r&&!r\.has\(String\(s\.key\)\)\|\|!([\w$]+)\(s\)\|\|!s\.forces\)continue/),
+    env: pick(/let l=([\w$]+)\(e,s,i\);/), seen: pick(/if\(([\w$]+)\(e,s,l\.rivalArms\)/), desire: pick(/let c=([\w$]+)\(s,l,/),
+    zn: pick(/,([\w$]+)\(s\)\.pressure\);/), ke: pick(/let u=([\w$]+)\(s\.spend\?\.mil\)/), bud: pick(/Q=([\w$]+)\(s\),m=/),
+    set: pick(/m=([\w$]+)\(([\w$]+)\.mil,/), tbl: pick(/m=[\w$]+\(([\w$]+)\.mil,/), commit: pick(/f\|\|([\w$]+)\(e,s,Q,/),
   };
   const helpers = text.includes('function __geobalW9(') ? fnSrc(text, '__geobalW9') : '';
   return (state) => new Function(...Object.values(ids), '__geobalW8',
@@ -44,7 +47,7 @@ const load = (text) => {
 };
 const P = load(patched), O = load(original);
 const sim = (c) => ({ countries: new Map([[c.key, c]]), playerControlsGovernment: () => false });
-const country = (atWar, debtRatio) => ({ key: 'X', atWar, debtRatio, spend: { mil: 3 }, forces: {} });
+const country = (atWar, debtRatio) => ({ key: 'X', atWar, debtRatio, spend: { mil: 3 }, forces: { forcePlan: { strategy: {} } } });
 // One monthly step: period 91 days (one quarter) makes the closing share exactly f = .07 (competence 0).
 const step = (L, c, state) => { L(state)(sim(c), 91); return c.spend.mil; };
 const near = (a, b, tol = 1e-9) => Math.abs(a - b) < tol;

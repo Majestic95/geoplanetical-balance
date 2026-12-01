@@ -7,8 +7,8 @@
     {
       "anchor": "[\"embassyOpening\",\"sanctionRelief\"].includes(",
       "near": 400,
-      "find": "n.from.personId===t.personId&&n.to.personId===a.personId&&m4e(n)===o",
-      "replace": "n.from.personId===t.personId&&(r===\"lawSupport\"&&a.partyId?n.to.partyId===a.partyId:n.to.personId===a.personId)&&m4e(n)===o"
+      "find": "o.from.personId===t.personId&&o.to.personId===A.personId&&s7e(o)===r",
+      "replace": "o.from.personId===t.personId&&(a===\"lawSupport\"&&A.partyId?o.to.partyId===A.partyId:o.to.personId===A.personId)&&s7e(o)===r"
     }
   ]
 }

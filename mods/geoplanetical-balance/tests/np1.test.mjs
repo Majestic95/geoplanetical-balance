@@ -1,10 +1,12 @@
-// NP1 function test: runs the real snap legislative election (Oee, with the game's cooldown xfo and P3's guards) from
+// NP1 function test: runs the real snap legislative election (H6e/spa with the game's dissolution check eKt, which holds
+// the 1.1.3 cooldown, and P3's guards; names of build 27016717) from
 // the patched and the original bundle, on the P3 test's harness (the game's own calendar and constants, stubs for the
 // election itself). Checks that the player's snap election is exempt from the 1.1.3 dissolution cooldown once the same
 // caretaker government has lasted 60 days on P3's watch (the AI's deadlock rule), and not before; that the refusal
 // notice gives the day the exemption opens; that formed governments, other causes and AI countries keep the cooldown;
 // and that the no-confidence notice no longer claims an election the cooldown refuses.
 // Usage: node mods/geoplanetical-balance/tests/np1.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -17,31 +19,31 @@ const slice = (text, from, to) => {
   if (a < 0 || b < 0 || b - a > 20000) throw new Error(`cannot slice ${from} .. ${to}`);
   return text.slice(a, b);
 };
-for (const t of ['var o1=Date.UTC(2026,0,1),', 'var Cj=864e5,', 'kj=e=>Math.max(0,Math.trunc(Number(e)||0));function J1(']) {
+for (const t of ['var Ac=Date.UTC(2026,0,1),', 'var ay=864e5,', 'EX=e=>Math.max(0,Math.trunc(Number(e)||0));function w0(']) {
   if (!original.includes(t)) throw new Error(`calendar constant changed: ${t}`);
 }
 // The game's calendar and constants, from the bundle (identical in both texts).
-const game = text => 'const o1=Date.UTC(2026,0,1),Cj=864e5,kj=e=>Math.max(0,Math.trunc(Number(e)||0));' +
-  `${slice(text, 'function J1(', 'function fr(')}${slice(text, 'function fr(', 'function ')}` +
-  `${slice(text, 'function hI(', 'function ')}${slice(text, 'function p1(', 'function ')}` +
-  `${slice(text, 'var wWo=', 'function kWo(')}${text.includes('function __geobalMonthsRaw(') ? slice(text, 'function __geobalMonthsRaw(', 'function AWo(') : ''}${slice(text, 'function AWo(', 'function RWo(')}`;
-const stubsDecl = 'const {gB:st,yw:xn,IS:xee,RIQ:EGa,D1:I0,al:rk,uJ:vO,z:H,W7:yw,tS:gF}=stubs;';
-const load = text => new Function('stubs', `${stubsDecl}${game(text)}${slice(text, 'function KGa(', 'function Oee(')}${slice(text, 'function Oee(', 'function xGa(')}` +
-  'return {snap:Oee,Fg:fr,T1C:AWo,o5:hI};')(stubs);
+const game = text => 'const Ac=Date.UTC(2026,0,1),ay=864e5,EX=e=>Math.max(0,Math.trunc(Number(e)||0));' +
+  `${slice(text, 'function w0(', 'function na(')}${slice(text, 'function na(', 'function ')}` +
+  `${slice(text, 'function RC(', 'function ')}${slice(text, 'function Dd(', 'function ')}` +
+  `${slice(text, 'var wPo=', 'function RPo(')}${text.includes('function __geobalMonthsRaw(') ? slice(text, 'function __geobalMonthsRaw(', 'function DPo(') : ''}${slice(text, 'function DPo(', 'function xPo(')}`;
+const stubsDecl = 'const {gt,Qn,se,V,Lle,zl,tD,fG,gw}=stubs;';
+// From the reform-freeze check (zZe) to the presidential call (lpa): zZe, W6e, Kao, NP1's helper, eKt, P3's helper,
+// H6e, ipa, spa. The call is H6e (spa's ok), the Assembly panel's check is eKt.
+const load = text => new Function('stubs', `${stubsDecl}${game(text)}${slice(text, 'function zZe(', 'function lpa(')}` +
+  'return {snap:(e,t,o)=>H6e(e,t,o),check:eKt,Fg:na,T1C:DPo,o5:RC};')(stubs);
 
 const events = [];
-let frozen = false;
 const stubs = {
-  gB: B => B?.pol?.institutionState || null,
-  yw: B => B?.pol?.institutionState?.government || null,
-  IS: () => frozen,
-  RIQ: (A, B, kind) => events.push({ type: 'politics.snap_election_rejected', payload: { reason: 'reform_freeze', kind } }),
-  D1: () => false,
-  al: () => {},
-  uJ: () => ({ shares: {} }),
-  z: (A, type, payload) => events.push({ type, payload }),
-  W7: (A, B, Q) => Math.max(B, Math.min(Q, A)),
-  tS: (s = 'info') => ({ category: 'politique', severity: s }),
+  gt: B => B?.pol?.institutionState || null,
+  Qn: B => B?.pol?.institutionState?.government || null,
+  se: (A, B) => A.playerKey === B?.key,
+  V: (A, type, payload) => events.push({ type, payload }),
+  Lle: (s = 'info') => ({ category: 'politique', severity: s }),
+  zl: () => null,
+  tD: () => {},
+  fG: () => null,
+  gw: (A, B, Q) => Math.max(B, Math.min(Q, A)),
 };
 const P = load(patched), O = load(original);
 const { Fg, T1C } = P;
@@ -96,6 +98,29 @@ const watch = since => ({ governmentId: 'g1', sinceDay: since });
   check(run(P, g0) === false && last().payload.untilDay === D + 60, 'patched: watch of an earlier government ignored', JSON.stringify(last()));
   const f = cw({ status: 'formed', watch: watch(D - 300) });
   check(run(P, f) === false && last().payload.reason === 'dissolution_cooldown' && last().payload.untilDay === D + 265, 'patched: formed government keeps the cooldown and its date', JSON.stringify(last()));
+  // The Assembly panel reads the same check (eKt, default cause "player").
+  const w60 = cw({ status: 'caretaker', watch: watch(D - 60) });
+  const c59 = P.check(p.A, p.B), c60 = P.check(w60.A, w60.B);
+  check(c59.ok === false && c59.reason === 'dissolution_cooldown' && c59.untilDay === D + 1 && c60.ok === true, 'panel check: refused at 59 caretaker days (until tomorrow), open at 60', `${JSON.stringify(c59)} ${JSON.stringify(c60)}`);
+}
+// an electoral-reform freeze ending after the caretaker exemption opens (but before the cooldown
+// ends): the game's check reports the cooldown (it ends later), so the date given must be the freeze's end, not the
+// caretaker opening, or the call is refused again on that day (reason reform_freeze).
+{
+  const rz = () => { const w = cw({ status: 'caretaker', watch: watch(D - 59) }); w.B.pol._lastElectoralReformDay = D - 150; return w; };
+  const F = Fg(D - 150, 6), w = rz();
+  check(F > D + 1 && F < D + 265, 'setup: the freeze ends after the caretaker opening (D+1) and before the cooldown (D+265)', String(F - D));
+  const c = P.check(w.A, w.B);
+  check(c.ok === false && c.reason === 'dissolution_cooldown' && c.untilDay === F, 'panel check: the date given is the end of the reform freeze', JSON.stringify(c));
+  const r = rz();
+  check(run(P, r) === false && last().payload.untilDay === F, 'call notice: the same date', JSON.stringify(last()));
+  const w1 = rz(); w1.A.day = D + 1;
+  const c1 = P.check(w1.A, w1.B);
+  check(c1.ok === false && c1.reason === 'reform_freeze' && c1.untilDay === F, 'the day the caretaker exemption opens, the game refuses for the freeze until that same date', JSON.stringify(c1));
+  const wf = rz(); wf.A.day = F;
+  check(P.check(wf.A, wf.B).ok === true, 'on the date given the dissolution is allowed', JSON.stringify(P.check(wf.A, wf.B)));
+  const o = rz();
+  check(O.check(o.A, o.B).untilDay === D + 265, 'original: the cooldown end', JSON.stringify(O.check(o.A, o.B)));
 }
 {
   const nc = cw({ status: 'caretaker', watch: watch(D - 60) });
@@ -111,12 +136,14 @@ const watch = since => ({ governmentId: 'g1', sinceDay: since });
 }
 // The no-confidence notice: electionCalled is false when the cooldown would refuse the election.
 {
-  const a = patched.indexOf('electionCalled:g&&!xfo(e,t,"no_confidence")'), anchor = patched.indexOf('`${a.id}:caretaker`');
-  check(a > anchor && a - anchor < 1500, 'patched notice expression sits in the no-confidence step');
+  const a = patched.indexOf('electionCalled:m&&!(Kao(t)>(e.day||0))'), anchor = patched.indexOf('{cause:"no_confidence"}');
+  check(a > 0 && anchor > a && anchor - a < 1500, 'patched notice expression sits in the no-confidence step, before its election call');
   const expr = patched.slice(a + 'electionCalled:'.length, patched.indexOf(',governingPartyId:', a));
-  const f = new Function('xfo', `return (e,t,g)=>(${expr})`);
-  check(f(() => true)({}, {}, true) === false && f(() => false)({}, {}, true) === true && f(() => false)({}, {}, false) === false, 'electionCalled = intent and not refused by the cooldown');
-  check(original.includes('electionCalled:g,governingPartyId:'), 'original reports the intent only');
+  const f = new Function('Kao', `return (e,t,m)=>(${expr})`);
+  const D0 = { day: 400 };
+  check(f(() => 500)(D0, {}, true) === false && f(() => 300)(D0, {}, true) === true && f(() => null)(D0, {}, true) === true &&
+    f(() => 400)(D0, {}, true) === true && f(() => 500)(D0, {}, false) === false, 'electionCalled = intent and not refused by the cooldown');
+  check(original.includes('electionCalled:m,governingPartyId:'), 'original reports the intent only');
 }
 console.log(failures ? `${failures} of ${checks} checks failed` : `all ${checks} checks passed`);
 process.exit(failures ? 1 : 0);

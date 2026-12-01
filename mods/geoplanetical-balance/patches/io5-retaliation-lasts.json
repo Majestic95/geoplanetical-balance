@@ -7,7 +7,7 @@
     {
       "anchor": "legalBasis:\"retaliation\",causeDisputeId",
       "near": 100,
-      "find": "durationDays:oGo,legalBasis:\"retaliation\"",
+      "find": "durationDays:nPo,legalBasis:\"retaliation\"",
       "replace": "durationDays:null,legalBasis:\"retaliation\""
     }
   ]

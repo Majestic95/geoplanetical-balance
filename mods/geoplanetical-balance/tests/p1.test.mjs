@@ -6,6 +6,7 @@
 // 30-day cooldown and its boundary, the game's give-back for bills without a recorded deposit, malformed fields, and
 // that everything else matches the original. Minified names in comments are those of build 26346311; the code and strings use the current build's names.
 // Usage: node mods/geoplanetical-balance/tests/p1.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -20,9 +21,11 @@ const slice = (text, from, to) => {
   return text.slice(a, b);
 };
 // The game's helpers, from the bundle: SS (clamp), w3 (procedure states), mvA, yH (deposit share 0.45, cap 7), LBB.
-const helpers = text => `${slice(text, 'var Eee=', 'function Uht(')}${slice(text, 'var VOe=', 'function O5t(')}`;
-const load = text => new Function('stubs', `const {mQ:Ra,XQB:Uht,Ww:ed,Xw:fo,eZ:Boe,Lg:to,_0:S3,D6:n1,T:H,qQ:Ba,xrA:f3e,Eg:or,WQB:Ree,NrA:p3e,u4:ny}=stubs;${helpers(text)}` +
-  `${slice(text, 'function S8(', 'function bGa(')}${slice(text, 'function bGa(', 'function SGa(')}return {submit:S8,withdraw:bGa,deposit:x5t};`);
+// Build 27016717: submission Ph, withdrawal J2a, deposit vRt; the game added a technology cap (R6e), party lines (zse)
+// and the player lookup q(e), stubbed below as the old inline behaviour.
+const helpers = text => `${slice(text, 'var Fle=', 'function Y_t(')}${slice(text, 'var wVe=', 'function SRt(')}`;
+const load = text => new Function('stubs', `const {mQ:fA,XQB:Y_t,Ww:iu,Xw:tr,eZ:S1e,Lg:lr,_0:BB,D6:Cd,T:V,qQ:$t,xrA:L6e,Eg:da,WQB:U6e,NrA:z6e,u4:Gg,R6e,zse,q}=stubs;${helpers(text)}` +
+  `${slice(text, 'function Ph(', 'function J2a(')}${slice(text, 'function J2a(', 'function Z2a(')}return {submit:Ph,withdraw:J2a,deposit:vRt};`);
 
 const events = [];
 let seq = 0;
@@ -42,6 +45,9 @@ const stubs = {
   WQB: () => ({ passes: true }),
   NrA: () => ({ decreedResolution: true }),
   u4: (A, B) => Object.assign({}, A, B),
+  R6e: () => null,
+  zse: (t, kind, partyId, day) => (kind === 'party' ? { [partyId]: { lineId: 'support', setDay: day } } : {}),
+  q: A => A.player,
 };
 const P = load(patched)(stubs), O = load(original)(stubs);
 
@@ -144,7 +150,7 @@ for (const day of [0, 1, 400]) {
 // the deposit left after n days is given back and the result is the never-submitted path minus 2 at any n (d is the
 // change in law x, so the law approval change).
 {
-  const rate = Number(/[,;]C5t=([\d.]+),/.exec(original)?.[1]);
+  const rate = Number(/[,;]jPt=([\d.]+),/.exec(original)?.[1]);
   check(rate === 0.06, 'approval response rate read from the bundle', `${rate}`);
   for (const d of [-100, -10, 4, 20]) for (const n of [0, 1, 7, 30, 365]) {
     const w = world({ day: 100 });

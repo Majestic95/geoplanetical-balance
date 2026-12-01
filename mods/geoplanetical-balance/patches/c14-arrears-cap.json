@@ -7,8 +7,8 @@
     {
       "anchor": "\"economic_obligation_cap\"",
       "near": 400,
-      "find": "if(m>p){let h=m-Math.floor(.9*p),g=c.filter(v=>i[v.id]===v).slice(0,h);",
-      "replace": "if(m>p){let h=m-Math.floor(.9*p),g=c.filter(v=>i[v.id]===v&&v.remainingBn<a).slice(0,h),hc=r??4*p;if(m-g.length>hc){let k=new Set(g);g=g.concat(c.filter(v=>i[v.id]===v&&!k.has(v)).sort((x,y)=>x.remainingBn-y.remainingBn||Wpr(x,y)).slice(0,m-g.length-Math.floor(.9*hc)))}"
+      "find": "if(E>d){let Q=E-Math.floor(.9*d),m=l.filter(f=>n[f.id]===f).slice(0,Q);",
+      "replace": "if(E>d){let Q=E-Math.floor(.9*d),m=l.filter(f=>n[f.id]===f&&f.remainingBn<A).slice(0,Q),hc=a??4*d;if(E-m.length>hc){let k=new Set(m);m=m.concat(l.filter(f=>n[f.id]===f&&!k.has(f)).sort((x,y)=>x.remainingBn-y.remainingBn||kWa(x,y)).slice(0,E-m.length-Math.floor(.9*hc)))}"
     }
   ]
 }

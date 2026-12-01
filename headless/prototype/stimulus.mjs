@@ -7,7 +7,7 @@
 //
 // Tests file: an ES module exporting `tests = [{ id, preDays = 0, days, pick, perturb, measure, check }]`. `pick`,
 // `perturb` and `measure` are async function bodies evaluated in the simulation bundle's scope (game functions by
-// their minified names; `Ogr.sim` is the world; `P` is what `pick` returned). They must return JSON values.
+// their minified names; `V$a.sim` is the world; `P` is what `pick` returned). They must return JSON values.
 // Usage: node --max-old-space-size=6000 headless/prototype/stimulus.mjs <tests.mjs> [--unmodded] [--jobs 2]
 //          [--only id,id] [--seed 12345] [--player 756]
 import { Worker } from 'node:worker_threads';
@@ -50,8 +50,8 @@ async function world(label) {
   };
   await req('session.boot', { playerKey: opt('--player', '756'), savePayload: null, seed: Number(opt('--seed', '12345')),
     gameplayRules: { aiNuclearFirstUse: false, newPandemicEmergence: 'off', naturalDisasters: 'normal', aiWarDeclarations: true, worldBellicosity: 'normal' } });
-  const ok = await run('return !!(Ogr && Ogr.sim && Ogr.sim.countries?.size > 0)');
-  if (!ok) throw new Error('session host Ogr.sim not found: update the host name for this build');
+  const ok = await run('return !!(V$a && V$a.sim && V$a.sim.countries?.size > 0)');
+  if (!ok) throw new Error('session host V$a.sim not found: update the host name for this build');
   return { advance: async d => { if (d > 0) await req('clock.advanceDays', { days: d }); }, run, end: () => w.terminate() };
 }
 

@@ -7,8 +7,8 @@
     {
       "anchor": "administrativeBurden01*.24",
       "near": 1200,
-      "find": "+Kv(e.targetFragility)*.28:-2,",
-      "replace": "+Kv(e.targetFragility)*.28-(a?.atWar?.35:0):-2,"
+      "find": "+Eb(e.targetFragility)*.28:-2,",
+      "replace": "+Eb(e.targetFragility)*.28-(A?.atWar?.35:0):-2,"
     }
   ]
 }

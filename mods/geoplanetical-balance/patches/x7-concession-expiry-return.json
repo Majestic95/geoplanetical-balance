@@ -6,8 +6,8 @@
   "edits": [
     {
       "anchor": "\"space.contract.expired\"",
-      "find": "let o=xP(e,a.buyerRef)?BVe(e,a):0;a.reservationId&&hu(e,a.reservationId),",
-      "replace": "let o=xP(e,a.buyerRef)?BVe(e,a):0;if(a.kind===\"concession\"){let s=e.space.sites.get(a.concessionSiteId);s&&(s.operatorId=a.previousOperatorId||s.legalOwnerOperatorId)}a.reservationId&&hu(e,a.reservationId),"
+      "find": "let a=BI(e,A.buyerRef),r=a?zut(e,A):0;A.reservationId&&E0(e,A.reservationId),",
+      "replace": "let a=BI(e,A.buyerRef),r=a?zut(e,A):0;if(A.kind===\"concession\"){let s=e.space.sites.get(A.concessionSiteId);s&&(s.operatorId=A.previousOperatorId||s.legalOwnerOperatorId)}A.reservationId&&E0(e,A.reservationId),"
     }
   ]
 }

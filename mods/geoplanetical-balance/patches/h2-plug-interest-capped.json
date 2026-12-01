@@ -6,8 +6,8 @@
   "edits": [
     {
       "anchor": "household-income:baseline:",
-      "find": "?Math.max(0,o-n*r):0;return Math.max(0,a*r-i)}",
-      "replace": "?Math.max(0,o)-Math.max(0,n)*r:0;return Math.max(0,a*r-i)}"
+      "find": "?Math.max(0,r-o*a):0;return Math.max(0,A*a-n)}",
+      "replace": "?Math.max(0,r)-Math.max(0,o)*a:0;return Math.max(0,A*a-n)}"
     }
   ]
 }

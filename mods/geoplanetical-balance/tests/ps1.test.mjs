@@ -1,6 +1,7 @@
 // PS1 function test: the sickness-claims index (Bb, health.social.sicknessClaimsIndex) from the patched and the original
 // bundle, evaluated as the game's own expression with stubbed health state, and compared with the L2 hours formula.
 // Usage: node mods/geoplanetical-balance/tests/ps1.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -15,12 +16,13 @@ const expr = text => {
   const i = text.indexOf('sicknessClaimsIndex:'), j = text.indexOf(',.4,3)', i);
   if (i < 0 || j < 0 || j - i > 600) throw new Error('sickness-claims expression not found');
   const src = text.slice(i + 'sicknessClaimsIndex:'.length, j + ',.4,3)'.length);
-  return new Function('ame', 'Ur', 'Bh', `return t=>${src}`)(clamp, Ng, pn);
+  return new Function('qye', 'Ia', 'Op', `return t=>${src}`)(clamp, Ng, pn);
 };
 const hours = text => {
-  const i = text.indexOf('t.sickDaysPer100kYear=f,t.laborHoursIndex=vn('), j = text.indexOf(',.94,1.015)', i);
+  const i = text.indexOf('t.sickDaysPer100kYear=f;let g=co(1-Ia(t.nutrition?.essentialServiceIndex,1),0,1);t.laborHoursIndex=co('), j = text.indexOf(',.94,1.015)', i);
   if (i < 0 || j < 0 || j - i > 600) throw new Error('labour-hours expression not found');
-  return new Function('vn', 'Ur', 'pYt', 'Bh', `return (t,f,e)=>{${text.slice(i, j + ',.94,1.015)'.length)};return t.laborHoursIndex}`)(clamp, Ng, A => A.gambling ?? 0, pn);
+  // 1.2.0's hunger term (bjr * g * VAA(e)) is 0 here: no nutrition record, so g = 0.
+  return new Function('co', 'Ia', 'fgA', 'Op', 'bjr', 'VAA', `return (t,f,e)=>{${text.slice(i, j + ',.94,1.015)'.length)};return t.laborHoursIndex}`)(clamp, Ng, A => A.gambling ?? 0, pn, 0.5, () => 1);
 };
 const P = expr(patched), V = expr(original), H = hours(patched);
 let failures = 0, checks = 0;

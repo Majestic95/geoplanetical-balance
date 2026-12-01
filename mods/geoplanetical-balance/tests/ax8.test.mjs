@@ -1,10 +1,11 @@
-// AX8 function test: the AI occupation-policy chooser (PTo) picks displacement only when the occupier is among the most
-// unconstrained regimes (C1 <= .15), faces no sanctions coalition of any cause (participants' GDP < 5 % of world GDP), has a leader with brutality
+// AX8 function test: the AI occupation-policy chooser (hwo) picks displacement only when the occupier is among the most
+// unconstrained regimes (Q0 <= .15), faces no sanctions coalition of any cause (participants' GDP < 5 % of world GDP), has a leader with brutality
 // >= .75, and occupies a population in open hostility (population-weighted mean hostility >= .75); otherwise it runs the
-// game's cost comparison unchanged. PTo and the new gate are sliced from the balance mod built with and without this
-// patch and run with the game's own C1, mi, A8, OS and gl and real-shaped sanctions regimes; nC (world GDP), Zt, YF and p1r
-// are stubbed.
+// game's cost comparison unchanged. hwo and the new gate are sliced from the balance mod built with and without this
+// patch and run with the game's own Q0, Xn, X6 and HS (us stubbed) and real-shaped sanctions regimes; oR (world GDP),
+// Zt, qJ and UFa are stubbed.
 // Usage: node mods/geoplanetical-balance/tests/ax8.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { workspaceBuild, buildAll, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
 
@@ -28,14 +29,14 @@ const decl = (text, head) => { // a one-line var or arrow declaration "name=..."
   return text.slice(a, i);
 };
 const load = text => {
-  const c1 = slice(text, 'function C1(e){', 'function ');
-  const gate = text.includes('function __geobalSanctionShare(') ? slice(text, 'function __geobalSanctionShare(', 'function PTo(') : '';
-  const pto = slice(text, 'function PTo(e,t,a){', 'function m1r(');
-  const src = `let ${decl(text, 'mi=e=>')},${decl(text, 'A8=(e,t,a)=>')},${decl(text, 'OS=(e,t,a=.5)=>')};` +
-    `const gl={brutality:.28},Uz=["administration","repression","displacement"];` +
-    `const Cn=(x,a,b)=>Math.max(a,Math.min(b,x)),bke=s=>1/Object.values(s).reduce((q,v)=>q+v*v,0),wXr=()=>null;` +
-    `${c1}${gate}${pto};return PTo;`;
-  return new Function('nC', 'Zt', 'YF', 'p1r', src);
+  const c1 = slice(text, 'function Q0(e){', 'function ');
+  const gate = text.includes('function __geobalSanctionShare(') ? slice(text, 'function __geobalSanctionShare(', 'function hwo(') : '';
+  const pto = slice(text, 'function hwo(e,t,A){', 'function LFa(');
+  const src = `let ${decl(text, 'Xn=e=>')},${decl(text, 'X6=(e,t,A)=>')},${decl(text, 'HS=(e,t,A=.5)=>')};` +
+    `const us={brutality:.28},Ote=["administration","repression","displacement"];` +
+    `const sn=(x,a,b)=>Math.max(a,Math.min(b,x)),IWe=s=>1/Object.values(s).reduce((q,v)=>q+v*v,0),ATr=()=>null;` +
+    `${c1}${gate}${pto};return hwo;`;
+  return new Function('oR', 'Zt', 'qJ', 'UFa', src);
 };
 // The game's cost comparison stub: administration cheapest, as in every real case.
 const costs = { administration: 1, repression: 2, displacement: 3 };
@@ -59,8 +60,8 @@ check(run(P, { sanctions: [['war_aggression', 0.049]] }) === 'displacement', 'pa
 check(run(P, { sanctions: [['war_aggression', 0.2, 'ended']] }) === 'displacement', 'patched: an ended sanctions regime does not count');
 check(run(P, { brutality: 0.74 }) === 'administration', 'patched: leader brutality 0.74 -> game comparison');
 check(run(P, { h: 0.74 }) === 'administration', 'patched: hostility 0.74 -> game comparison');
-check(run(P, { regime: { electoralIntegrity: 0.35, powerConcentration: 0.75 } }) === 'administration', 'patched: dominant-party regime (C1 about .3) -> game comparison');
-check(run(P, { regime: { electoralIntegrity: 0.1, powerConcentration: 0.9 } }) === 'displacement', 'patched: military junta template (C1 about .145) -> displacement');
+check(run(P, { regime: { electoralIntegrity: 0.35, powerConcentration: 0.75 } }) === 'administration', 'patched: dominant-party regime (Q0 about .3) -> game comparison');
+check(run(P, { regime: { electoralIntegrity: 0.1, powerConcentration: 0.9 } }) === 'displacement', 'patched: military junta template (Q0 about .145) -> displacement');
 check(run(P, { occupier: 'Y' }) === 'administration', 'patched: no provinces held by this occupier -> game comparison');
 for (const opt of [{}, { sanctions: [['war_aggression', 0.2]] }, { h: 0.3 }]) check(run(P, { ...opt, brutality: 0.1 }) === run(O, { ...opt, brutality: 0.1 }), `outside the gate the patched chooser equals the original (${JSON.stringify(opt)})`);
 console.log(failures ? `${failures} of ${checks} checks failed` : `all ${checks} checks passed`);

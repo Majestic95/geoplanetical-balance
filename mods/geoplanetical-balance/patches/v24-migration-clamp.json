@@ -7,20 +7,20 @@
     {
       "anchor": "kind===\"refugee\"&&s.residenceProvinceKey",
       "near": 400,
-      "find": "function hHt(e,t,a){let r=new Map,o=new Map,n=new Map;",
-      "replace": "function __geobalClampStateless(e,t,a){let q=new Map;for(let s of t){if(s?.sourceRef?.kind!==\"stateless\")continue;let v=fHt(s.amountM)*a;if(!(v>0))continue;let k=s.sourceRef.provinceKey,g=q.get(k);g||q.set(k,g={sum:0,flows:[]});g.sum+=v,g.flows.push(s)}for(let[k,g]of q){let p=e.world?.provByKey?.get(k),c=p&&(p.__polityKey||p.__countryKey)===\"__nomans\"?A4(p.__pop):0;if(!(g.sum>c+1e-10))continue;console.warn(\"[geobal V24] stateless departures scaled to the province's population\",k);let f=g.sum>0?c/g.sum:0;for(let s of g.flows)s.amountM=fHt(s.amountM)*f}}function hHt(e,t,a){__geobalClampStateless(e,t,a);let r=new Map,o=new Map,n=new Map;"
+      "find": "function EfA(e,t,A){let a=new Map,r=new Map,o=new Map;",
+      "replace": "function __geobalClampStateless(e,t,A){let q=new Map;for(let s of t){if(s?.sourceRef?.kind!==\"stateless\")continue;let v=ufA(s.amountM)*A;if(!(v>0))continue;let k=s.sourceRef.provinceKey,g=q.get(k);g||q.set(k,g={sum:0,flows:[]});g.sum+=v,g.flows.push(s)}for(let[k,g]of q){let p=e.world?.provByKey?.get(k),c=p&&(p.__polityKey||p.__countryKey)===\"__nomans\"?Ff(p.__pop):0;if(!(g.sum>c+1e-10))continue;console.warn(\"[geobal V24] stateless departures scaled to the province's population\",k);let f=g.sum>0?c/g.sum:0;for(let s of g.flows)s.amountM=ufA(s.amountM)*f}}function EfA(e,t,A){__geobalClampStateless(e,t,A);let a=new Map,r=new Map,o=new Map;"
     },
     {
       "anchor": "stateless:departure-stock",
       "near": 400,
-      "find": "if(!i||(i.__polityKey||i.__countryKey)!==\"__nomans\"||n>A4(i.__pop)+1e-10)throw new RangeError(`stateless:departure-stock:${o}`);i.__pop=Math.max(0,i.__pop-n),r+=n}",
-      "replace": "if(!i||(i.__polityKey||i.__countryKey)!==\"__nomans\"){console.warn(\"[geobal V24] stateless departure from a missing or reassigned province skipped\",o);continue}let __gbV=Math.min(n,Math.max(0,A4(i.__pop)));__gbV<n-1e-10&&console.warn(\"[geobal V24] stateless departure clamped to the province's population\",o);i.__pop=Math.max(0,i.__pop-__gbV),r+=__gbV}"
+      "find": "if(!n||(n.__polityKey||n.__countryKey)!==\"__nomans\"||o>Ff(n.__pop)+1e-10)throw new RangeError(`stateless:departure-stock:${r}`);n.__pop=Math.max(0,n.__pop-o),a+=o}",
+      "replace": "if(!n||(n.__polityKey||n.__countryKey)!==\"__nomans\"){console.warn(\"[geobal V24] stateless departure from a missing or reassigned province skipped\",r);continue}let __gbV=Math.min(o,Math.max(0,Ff(n.__pop)));__gbV<o-1e-10&&console.warn(\"[geobal V24] stateless departure clamped to the province's population\",r);n.__pop=Math.max(0,n.__pop-__gbV),a+=__gbV}"
     },
     {
       "anchor": "education:migration:source-stock",
       "near": 400,
-      "find": "if(v>g+1e-10)throw new RangeError(`education:migration:source-stock:${e.key}:${h}`);return Math.max(0,g-v)+Math.max(0,Oa(t[h]))",
-      "replace": "v>g+1e-10&&console.warn(\"[geobal V24] skilled emigration clamped to the skill stock\",e.key,h);return Math.max(0,g-v)+Math.max(0,Oa(t[h]))"
+      "find": "if(f>m+1e-10)throw new RangeError(`education:migration:source-stock:${e.key}:${Q}`);return Math.max(0,m-f)+Math.max(0,$A(t[Q]))",
+      "replace": "f>m+1e-10&&console.warn(\"[geobal V24] skilled emigration clamped to the skill stock\",e.key,Q);return Math.max(0,m-f)+Math.max(0,$A(t[Q]))"
     }
   ]
 }

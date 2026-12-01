@@ -1,7 +1,9 @@
-// I3 function test: a joint dismantle of a foreign cell checks and charges the sponsor's covert branch (Fzg), as the
-// solo mission does and as the staffing count (nzg) books it; a joint trace stays on the foreign branch. ZcQ (joint
-// check) and yzg (joint launch) are sliced from the patched and unmodded bundles, with Fzg; the rest is stubbed.
+// I3 function test: a joint dismantle of a foreign cell checks and charges the sponsor's covert branch (hmo), as the
+// solo mission does and as the staffing count (bXr) books it; a joint trace stays on the foreign branch. Lwa (joint
+// check), Cmo (joint launch) and wmo (joint quote) are sliced from the patched and unmodded bundles, with hmo and the
+// readiness helper $J; the rest is stubbed.
 // Usage: node mods/geoplanetical-balance/tests/i3.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -27,14 +29,14 @@ const fn = (text, name) => {
 };
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const DQ = (x, d = 0) => Number.isFinite(Number(x)) ? Number(x) : d;
-const lib = (text, calls) => new Function('Gq', 'F4t', 'cOe', 'Hpe', 'Wq', 'Lq', '_do', 'GKa', '_t', 'va', 'ae', 'St', 'oe', 'Zo', 'lo', 'aO', 'oOe', '$pe', 'H',
-  `${fn(text, 'Sdo')}\n${fn(text, 'LKa')}\n${fn(text, 'Cdo')}\nreturn {K8Q:LKa,hTg:Cdo};`)(
+const lib = (text, calls) => new Function('BV', 'FUt', 'DAt', 'O5e', 'PV', 'C6', 'Smo', 'Owa', 'Gwa', 'Ut', 'Xt', 'ie', 'kt', 'le', 'Ar', 'Ma', 'uG', 'aJe', 'C9e', 'V', 'Ie', 'Pr', 'Ze', 'Wwa', 'Hwa',
+  `${fn(text, 'hmo')}\n${fn(text, '$J')}\n${fn(text, 'Lwa')}\n${fn(text, 'Cmo')}\n${fn(text, 'wmo')}\nreturn {K8Q:Lwa,hTg:Cmo,quote:wmo};`)(
   () => ({ id: 'cell' }), () => ({ confidence: .9 }), () => .9,
   (A, C, domain, mission) => { calls.push(domain); return { ok: true, domain, requiredAgents: 5, availableAgents: 20 }; },
-  () => 5, () => ({ available: { counter: 20 } }), () => ({ accepted: true, score: 1, threshold: .5 }),
-  () => ({ baseCostBn: 1, baseSuccess: .5, trace: .2 }), clamp, DQ, x => Math.ceil(x * 1000) / 1000, x => x / 2, (a, b) => a - b,
+  () => 5, () => ({ available: { counter: 20 } }), () => ({ accepted: true, score: 1, threshold: .5, dossierQuality: .5, commonThreat: .5 }),
+  () => ({ baseCostBn: 1, baseSuccess: .5, trace: .2 }), () => 0, clamp, DQ, x => Math.ceil(x * 1000) / 1000, x => x / 2, (a, b) => a - b,
   () => ({ quote: () => ({ ok: true }), debit: k => ({ ok: true, amountBn: k }), credit: k => ({ ok: true, amountBn: k }) }), k => `gov:${k}`,
-  () => null, () => 60, () => .5, () => {});
+  () => null, () => 60, () => .5, () => {}, () => {}, clamp, DQ, .1, .12);
 const service = () => ({ readiness: { foreign: 1, counter: 1, covert: 1 }, capital: { analysis: .5, sigint: .5, covert: .5, counterIntel: .5, humint: .5 } });
 const world = () => ({
   day: 10, countries: new Map([['A', { key: 'A', gdp: 100 }], ['B', { key: 'B', gdp: 100 }]]),
@@ -44,9 +46,10 @@ const world = () => ({
 const run = (text, mission) => {
   const calls = [], L = lib(text, calls), W = world();
   const q = L.K8Q(W, 'A', { partnerKey: 'B', actorId: 'act', countryKey: 'A', mission });
-  if (!q.ok) throw new Error(`${mission}: K8Q refused (${q.reason})`);
+  if (!q.ok) throw new Error(`${mission}: Lwa refused (${q.reason})`);
+  const quote = L.quote(q);
   const out = L.hTg(W, q), op = W.intelligence.operations.get(out.operationId);
-  return { checked: calls[0], readiness: W.intelligence.services.A.readiness, partner: W.intelligence.services.B.readiness, op };
+  return { checked: calls[0], readiness: W.intelligence.services.A.readiness, partner: W.intelligence.services.B.readiness, op, quoteDomain: quote.readinessDomain, quoteCost: quote.readinessCost01 };
 };
 
 const pd = run(patched, 'dismantle_foreign_cell'), vd = run(original, 'dismantle_foreign_cell');
@@ -54,8 +57,9 @@ check(vd.checked === 'foreign' && vd.readiness.foreign === .9 && vd.readiness.co
 check(pd.checked === 'covert', 'patched dismantle: free agents checked on covert', pd.checked);
 check(Math.abs(pd.readiness.covert - .9) < 1e-12 && pd.readiness.foreign === 1 && pd.readiness.counter === 1, 'patched dismantle: covert readiness -0.1, foreign untouched', JSON.stringify(pd.readiness));
 check(pd.op.mission === 'dismantle_foreign_cell' && !('domain' in pd.op), 'the op record is unchanged (the staffing count books it as covert by mission)');
+check(vd.quoteDomain === 'foreign' && pd.quoteDomain === 'covert' && Math.abs(pd.quoteCost - .1) < 1e-12, 'the launch quote names the branch it charges: foreign unmodded, covert patched', `${vd.quoteDomain} -> ${pd.quoteDomain}`);
 const pt = run(patched, 'trace_foreign_cell'), vt = run(original, 'trace_foreign_cell');
-check(pt.checked === 'foreign' && vt.checked === 'foreign', 'trace: still checked on foreign');
+check(pt.checked === 'foreign' && vt.checked === 'foreign' && pt.quoteDomain === 'foreign', 'trace: still checked, charged and quoted on foreign');
 check(JSON.stringify(pt.readiness) === JSON.stringify(vt.readiness) && Math.abs(pt.readiness.foreign - .9) < 1e-12, 'trace: readiness hit identical to the unmodded game');
 check(JSON.stringify(pd.partner) === JSON.stringify(vd.partner) && Math.abs(pd.partner.counter - .88) < 1e-12, 'partner counter-intelligence hit unchanged');
 check(JSON.stringify({ ...pd.op, id: 0 }) === JSON.stringify({ ...vd.op, id: 0 }), 'dismantle op record identical to the unmodded game');

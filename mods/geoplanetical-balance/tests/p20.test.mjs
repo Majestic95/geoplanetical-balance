@@ -1,10 +1,12 @@
-// P20 function test: the player's snap presidential election (xGa) is refused within 365 days of the mandate's start
+// P20 function test: the player's snap presidential election (lpa in build 27016717) is refused within 365 days of the mandate's start
 // or 180 days of the scheduled election, as P3 does for the legislature; allowed in between. The start is the office's
 // own mandate record when it was filled during play (so a term extension cannot shorten the guard), else the scheduled
 // day minus one term with P16's raw month arithmetic (pre-game mandates, leap years as the calendar has them); an
-// unscheduled contest (nextDay null) gets no term-end guard. xGa, the game's calendar (J1, fr, i7), Bhe and P16's
-// __geobalMonthsRaw are sliced from the balance mod built without and with this patch; st, Ve, H and the rest are stubbed.
+// unscheduled contest (nextDay null) gets no term-end guard. lpa, the game's calendar (w0, na, vg), XSe and P16's
+// __geobalMonthsRaw are sliced from the balance mod built without and with this patch; q, gt, nt, V and the rest are
+// stubbed.
 // Usage: node mods/geoplanetical-balance/tests/p20.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { workspaceBuild, buildAll, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
 
@@ -31,16 +33,16 @@ const fn = (text, name, need = true) => {
   }
   throw new Error(`${name}: unbalanced`);
 };
-for (const t of ['var o1=Date.UTC(2026,0,1),', 'Cj=864e5', 'kj=e=>Math.max(0,Math.trunc(Number(e)||0));'])
+for (const t of ['var Ac=Date.UTC(2026,0,1),', 'ay=864e5', 'EX=e=>Math.max(0,Math.trunc(Number(e)||0));'])
   if (!patched.includes(t)) throw new Error(`calendar constant changed: ${t}`);
-// i7 turns a timestamp into a day number, floored at day 0; it is sliced as the game has it.
-const PRELUDE = 'const o1=Date.UTC(2026,0,1),Cj=864e5,kj=e=>Math.max(0,Math.trunc(Number(e)||0));';
-const load = text => new Function('st', 'Ve', 'xee', 'EGa', 'H', 'gF', 'yw', 'VD', 'IWo', '_Wo',
-  `${PRELUDE}${fn(text, 'J1')}${fn(text, 'i7')}${fn(text, 'fr')}${fn(text, 'Bhe')}${fn(text, '__geobalMonthsRaw', false)}${fn(text, 'xGa')};return {xGa, fr};`);
+// vg turns a timestamp into a day number, floored at day 0; it is sliced as the game has it.
+const PRELUDE = 'const Ac=Date.UTC(2026,0,1),ay=864e5,EX=e=>Math.max(0,Math.trunc(Number(e)||0));';
+const load = text => new Function('q', 'gt', 'nt', 'W6e', '_ao', 'V', 'Lle', 'gw', 'yU', 'CPo', 'MPo',
+  `${PRELUDE}${fn(text, 'w0')}${fn(text, 'vg')}${fn(text, 'na')}${fn(text, 'XSe')}${fn(text, '__geobalMonthsRaw', false)}${fn(text, 'lpa')};return {xGa: lpa, fr: na};`);
 const dayOf = (y, m, d) => (Date.UTC(y, m - 1, d) - Date.UTC(2026, 0, 1)) / 864e5;
 const run = (text, { day, nextDay, termYears = 5, startedDay = 0, frozen = false }) => {
   const events = [];
-  const api = load(text)(c => c.pol.state, (c, organ) => organ, () => frozen, () => events.push('frozen'),
+  const api = load(text)(A => A.player, c => c.pol.state, (c, organ) => organ, () => frozen, () => events.push('frozen'),
     (A, id, p) => events.push([id, p.reason ?? null]), x => x, (x, lo, hi) => Math.max(lo, Math.min(hi, x)),
     (x, d = 0) => (Number.isFinite(Number(x)) ? Number(x) : d), 365, 180);
   const contest = { id: 'pres', type: 'office', termYears, nextDay, targetOrganId: 'president' };
@@ -49,7 +51,7 @@ const run = (text, { day, nextDay, termYears = 5, startedDay = 0, frozen = false
   const out = api.xGa(A, 'pres');
   return { out, events, approval: A.player.approval, reason: events[0]?.[1] ?? null };
 };
-const fr = load(patched)(...Array(10).fill(() => {})).fr;
+const fr = load(patched)(...Array(11).fill(() => {})).fr;
 
 // 1. A mandate filled during play (office record): elected day 400, 5-year term.
 {

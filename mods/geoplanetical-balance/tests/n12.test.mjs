@@ -2,6 +2,7 @@
 // withheld the target's holders' dividends is gone, the asset freeze (frozenQuantity) still withholds. The holder-share
 // expression is sliced from the balance mod bundles built without and with this patch and evaluated with stubs.
 // Usage: node mods/geoplanetical-balance/tests/n12.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { workspaceBuild, buildAll, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
 
@@ -18,10 +19,10 @@ const ANCHOR = 'throw new Error("financial-markets:dividend-accounts")}';
 const shares = text => {
   const a = text.indexOf(ANCHOR);
   if (a < 0 || text.indexOf(ANCHOR, a + 1) >= 0) throw new Error('dividend anchor not found once');
-  const s = text.indexOf('u=s.map(', a), e = text.indexOf(',d=u.reduce(', s);
+  const s = text.indexOf('c=i.map(', a), e = text.indexOf(',u=c.reduce(', s);
   if (s < 0 || e < 0 || e - a > 600) throw new Error('holder-share expression not found');
   // Sender 840 bans equity purchases in target 643: the pair "840>643" is in the policy set.
-  return new Function('b4', 'c', 'o', 'xs', 'r', 'ka', 's', `let ${text.slice(s, e)};return u;`)(
+  return new Function('Cf', 'l', 'r', 'bs', 'a', 'ZA', 'i', `let ${text.slice(s, e)};return c;`)(
     (pol, from, to) => pol.has(`${from}>${to}`), new Set(['840>643']), { headquartersCountryKey: '840' },
     (g, id) => id.split(':')[0], null, x => Number(x) || 0,
     [{ holderId: '643:fund', quantity: 100, frozenQuantity: 0 }, { holderId: '643:bank', quantity: 50, frozenQuantity: 50 },

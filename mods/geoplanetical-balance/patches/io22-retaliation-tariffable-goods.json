@@ -7,8 +7,8 @@
     {
       "anchor": "legalBasis:\"retaliation\",causeDisputeId:",
       "near": 1000,
-      "find": "score:i*l/(rGo+yGo(t,s))}}).filter(n=>n.value>0)",
-      "replace": "score:i*l/(rGo+yGo(t,s))}}).filter(n=>n.value>0&&jXe.includes(n.goodId))"
+      "find": "score:n*s/(oPo+mPo(t,i))}}).filter(o=>o.value>0)",
+      "replace": "score:n*s/(oPo+mPo(t,i))}}).filter(o=>o.value>0&&xQt.includes(o.goodId))"
     }
   ]
 }

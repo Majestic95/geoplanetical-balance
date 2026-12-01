@@ -2,6 +2,7 @@
 // the rating tick (A9A), patched vs original, with stubs for the game's feature builder (RZA) and regression (c1Q).
 // Minified names in comments are those of build 26296134; the code and strings use the current build's names.
 // Usage: node mods/geoplanetical-balance/tests/d1-d2.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -14,22 +15,22 @@ const nw = (x, d = 0) => (Number.isFinite(Number(x)) ? Number(x) : d), pCA = (x,
 // Features straight from the country stub; regression = 8 + weights x features (no clamp needed in range).
 const RZA = (A, B) => ({ growth: B.growth, inflation: B.inflation, debt: B.debtRatio });
 // c1Q from the bundle, with the regression terms stubbed: intercept 8, the three weights, no shock terms.
-const c1Qof = text => { const i = text.indexOf('function mEa('); return new Function('Ci', 'Bq', 'dEa', 'pEa', 'uEa', 'Dpe', `${text.slice(i, text.indexOf('}', text.indexOf('return Dpe(', i)) + 1)};return mEa;`)(nw, { intercept: 8, weights: W }, () => 0, () => 0, ['growth', 'inflation', 'debt'], pCA); };
+const c1Qof = text => { const i = text.indexOf('function gla('); return new Function('Zn', 'dV', 'mla', 'fla', 'Qla', 'd5e', `${text.slice(i, text.indexOf('}', text.indexOf('return d5e(', i)) + 1)};return gla;`)(nw, { intercept: 8, weights: W }, () => 0, () => 0, ['growth', 'inflation', 'debt'], pCA); };
 const Xf = B => nw(B.debtRatio);
 // Currency class (x_A): from the stub's ccyClass, default "reserve" (debt threshold 90 for "reserve" and "union";
 // "control", "peg", "none": 60).
 const xA = (A, B) => B.ccyClass ?? 'reserve';
 // W7 (rated D: defaulted with restructured debt outstanding) from the bundle, with ERA (the restructured debt still
 // owed) read from a stub sovereign's `owed`. A world without finance data counts every defaulted country as D.
-const W7of = text => { const i = text.indexOf('function QP('); return new Function('gut', `${text.slice(i, text.indexOf('}', i) + 1)};return QP;`)((F, key) => F.sovereigns[key].owed); };
+const W7of = text => { const i = text.indexOf('function ow('); return new Function('q2t', `${text.slice(i, text.indexOf('}', i) + 1)};return ow;`)((F, key) => F.sovereigns[key].owed); };
 const load = text => {
-  const s = text.indexOf('function __geobalRatingRef(') >= 0 ? text.indexOf('function __geobalRatingRef(') : text.indexOf('function Gpe(');
-  const e = text.indexOf('}', text.indexOf('function Gpe(')) + 1;
-  const hCA = new Function('Ci', 'Zx', 'Bq', '$ft', 's4t', 'mEa', 'Dpe', 'AX', 'QP', `${text.slice(s, e)};return Gpe;`)(nw, Xf, { weights: W }, RZA, xA, c1Qof(text), pCA, 19, W7of(text));
-  const a = text.indexOf('function Qxe(e){'), b = text.indexOf('let a=Gpe(e,t);', a);
-  const head = text.slice(a + 'function Qxe(e){'.length, b).replace('for(let t of e.countries.values()){', '');
-  const refFns = text.indexOf('function __geobalRatingRef(') >= 0 ? new Function('Ci', 'Zx', `${text.slice(text.indexOf('function __geobalRatingRef('), text.indexOf('function __geobalRatingAdj('))};return [__geobalRatingRef, __geobalRefDebt, __geobalDebtT];`)(nw, Xf) : [null, null, null];
-  const tick = new Function('__geobalRatingRef', '__geobalRefDebt', '__geobalDebtT', 'Ci', 'Zx', '$ft', 's4t', 'QP', 'e', 't', `${head}`).bind(null, ...refFns, nw, Xf, RZA, xA, W7of(text));
+  const s = text.indexOf('function __geobalRatingRef(') >= 0 ? text.indexOf('function __geobalRatingRef(') : text.indexOf('function Q5e(');
+  const e = text.indexOf('}', text.indexOf('function Q5e(')) + 1;
+  const hCA = new Function('Zn', 'aG', 'dV', 'Ikt', 'Okt', 'gla', 'd5e', 'Ose', 'ow', `${text.slice(s, e)};return Q5e;`)(nw, Xf, { weights: W }, RZA, xA, c1Qof(text), pCA, 19, W7of(text));
+  const a = text.indexOf('function oVe(e){'), b = text.indexOf('let A=Q5e(e,t);', a);
+  const head = text.slice(a + 'function oVe(e){'.length, b).replace('for(let t of e.countries.values()){', '');
+  const refFns = text.indexOf('function __geobalRatingRef(') >= 0 ? new Function('Zn', 'aG', `${text.slice(text.indexOf('function __geobalRatingRef('), text.indexOf('function __geobalRatingAdj('))};return [__geobalRatingRef, __geobalRefDebt, __geobalDebtT];`)(nw, Xf) : [null, null, null];
+  const tick = new Function('__geobalRatingRef', '__geobalRefDebt', '__geobalDebtT', 'Zn', 'aG', 'Ikt', 'Okt', 'ow', 'e', 't', `${head}`).bind(null, ...refFns, nw, Xf, RZA, xA, W7of(text));
   return { hCA, tick };
 };
 const P = load(patched), V = load(original);
@@ -107,7 +108,7 @@ for (const c of [country(), country({ growth: -5 }), country({ inflation: 30 }),
 }
 // P7: the debt-170 cliff is gone; rating 18 and debt 400 still trigger.
 {
-  const p7 = text => { const i = text.indexOf('function K5('); return new Function('Zx', `${text.slice(i, text.indexOf('}', i) + 1)};return K5;`)(Xf); };
+  const p7 = text => { const i = text.indexOf('function J3('); return new Function('aG', `${text.slice(i, text.indexOf('}', i) + 1)};return J3;`)(Xf); };
   const pp = p7(patched), pv = p7(original);
   check(pv({ debtRatio: 180, rating: 16 }) === true && pp({ debtRatio: 180, rating: 16 }) === false, 'debt 180%, rating 16: no longer a crisis by the debt cliff (original: yes)');
   for (const [debtRatio, rating] of [[50, 18], [50, 19], [410, 0], [180, 18], [120, 10]]) check(pp({ debtRatio, rating }) === pv({ debtRatio, rating }), `P7 as original at debt ${debtRatio}, rating ${rating}`);

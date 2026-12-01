@@ -6,28 +6,28 @@
   "edits": [
     {
       "anchor": "\"Accises tabac & alcool\"",
-      "find": "j7e=2,ALt=.35;function uMr(",
-      "replace": "j7e=2,ALt=1;function uMr("
+      "find": "uRe=2,k1A=.35;function A1r(",
+      "replace": "uRe=2,k1A=1;function A1r("
     },
     {
       "anchor": "\"Accises tabac & alcool\"",
-      "find": "if(!e||!e.energy||!e._powerCo20||e._powerCo20<=0)return 1;let t=R7(e.energy.co2Mt/e._powerCo20,0,4);",
-      "replace": "let I=e?.geobalCo2I0;if(e&&e.energy&&I>0&&e.gdp>0&&Number.isFinite(e.energy.co2Mt))return 1-ALt+ALt*R7(e.energy.co2Mt/e.gdp/I,0,4);if(!e||!e.energy||!e._powerCo20||e._powerCo20<=0)return 1;let t=R7(e.energy.co2Mt/e._powerCo20,0,4);"
+      "find": "if(!e||!e.energy||!e._powerCo20||e._powerCo20<=0)return 1;let t=Oy(e.energy.co2Mt/e._powerCo20,0,4);",
+      "replace": "let I=e?.geobalCo2I0;if(e&&e.energy&&I>0&&e.gdp>0&&Number.isFinite(e.energy.co2Mt))return 1-k1A+k1A*Oy(e.energy.co2Mt/e.gdp/I,0,4);if(!e||!e.energy||!e._powerCo20||e._powerCo20<=0)return 1;let t=Oy(e.energy.co2Mt/e._powerCo20,0,4);"
     },
     {
       "anchor": "Conflit T0 joueur impossible",
-      "find": "function _ur(e,t,a={}){X2a(e,t,a.playerControl||{});let r=e.player;",
-      "replace": "function _ur(e,t,a={}){X2a(e,t,a.playerControl||{});a.restore||__geobalCo2Refs(e);let r=e.player;"
+      "find": "function XOa(e,t,A={}){aGA(e,t,A.playerControl||{});let a=q(e);",
+      "replace": "function XOa(e,t,A={}){aGA(e,t,A.playerControl||{});A.restore||__geobalCo2Refs(e);let a=q(e);"
     },
     {
       "anchor": "Conflit T0 joueur impossible",
-      "find": "function Xqe(e,t){return t?(_Do(t),",
-      "replace": "function __geobalCo2Refs(A){for(let C of A?.countries?.values?.()||[])C.geobalCo2I0==null&&C.energy&&Number.isFinite(C.energy.co2Mt)&&C.gdp>0&&(C.geobalCo2I0=C.energy.co2Mt/C.gdp)}function Xqe(e,t){return t?(_Do(t),"
+      "find": "function pot(e,t){return t?(rvo(t),",
+      "replace": "function __geobalCo2Refs(A){for(let C of A?.countries?.values?.()||[])C.geobalCo2I0==null&&C.energy&&Number.isFinite(C.energy.co2Mt)&&C.gdp>0&&(C.geobalCo2I0=C.energy.co2Mt/C.gdp)}function pot(e,t){return t?(rvo(t),"
     },
     {
       "anchor": "\"tickSovereignBondMarketsWorld\"",
-      "find": "_e(\"tickSovereignBondMarketsWorld\",()=>Yha(e))",
-      "replace": "_e(\"tickSovereignBondMarketsWorld\",()=>(__geobalCo2Refs(e),Yha(e)))"
+      "find": "Pe(\"tickSovereignBondMarketsWorld\",()=>cQA(e))",
+      "replace": "Pe(\"tickSovereignBondMarketsWorld\",()=>(__geobalCo2Refs(e),cQA(e)))"
     }
   ]
 }

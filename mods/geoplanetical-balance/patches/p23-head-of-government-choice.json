@@ -6,8 +6,8 @@
   "edits": [
     {
       "anchor": "salience:{econ:1,social:1,gov:1,nat:1,",
-      "find": "if(B0(t,r)===a){let s=e.people?.get?.(o);if(s&&s.alive!==!1&&xn(t)?.status!==\"caretaker\")return s}let n=new Set([mt(t,\"head_of_state\"),mt(t,\"head_of_gov\")]),i=Ia(t,r)?.role||null;return[...e.people?.values?.()||[]].filter(s=>s.alive!==!1&&s.countryKey===t.key&&s.party===a&&!n.has(s.id)&&l8(e,s)).sort((s,l)=>+(l.role===i)-+(s.role===i)||K(String(s.id),String(l.id)))[0]||null}",
-      "replace": "let __gbE=Ve(t,r),__gbO=s=>!__gbE||O7(t,__gbE,s.id).eligible;if(B0(t,r)===a){let s=e.people?.get?.(o);if(s&&s.alive!==!1&&xn(t)?.status!==\"caretaker\"&&__gbO(s))return s}let n=new Set([mt(t,\"head_of_state\"),mt(t,\"head_of_gov\")]),i=Ia(t,r)?.role||null,__gbB=new Map((t.partyBench?.[a]||[]).map((s,l)=>[s,l]));return[...e.people?.values?.()||[]].filter(s=>s.alive!==!1&&s.countryKey===t.key&&s.party===a&&!n.has(s.id)&&l8(e,s)&&__gbO(s)).sort((s,l)=>+(l.role===i)-+(s.role===i)||(__gbB.get(s.id)??1/0)-(__gbB.get(l.id)??1/0)||K(String(s.id),String(l.id)))[0]||null}"
+      "find": "if(e0(t,a)===A){let i=e.people?.get?.(r);if(i&&i.alive!==!1&&Qn(t)?.status!==\"caretaker\")return i}let o=new Set([It(t,\"head_of_state\"),It(t,\"head_of_gov\")]),n=Aa(t,a)?.role||null;return[...e.people?.values?.()||[]].filter(i=>i.alive!==!1&&i.countryKey===t.key&&i.party===A&&!o.has(i.id)&&K9(e,i)).sort((i,s)=>+(s.role===n)-+(i.role===n)||k(String(i.id),String(s.id)))[0]||null}",
+      "replace": "let __gbE=nt(t,a),__gbO=i=>!__gbE||$8(t,__gbE,i.id).eligible;if(e0(t,a)===A){let i=e.people?.get?.(r);if(i&&i.alive!==!1&&Qn(t)?.status!==\"caretaker\"&&__gbO(i))return i}let o=new Set([It(t,\"head_of_state\"),It(t,\"head_of_gov\")]),n=Aa(t,a)?.role||null,__gbB=new Map((t.partyBench?.[A]||[]).map((i,s)=>[i,s]));return[...e.people?.values?.()||[]].filter(i=>i.alive!==!1&&i.countryKey===t.key&&i.party===A&&!o.has(i.id)&&K9(e,i)&&__gbO(i)).sort((i,s)=>+(s.role===n)-+(i.role===n)||(__gbB.get(i.id)??1/0)-(__gbB.get(s.id)??1/0)||k(String(i.id),String(s.id)))[0]||null}"
     }
   ]
 }

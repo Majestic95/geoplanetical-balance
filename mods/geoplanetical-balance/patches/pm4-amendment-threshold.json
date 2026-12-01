@@ -7,8 +7,8 @@
     {
       "anchor": "amendment.supermajorityPct",
       "near": 120,
-      "find": "{type:\"supermajority\",pct:a.amendmentPct||e.amendment&&e.amendment.supermajorityPct||.6}",
-      "replace": "{type:\"supermajority\",pct:a.amendmentPct||e.amendment&&e.amendment.supermajorityPct||kbt({constitution:e}).pct}"
+      "find": "{type:\"supermajority\",pct:A.amendmentPct||e.amendment&&e.amendment.supermajorityPct||.6}",
+      "replace": "{type:\"supermajority\",pct:A.amendmentPct||e.amendment&&e.amendment.supermajorityPct||ZUt({constitution:e}).pct}"
     }
   ]
 }

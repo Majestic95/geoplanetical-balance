@@ -2,6 +2,7 @@
 // checks that asking for the player's provinces no longer rewrites their power data, and that the code the fix relies on
 // to keep that data current is still in the bundle.
 // Usage: node mods/geoplanetical-balance/tests/vw1.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -16,16 +17,17 @@ const between = (text, from, to) => {
   return text.slice(i, j + to.length);
 };
 const method = text => between(text, '_playerProvinces(){', ',this._playerProvs}');
-const bRsrc = between(original, 'function $$(e,t,a){', 's.__power.plants.push(i.id))}}');
-const hRstart = original.indexOf('function Z$(e,t){'), hRend = original.indexOf('function ', hRstart + 10);
+const bRsrc = between(original, 'function Cre(e,t,A){', 'i.__power.plants.push(n.id))}}');
+const hRstart = original.indexOf('function Mre(e,t){'), hRend = original.indexOf('function ', hRstart + 10);
 const hRsrc = original.slice(hRstart, hRend);
-const FeBsrc = between(original, 'function Ika(e,t){', 'return Z$(e,t)-a*8.76*.45}');
+const FeBsrc = between(original, 'function coa(e,t){', 'return Mre(e,t)-A*8.76*.45}');
 const sources = ['coal', 'gas', 'hydro'];
-const helpers = new Function('el', 'p2', 'Oi', `${bRsrc}; ${hRsrc}; ${FeBsrc}; return {bR:$$, hR:Z$, FeB:Ika};`)(sources, p => p.gw, null);
+const helpers = new Function('Ls', 'KE', 'an', `${bRsrc}; ${hRsrc}; ${FeBsrc}; return {bR:Cre, hR:Mre, FeB:coa};`)(sources, p => p.gw, null);
 
 const Rr = (prov, key) => String(prov.owner) === String(key);
 const load = (text, onRefresh) => {
-  const Cls = new Function('Oi', '$$', `return class { ${method(text)} }`)(Rr, (...a) => { onRefresh(); helpers.bR(...a); });
+  // Build 27016717: the method reads the player through q(this) and its key through Ae(this).
+  const Cls = new Function('an', 'Cre', 'Ae', 'q', `return class { ${method(text)} }`)(Rr, (...a) => { onRefresh(); helpers.bR(...a); }, s => s.playerKey, s => s.player);
   return Cls;
 };
 let failures = 0, checks = 0;
@@ -44,13 +46,14 @@ const makeSim = Cls => {
   return { sim, provs, player };
 };
 
-check(patched !== original && !method(patched).includes('$$('), 'the patch is in the built bundle');
-check(method(original).includes('$$('), 'the original refreshes in this method');
+check(patched !== original && !method(patched).includes('Cre('), 'the patch is in the built bundle');
+check(method(original).includes('Cre('), 'the original refreshes in this method');
 
 // Premises: the code that keeps the data current is still there, and it covers every country at load and each month.
-check(/"aggregateProvincePower",\w+=>\{\w+\.energy&&\$\$\(e,\w+,\w+\.provs\|\|\[\]\)\}/.test(patched), 'the monthly tick still refreshes every country');
-check(/for\(let r of e\.countries\.values\(\)\)r\.energy&&fp\(e,r,!1\);return e\}/.test(patched), 'load still refreshes every country');
-check(/function fp\(e,t,a=!0\)\{t\?\.energy&&\(\w+\(e,t\),\$\$\(e,t,t\.provs\|\|\[\]\)/.test(patched), 'plant changes still refresh the owner');
+check(/"aggregateProvincePower",\w+=>\{\w+\.energy&&Cre\(e,\w+,\w+\.provs\|\|\[\]\)\}/.test(patched), 'the monthly tick still refreshes every country');
+check(/for\(let a of e\.countries\.values\(\)\)a\.energy&&jB\(e,a,!1\);return e\}/.test(patched), 'load still refreshes every country');
+// 27016717: the plant-change refresh (jB) returns early only when there is no energy data; the refresh itself runs first.
+check(/function jB\(e,t,A=!0\)\{if\(!t\?\.energy\|\|\(\w+\(e,t\),Cre\(e,t,t\.provs\|\|\[\]\),!A\)\)return;/.test(patched), 'plant changes still refresh the owner');
 
 // The core: opening the screen does not change the data.
 for (const [label, text, expectCalls] of [['patched', patched, 0], ['original', original, 1]]) {
@@ -85,9 +88,9 @@ for (const [label, text, expectCalls] of [['patched', patched, 0], ['original', 
 }
 
 // The territory step (_FA) refreshes the countries a change touched.
-const cutFA = text => between(text, 'function xWe(e,t,a={}){', 'return e._territoryRevision||0}');
-const loadFA = (text, onRefresh) => new Function('$$', 'f2a', 'cMe', 'km', `${cutFA(text)}; return xWe;`)((...a) => { onRefresh(a[1].key); helpers.bR(...a); }, () => {}, () => ({ changed: true }), () => {});
-check(cutFA(patched).includes('$$(') && !cutFA(original).includes('$$('), 'the territory step refreshes only in the patched bundle');
+const cutFA = text => between(text, 'function Ktt(e,t,A={}){', 'return e._territoryRevision||0}');
+const loadFA = (text, onRefresh) => new Function('Cre', 'rKA', 'vUe', 'N1', `${cutFA(text)}; return Ktt;`)((...a) => { onRefresh(a[1].key); helpers.bR(...a); }, () => {}, () => ({ changed: true }), () => {});
+check(cutFA(patched).includes('Cre(') && !cutFA(original).includes('Cre('), 'the territory step refreshes only in the patched bundle');
 const transfer = (s, provKey, to) => {
   const p = s.provs.find(x => x.__provKey === provKey), from = s.sim.countries.get(p.owner), dest = s.sim.countries.get(to);
   if (from) from.provs = from.provs.filter(x => x !== p);
@@ -144,7 +147,7 @@ const transfer = (s, provKey, to) => {
   const sim = new Cls(); Object.assign(sim, { player: { key: 'z' }, playerKey: 'z', world: {} });
   check(sim._playerProvinces().length === 0, 'no provinces: an empty list');
 }
-check(method(patched) === method(original).replace(',$$(this,this.player,this._playerProvs)', ''), 'nothing else in the method changed');
+check(method(patched) === method(original).replace(',Cre(this,q(this),this._playerProvs)', ''), 'nothing else in the method changed');
 
 console.log(failures ? `${failures} of ${checks} checks FAILED` : `all ${checks} checks passed`);
 process.exit(failures ? 1 : 0);

@@ -1,6 +1,7 @@
 // G1/G9 function test: the administration collection ratio (PjA, outcomes.collectionRatio) and the admin spending
 // line (gwA) from the patched and the original bundle, with stubbed country and administration state.
 // Usage: node mods/geoplanetical-balance/tests/g1-g9.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -16,10 +17,13 @@ const slice = (text, startText, endText) => {
   return text.slice(i, j + endText.length);
 };
 const fn = text => {
-  const pja = slice(text, 'function est(', 'foreign.baseline.delayMonths*1.45+.25}}');
-  const gwa = slice(text, 'function Wxe(', '.8,1.3))}');
-  const PjA = new Function('Po', 'yo', 'hd', `return (${pja})`)(QC, Wg, qE);
-  const gwA = new Function('hce', 'OLt', 'Yx', `return (${gwa})`)(
+  const pja = slice(text, 'function u5t(', 'foreign.baseline.delayMonths*1.45+.25}}');
+  const gwa = slice(text, 'function qze(', '.8,1.3))}');
+  // 1.2.0 adds the registry/digital capital, office anchors, service-model integrity (uT, lk, AxA) and slow outcomes
+  // (Ire) to this function; they are stubbed neutral (no office count, no service-model change) and do not touch the
+  // collection ratio.
+  const PjA = new Function('pr', '_r', 'qd', 'uT', 'lk', 'AxA', 'Ire', `return (${pja})`)(QC, Wg, qE, () => 1, () => ({ integrity: 1 }), {}, ['integrity', 'territorialReach', 'socialExclusion']);
+  const gwA = new Function('Ffe', 'T1A', 'eG', `return (${gwa})`)(
     A => QC(Wg(A.administration?.outcomes?.collectionRatio, 1), 0.55, 1.25), (A, x) => x, QC);
   return { PjA, gwA };
 };
@@ -34,6 +38,7 @@ const admin = ({ d0 = 0.6, d = d0, processed = 100, inflow = 100, integ = 0.7, i
   return {
     seed: { institutions: { governmentEffectiveness: ge }, internetUse: 0.6 },
     baselineFactors: { integrity: integ0, reach: 1 },
+    capital: { registry: 1, digital: 1, integrity: 0.5 }, baselineCapital: { registry: 1 }, policy: {},
     queues: { civil: q(1, 1), social: q(1, 1), foreign: q(1, 1), fiscal: { processed, inflow, delayMonths: d, baseline: { delayMonths: d0 } } },
     _integ: integ,
   };

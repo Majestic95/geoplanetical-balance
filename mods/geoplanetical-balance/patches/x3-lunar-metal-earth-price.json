@@ -7,8 +7,8 @@
     {
       "anchor": "?null:\"no-cargo\",goods:Object.freeze(",
       "near": 600,
-      "find": "function qCa(e,t,a={}){let r=Math.min(Math.max(0,xe(a.helium3)),AEe(e)),o=Math.max(0,xe(a.refined_space_metals)),n=0;for(let i of a5)xe(a[i])>0&&(n+=HKe(e,t?.key,i,a[i]));return(r>0?r*l2e(e,null,t):0)+o*w3t+n}",
-      "replace": "function qCa(e,t,a={}){const __geobalEarthMetalPerT=1e-5;let r=Math.min(Math.max(0,xe(a.helium3)),AEe(e)),o=Math.max(0,xe(a.refined_space_metals)),n=0;for(let i of a5)xe(a[i])>0&&(n+=HKe(e,t?.key,i,a[i]));return(r>0?r*l2e(e,null,t):0)+o*__geobalEarthMetalPerT+n}"
+      "find": "function Iye(e,t,A={}){let a=Math.min(Math.max(0,Fe(A.helium3)),khe(e)),r=Math.max(0,Fe(A.refined_space_metals)),o=0;for(let n of G4)Fe(A[n])>0&&(o+=Cje(e,t?.key,n,A[n]));return(a>0?a*Iie(e,null,t):0)+r*kje+o}",
+      "replace": "function Iye(e,t,A={}){const __geobalEarthMetalPerT=1e-5;let a=Math.min(Math.max(0,Fe(A.helium3)),khe(e)),r=Math.max(0,Fe(A.refined_space_metals)),o=0;for(let n of G4)Fe(A[n])>0&&(o+=Cje(e,t?.key,n,A[n]));return(a>0?a*Iie(e,null,t):0)+r*__geobalEarthMetalPerT+o}"
     }
   ]
 }

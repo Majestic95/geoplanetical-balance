@@ -7,26 +7,26 @@
     {
       "anchor": "\"healthWage\"",
       "near": 3300,
-      "find": "if(!u&&r-Ke(n.targetChangedDay)<TGo||",
-      "replace": "if(!u&&n.targetSource!=='initial'&&r-Ke(n.targetChangedDay)<TGo||"
+      "find": "if(!l&&A-xe(r.targetChangedDay)<uIo||",
+      "replace": "if(!l&&r.targetSource!=='initial'&&A-xe(r.targetChangedDay)<uIo||"
     },
     {
       "anchor": "setPublicHeadcountTarget(\"education\"",
       "near": 500,
-      "find": "if(r-Ke(o.targetChangedDay)<nWo)return null;",
-      "replace": "if(o.targetSource!=='initial'&&r-Ke(o.targetChangedDay)<nWo)return null;"
+      "find": "if(A-xe(a.targetChangedDay)<RSo)return null;",
+      "replace": "if(a.targetSource!=='initial'&&A-xe(a.targetChangedDay)<RSo)return null;"
     },
     {
       "anchor": "fiscal:\"administration\"",
       "near": 1400,
-      "find": "Gr(t)<jWo||r-Ke(n.targetChangedDay)<LWo)return null;",
-      "replace": "Gr(t)<jWo||n.targetSource!=='initial'&&r-Ke(n.targetChangedDay)<LWo)return null;"
+      "find": "qA(t)<zPo||a-xe(o.targetChangedDay)<HPo)return null;",
+      "replace": "qA(t)<zPo||o.targetSource!=='initial'&&a-xe(o.targetChangedDay)<HPo)return null;"
     },
     {
       "anchor": "roleId:\"internalSecurity\"",
       "near": 500,
-      "find": "if(!i||o-Ke(i.targetChangedDay)<lLo)return null;",
-      "replace": "if(!i||i.targetSource!=='initial'&&o-Ke(i.targetChangedDay)<lLo)return null;"
+      "find": "if(!n||r-xe(n.targetChangedDay)<dko)return null;",
+      "replace": "if(!n||n.targetSource!=='initial'&&r-xe(n.targetChangedDay)<dko)return null;"
     }
   ]
 }

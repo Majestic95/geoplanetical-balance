@@ -1,4 +1,5 @@
-// K1/K2 transport-path function test (build 26734764, game 1.1.5): the game's transport quote-and-financing step (zce),
+// K1/K2 transport-path function test (written on build 26734764, game 1.1.5; ported to 27016717, game 1.2.0: see
+// the name mapping below): the game's transport quote-and-financing step (zce),
 // the start (Kg) and the road/rail programme quote (SW), cut from the patched and the original bundle with the patch's
 // helpers (__geobalK12Qty, __geobalK12Months, __geobalK12Ent), the game's own room (yX), stretch-or-refuse rule (qRe),
 // quote wrapper (tP, which since 1.1.5 gives a quote without a monthly cost cost / months) and error helper (Wt).
@@ -10,6 +11,7 @@
 // stretched monthly cost; the player's works are stretched up to 3x, never refused; AI works needing more than 3x are
 // not started; the transport quote shown to the player (transportProjectQuote -> zce) keeps the normal schedule.
 // Usage: node --max-old-space-size=4000 mods/geoplanetical-balance/tests/k1-k2-transport.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { parseExpressionAt } from 'acorn';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
@@ -26,36 +28,39 @@ const fnSrc = (text, name) => {
   return text.slice(at, parseExpressionAt(text, at, { ecmaVersion: 'latest' }).end);
 };
 
-// Game constants and helpers, as in k1-k2.test.mjs.
-const Mco = Number(original.match(/,Mco=(\d+(?:\.\d+)?);function yX\(/)[1]);
-const Y_ = Number(original.match(/,Y_=(\.?\d+(?:\.\d+)?),YY=/)[1]);
+// Game constants and helpers, as in k1-k2.test.mjs. Build 27016717 (game 1.2.0) names: the room LO, the rule HYe,
+// the quote wrapper O5 (raw quote Ewr), the transport quote Gq (was zce), the start s3 (was Kg; its project record is
+// built by FKA), the road/rail programme quote Qwr (was SW), the financing gate K1 (was jS), the basket Nq (was Hce).
+const vqr = Number(original.match(/,vqr=(\d+(?:\.\d+)?);function LO\(/)[1]);
+const MS = Number(original.match(/,MS=(\.?\d+(?:\.\d+)?),hAe=/)[1]);
 const TZA = 'construction#';
 const HOLDS = new Set(['delivery_hold', 'program_paused', 'legal_hold', 'occupation_hold', 'diplomatic_hold', 'suspended', 'site_hold']);
 const stubs = {
-  Mco, Y_, cpe: TZA,
-  T0: (e, key, good) => (good === 'construction' ? e.prices?.[key] : undefined),
-  ec: (e, c = null) => [e.construction || [], e.extractProjects || [], ...(c ? [c._milIndustryProjects || []] : [])],
-  C5: p => HOLDS.has(String(p || '')),
-  bW: (e, t) => e.countries.get(typeof t === 'string' ? t : t?.key) || null,
-  RHr: (e, t, a) => (a.projectType === 'surface_program' ? e.surfaceQuote(a) : { ...e.quote }),
-  Hce: e => e.basket,
-  jS: (e, c, costBn, monthlyBn) => {
+  vqr, MS, dse: TZA,
+  Os: (e, key, good) => (good === 'construction' ? e.prices?.[key] : undefined),
+  Zc: (e, c = null) => [e.construction || [], e.extractProjects || [], ...(c ? [c._milIndustryProjects || []] : [])],
+  Pm: p => HOLDS.has(String(p || '')),
+  Oq: (e, t) => e.countries.get(typeof t === 'string' ? t : t?.key) || null,
+  Ewr: (e, t, a) => (a.projectType === 'surface_program' ? e.surfaceQuote(a) : { ...e.quote }),
+  Nq: e => e.basket,
+  K1: (e, c, costBn, monthlyBn) => {
     if (!Number.isFinite(costBn) || costBn < 0 || !Number.isFinite(monthlyBn) || monthlyBn < 0) throw new TypeError('infrastructureFundingFeasibility: invalid project quote');
     const ok = !e.fin.defaulted || e.fin.cashBn >= e.fin.committedMonthlyBn + monthlyBn;
     return { ok, reason: ok ? null : 'default', monthlyBn, availableCashBn: e.fin.cashBn, canBorrow: !e.fin.defaulted, funding: { ok }, committedMonthlyBn: e.fin.committedMonthlyBn };
   },
-  H: (e, id, data) => e.events.push([id, data]),
-  vp: x => (x == null ? x : JSON.parse(JSON.stringify(x))),
-  tlt: () => ['p1'],
-  Hn: () => {},
-  // SW's own helpers.
-  eP: (x, lo, hi) => Math.max(lo, Math.min(hi, x)), Da: (x, d = 0) => (Number.isFinite(Number(x)) ? Number(x) : d), Q4: { minKm: 1, maxKm: 5e4 },
-  _6: () => true, Y: a => a.reduce((s, x) => s + x, 0), ae: x => x,
-  EHr: e => e.rows.map(r => ({ ...r, ok: true, capacityBefore: 0 })), KHr: l => l, pZ: () => 0,
+  // nA: the game's notice to a country, posted only when that country is the player's (se).
+  nA: (e, t, id, data) => { if ((t && typeof t === 'object' ? t.key : t) === e.playerKey) e.events.push([id, data]); },
+  lm: x => (x == null ? x : JSON.parse(JSON.stringify(x))),
+  WKA: () => ['p1'],
+  Ro: () => {},
+  // Qwr's own helpers.
+  cI: (x, lo, hi) => Math.max(lo, Math.min(hi, x)), Pa: (x, d = 0) => (Number.isFinite(Number(x)) ? Number(x) : d), VB: { minKm: 1, maxKm: 5e4, stepKm: 1 },
+  Qk: ['road', 'motorway', 'rail'], gy: () => true, Z: a => a.reduce((s, x) => s + x, 0), ie: x => x, _q: () => null,
+  Bwr: e => e.rows.map(r => ({ ...r, ok: true, capacityBefore: 0 })), pwr: l => l, jre: () => 0,
 };
-const names = ['yX', 'qRe', 'Wt', 'tP', 'zce', 'Kg', 'SW'];
+const names = ['LO', 'HYe', 'zt', 'O5', 'Gq', 's3', 'Qwr', 'FKA'];
 const load = (text, extra) => new Function(...Object.keys(stubs),
-  `${[...names, ...extra].map(n => fnSrc(text, n)).join('\n')};return {${[...names, ...extra].join(',')}};`)(...Object.values(stubs));
+  `${[...names, ...extra].map(n => fnSrc(text, n)).join('\n')};return {zce:Gq,Kg:s3,SW:Qwr,${[...names, ...extra].join(',')}};`)(...Object.values(stubs));
 const P = load(patched, ['__geobalK12Qty', '__geobalK12Months', '__geobalK12Ent']), V = load(original, []);
 
 // A world: player X and AI Y, each with yearly construction capacity 100 (x1.1), other use 50: room 60 a year.
@@ -78,11 +83,11 @@ const start = (L, o, who = 'X') => { const e = world(o); const r = L.Kg(e, who, 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // Premises: the call site and the unpatched quote.
-check(fnSrc(patched, 'zce') === fnSrc(original, 'zce'), 'zce (the transport quote, transportProjectQuote) is the game' + "'" + 's own, unpatched');
-check(fnSrc(patched, 'Kg') === fnSrc(original, 'Kg').replace('o=zce(e,t,a)', 'o=__geobalK12Ent(e,t,a)'), 'Kg differs only in calling __geobalK12Ent');
-check(/transportProjectQuote\(t,a\)\{return a===void 0&&\(a=t,t=this\.player\),zce\(this,t,a\)\}/.test(patched) && /startTransportProject\(t,a\)\{return a===void 0&&\(a=t,t=this\.player\),Kg\(this,t,a\)\}/.test(patched),
-  'the UI quote calls zce and the start calls Kg');
-check(fnSrc(patched, 'yX') === fnSrc(original, 'yX') && fnSrc(patched, 'qRe') === fnSrc(original, 'qRe') && fnSrc(patched, 'jS') === fnSrc(original, 'jS') && fnSrc(patched, 'tP') === fnSrc(original, 'tP'), 'yX, qRe, jS and tP are the game' + "'" + 's own');
+check(fnSrc(patched, 'Gq') === fnSrc(original, 'Gq'), 'Gq (the transport quote, transportProjectQuote) is the game' + "'" + 's own, unpatched');
+check(fnSrc(patched, 's3') === fnSrc(original, 's3').replace('r=Gq(e,t,A)', 'r=__geobalK12Ent(e,t,A)'), 's3 differs only in calling __geobalK12Ent');
+check(/transportProjectQuote\(t,A\)\{return A===void 0&&\(A=t,t=q\(this\)\),Gq\(this,t,A\)\}/.test(patched) && /startTransportProject\(t,A\)\{return A===void 0&&\(A=t,t=q\(this\)\),s3\(this,t,A\)\}/.test(patched),
+  'the UI quote calls Gq and the start calls s3');
+check(fnSrc(patched, 'LO') === fnSrc(original, 'LO') && fnSrc(patched, 'HYe') === fnSrc(original, 'HYe') && fnSrc(patched, 'K1') === fnSrc(original, 'K1') && fnSrc(patched, 'O5') === fnSrc(original, 'O5'), 'LO, HYe, K1 and O5 are the game' + "'" + 's own');
 
 // (a) Under the room: quote and project identical to the game's, player and AI.
 for (const who of ['X', 'Y']) for (const [cost, months] of [[10, 12], [30, 6], [60, 12]]) {
@@ -99,7 +104,7 @@ for (const who of ['X', 'Y']) for (const [cost, months] of [[10, 12], [30, 6], [
   const c = start(P, { cost: 600, months: 12 });
   check(c.r.ok && c.p.monthsTotal === 36 && c.r.quote.monthlyCostBn === 600 / 36, '(b) player needing 10x: given 3x (36 months), never refused', String(c.p?.monthsTotal));
   const d = start(P, { cost: 120, months: 12 }, 'Y');
-  check(d.r.ok && d.p.monthsTotal === 24 && d.r.quote.monthlyCostBn === 5, '(b) AI needing 2x: stretched like the game\'s own AI rule (qRe)', String(d.p?.monthsTotal));
+  check(d.r.ok && d.p.monthsTotal === 24 && d.r.quote.monthlyCostBn === 5, '(b) AI needing 2x: stretched like the game\'s own AI rule (HYe)', String(d.p?.monthsTotal));
 }
 
 // (c) The financing gate sees the stretched monthly cost (26403824 edit 5: `e=C.costBn/k` before the gate). Since

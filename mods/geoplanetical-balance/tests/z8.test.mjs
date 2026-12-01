@@ -5,6 +5,7 @@
 // their good's sector in the game's goods table); no damage gives 1, an unheld province 0.
 // Stubs: Re, F9t, wZa, Er, ot, Zbt, _ae, Kk, Iae, RSe, ZCo, Kc, Xr.
 // Usage: node mods/geoplanetical-balance/tests/z8.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { workspaceBuild, buildAll, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
 
@@ -18,12 +19,13 @@ const check = (ok, what, detail = '') => { checks++; if (!ok) { failures++; cons
 const near = (a, b) => Math.abs(a - b) <= 1e-9;
 
 const Er = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), ot = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
-// Gte's two loops: from the province loop to the end of the country loop.
+// Xle's (1.1.5 Gte's) two loops: from the province loop to the end of the country loop.
 const loops = text => {
-  const a = text.indexOf('for(let o of e.world?.provinces||[]){let n=e.countries?.get?.(String(Re(o)||""))');
-  const b = text.indexOf('}}var Fbo=', a);
+  const a = text.indexOf('for(let r of e.world?.provinces||[]){let o=e.countries?.get?.(String(Ne(r)||""))');
+  const b = text.indexOf('}}var yno=', a);
   if (a < 0 || b < 0 || b - a > 800) throw new Error('Gte loops not found');
-  return new Function('Re', 'F9t', 'wZa', 'Er', 'ot', `return (e,t,a,r)=>{${text.slice(a, b + 1)}}`)(
+  // Build 27016717 (Xle): province capital by country is A, damage by country is a.
+  return new Function('Ne', 'tTt', '$ma', 'Xa', 'mt', `return (e,t,A,a)=>{${text.slice(a, b + 1)}}`)(
     o => o.owner, (n, o) => o.capital, (t, k) => t.damage[k] || 0, Er, ot);
 };
 const world = () => {
@@ -45,10 +47,10 @@ const world = () => {
 }
 // Lar with its weight table.
 const lar = (text, zbt) => {
-  const s = text.indexOf(text.includes('var __geobalZ8Weight=') ? 'var __geobalZ8Weight=' : 'function Lar(e,t){');
-  const e = text.indexOf('function QCo(', s);
-  if (s < 0 || e < 0 || e - s > 1200) throw new Error('Lar not found');
-  return new Function('Zbt', '_ae', 'Kk', 'Iae', `${text.slice(s, e)};return Lar;`)(zbt, ot, Er, 1e-10);
+  const s = text.indexOf(text.includes('var __geobalZ8Weight=') ? 'var __geobalZ8Weight=' : 'function ZMa(e,t){');
+  const e = text.indexOf('function ngo(', s);
+  if (s < 0 || e < 0 || e - s > 1200) throw new Error('ZMa not found');
+  return new Function('ILt', 'Aue', 'KD', 'tue', `${text.slice(s, e)};return ZMa;`)(zbt, ot, Er, 1e-10);
 };
 const country = { key: 'X', provs: [{ id: 1, __sectorCapacityBn0: { industry: 10, finance: 10, mystery: 10 } }, { id: 2, __sectorCapacityBn0: { industry: 10, finance: 10, mystery: 10 } }] };
 const avail = new Map([[1, 0.92], [2, 1]]);
@@ -60,17 +62,17 @@ const zbt = p => avail.get(p.id);
   check(near(P(country, 'finance'), 1 - 0.5 * 0.08 * 0.6), 'finance (weight 0.6): 0.976', String(P(country, 'finance')));
   check(near(P(country, 'mystery'), 0.96), 'unknown sector: weight 1');
   const P0 = lar(patched, p => (p.id === 1 ? 0 : 1));
-  check(near(P0(country, 'finance'), 0.5), 'province not held (Zbt 0) still counts 0, not raised by a light weight');
+  check(near(P0(country, 'finance'), 0.5), 'province not held (ILt 0) still counts 0, not raised by a light weight');
   check(lar(patched, () => 1)(country, 'industry') === 1, 'no damage: 1');
 }
 // QCo (mapped crops) and XCo (extractive fields), sliced from both builds; goods sectors from a stubbed goods table.
 const goods = new Map([['rice', { sector: 'agriculture' }], ['coal', { sector: 'energy' }], ['iron_ore', { sector: 'mining' }]]);
 const fns = (text, zbt) => {
-  const s = text.indexOf(text.includes('var __geobalZ8Weight=') ? 'var __geobalZ8Weight=' : 'function Lar(e,t){');
-  const q = text.indexOf('function QCo('), j = text.indexOf('function JCo(', q), x = text.indexOf('function XCo('), y = text.indexOf('}return a}', x) + '}return a}'.length;
-  if (s < 0 || q < 0 || j < 0 || x < 0 || y - x > 800) throw new Error('QCo/XCo not found');
-  const helpers = text.includes('var __geobalZ8Weight=') ? text.slice(s, text.indexOf('function Lar(e,t){', s)) : '';
-  return new Function('Zbt', '_ae', 'Kk', 'Iae', 'RSe', 'ZCo', 'Kc', 'Xr', `${helpers}${text.slice(q, j)}${text.slice(x, y)};return {QCo,XCo};`)(
+  const s = text.indexOf(text.includes('var __geobalZ8Weight=') ? 'var __geobalZ8Weight=' : 'function ZMa(e,t){');
+  const q = text.indexOf('function ngo('), j = text.indexOf('function igo(', q), x = text.indexOf('function sgo('), y = text.indexOf('}return A}', x) + '}return A}'.length;
+  if (s < 0 || q < 0 || j < 0 || x < 0 || y - x > 800) throw new Error('ngo/sgo not found');
+  const helpers = text.includes('var __geobalZ8Weight=') ? text.slice(s, text.indexOf('function ZMa(e,t){', s)) : '';
+  return new Function('ILt', 'Aue', 'KD', 'tue', 'IKe', 'ogo', 'kc', 'Va', `${helpers}${text.slice(q, j)}${text.slice(x, y)};return {QCo:ngo,XCo:sgo};`)(
     zbt, ot, Er, 1e-10, (n, g) => n.crop[g] || 0, goods, new Set(['coal', 'iron_ore']), f => f.units);
 };
 {

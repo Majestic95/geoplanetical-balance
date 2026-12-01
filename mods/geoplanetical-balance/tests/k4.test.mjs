@@ -1,6 +1,7 @@
 // K4 function test: the adviser's candidate scoring (IoB) and verdict (F_g) from the patched and the original bundle,
 // with the game's own helpers (sC, NE, _0, the objective weights G_g) and stubbed goods, prices and conditions.
 // Usage: node mods/geoplanetical-balance/tests/k4.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { parseExpressionAt } from 'acorn';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
@@ -18,17 +19,18 @@ const fnSrc = (text, name) => {
 };
 const OBJECTIVES = ['import_substitution', 'exports', 'jobs', 'strategic_security'];
 const fn = text => {
-  const helpers = text.slice(text.indexOf('bn=(e,t=0)=>'), text.indexOf(',GSt=Object.freeze('));
-  if (!/^bn=.*,R2=.*,H5=1e-9$/.test(helpers)) throw new Error('helpers not found');
+  const helpers = text.slice(text.indexOf('Zr=(e,t=0)=>'), text.indexOf(',EWt=Object.freeze('));
+  if (!/^Zr=.*,rE=.*,w2=1e-9$/.test(helpers)) throw new Error('helpers not found');
   // One good per test, index 0: steel, an intermediate, traded good at a base price of 1; every condition neutral.
   // Names on 26734764: vC goods, Jt index, Pa base price, mo world price, rM traded, bG margin, OAo conditions,
   // Yr sector attributes, D4 route groups.
+  // Names on 27016717: Y0 (vC), bt (Jt), pA (Pa), Ir (mo), GS (rM), LP (bG), q4o (OAo), Br (Yr), jf (D4).
   const stubs = {
-    vC: id => (id === 'steel' ? { id, sector: 'metals', tier: 'intermediate' } : null), Jt: () => 0, Pa: () => 1,
-    mo: () => 1, rM: () => true, bG: () => ({ operatingMarginPct: 10 }), OAo: () => ({ labor: { unemploymentPct: 6 } }),
-    Yr: { attributes: { metals: { laborInt: 'mid' } } }, D4: new Map([['steel', { baselineRouteId: 'steel-route' }]]),
+    Y0: id => (id === 'steel' ? { id, sector: 'metals', tier: 'intermediate' } : null), bt: () => 0, pA: () => 1,
+    Ir: () => 1, GS: () => true, LP: () => ({ operatingMarginPct: 10 }), q4o: () => ({ labor: { unemploymentPct: 6 } }),
+    Br: { attributes: { metals: { laborInt: 'mid' } } }, jf: new Map([['steel', { baselineRouteId: 'steel-route' }]]),
   };
-  const body = `let ${helpers};${fnSrc(text, 'DAo')};return {IoB:${fnSrc(text, 'WSt')},F_g:${fnSrc(text, 'TAo')}}`;
+  const body = `let ${helpers};${fnSrc(text, 'j4o')};return {IoB:${fnSrc(text, 'BWt')},F_g:${fnSrc(text, 'z4o')}}`;
   return new Function(...Object.keys(stubs), body)(...Object.values(stubs));
 };
 const P = fn(patched), V = fn(original);
@@ -52,7 +54,7 @@ for (const m of markets) for (const unmet of [undefined, 0, NaN, -5]) for (const
   const c = country({ ...m, unmet });
   const a = P.IoB({}, c, 'steel', obj, pr), b = V.IoB({}, c, 'steel', obj, pr);
   check(same(strip(a), b) && a.signals.shortage === 0 && a.unmet === 0, `no unmet ${JSON.stringify(m)} unmet=${unmet} ${obj}: y5t unchanged`);
-  for (const ok of [false, true]) check(same(P.F_g(a, obj, ok), V.F_g(b, obj, ok)), `no unmet ${JSON.stringify(m)} ${obj}: TAo unchanged`);
+  for (const ok of [false, true]) check(same(P.F_g(a, obj, ok), V.F_g(b, obj, ok)), `no unmet ${JSON.stringify(m)} ${obj}: z4o unchanged`);
 }
 check(P.IoB({}, country({}), 'iron', 'jobs') === null && V.IoB({}, country({}), 'iron', 'jobs') === null && P.IoB({}, {}, 'steel') === null, 'unknown good or no market: null, as before');
 check(same(P.F_g(null, 'jobs'), V.F_g(null, 'jobs')), 'no candidate: same verdict');

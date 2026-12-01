@@ -6,13 +6,13 @@
   "edits": [
     {
       "anchor": "\"world-economy:realized-input-cost-receipt-missing\"",
-      "find": "r&&r._servedCost0==null&&o>0&&(r._servedCost0=o);let n={},i={};",
-      "replace": "r&&r._servedCost0==null&&o>0&&(r._servedCost0=o);let n={},i={},$e10=t||e._elecSubsidy0==null?null:(d=>{let p=d?sra(e):null;return p&&p.contract>0?[p.contract*d,p.contract*p.transmissionRatio*d]:null})(oo(Number(e.elecSubsidy)||0,0,1)-oo(Number(e._elecSubsidy0)||0,0,1));"
+      "find": "a&&a._servedCost0==null&&r>0&&(a._servedCost0=r);let o={},n={};",
+      "replace": "a&&a._servedCost0==null&&r>0&&(a._servedCost0=r);let o={},n={},$e10=t||e._elecSubsidy0==null?null:(d=>{let p=d?XbA(e):null;return p&&p.contract>0?[p.contract*d,p.contract*p.transmissionRatio*d]:null})(Cr(Number(e.elecSubsidy)||0,0,1)-Cr(Number(e._elecSubsidy0)||0,0,1));"
     },
     {
       "anchor": "\"world-economy:realized-input-cost-receipt-missing\"",
-      "find": "a.powerCostUnit[s]=t?0:Br(f*(o-(r._servedCost0||o))/1e3,-aa[s]*.2,aa[s]*1.5)+hKt(e,Dt[s].id)*o/1e3",
-      "replace": "a.powerCostUnit[s]=t?0:Br(f*(o-(r._servedCost0||o)-($e10?$e10[gPe(ii[s])?1:0]:0))/1e3,-aa[s]*.2,aa[s]*1.5)+hKt(e,Dt[s].id)*Math.max(0,o-($e10?$e10[gPe(ii[s])?1:0]:0))/1e3"
+      "find": "A.powerCostUnit[i]=t?0:Za(B*(r-(a._servedCost0||r))/1e3,-iA[i]*.2,iA[i]*1.5)+xnA(e,Tt[i].id)*r/1e3",
+      "replace": "A.powerCostUnit[i]=t?0:Za(B*(r-(a._servedCost0||r)-($e10?$e10[gTe(zn[i])?1:0]:0))/1e3,-iA[i]*.2,iA[i]*1.5)+xnA(e,Tt[i].id)*Math.max(0,r-($e10?$e10[gTe(zn[i])?1:0]:0))/1e3"
     }
   ]
 }

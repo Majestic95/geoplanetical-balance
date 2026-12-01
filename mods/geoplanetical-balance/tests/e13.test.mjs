@@ -1,6 +1,7 @@
 // E13 function test: the carbon base multiplier s$Q from the patched and the original bundle.
 // Minified names in comments are those of build 26296134; the code and strings use the current build's names.
 // Usage: node mods/geoplanetical-balance/tests/e13.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -9,10 +10,10 @@ const build = pinnedBuild();
 const original = readFileSync(bundlePath(build, 'simulation-worker.bundle.js'), 'utf8');
 const patched = buildAll(build, loadMods(MODS_DIR, { only: ['geoplanetical-balance'] })).get('simulation-worker.bundle.js').text;
 const fn = text => {
-  const c = text.indexOf('ALt='), i = text.indexOf('function uMr(', c);
+  const c = text.indexOf('k1A='), i = text.indexOf('function A1r(', c);
   const n7B = Number(text.slice(c + 4, text.indexOf(';', c)));
-  const src = text.slice(i, text.indexOf('}', text.indexOf('return 1-ALt', i)) + 1);
-  return new Function('ALt', 'R7', `return (${src})`)(n7B, (A, B, Q) => Math.max(B, Math.min(Q, A)));
+  const src = text.slice(i, text.indexOf('}', text.indexOf('return 1-k1A', i)) + 1);
+  return new Function('k1A', 'Oy', `return (${src})`)(n7B, (A, B, Q) => Math.max(B, Math.min(Q, A)));
 };
 const p = fn(patched), v = fn(original);
 let failures = 0, checks = 0;
@@ -38,10 +39,10 @@ for (const bad of [ci(5, 100, 0), ci(5, 100, null), ci(5, 100, -1), ci(5, 0, 0.0
 // __geobalCo2Refs stores geobalCo2I0 once per country, inside the simulation only: emQ at game start (not on restore)
 // and the month-end finance phase; never on load (a reloaded game stays identical to a continuous one).
 {
-  check(patched.includes('function _ur(e,t,a={}){X2a(e,t,a.playerControl||{});a.restore||__geobalCo2Refs(e);let r=e.player;'), 'the reference pass runs in _ur, skipped on restore');
-  check(patched.includes('_e("tickSovereignBondMarketsWorld",()=>(__geobalCo2Refs(e),Yha(e)))'), 'the reference pass runs in the month-end finance phase');
-  check(patched.includes('function Xqe(e,t){return t?(_Do(t),') && !patched.includes('return __geobalCo2Refs(A),t?'), 'the load and control-switch path (Xqe) takes no reference');
-  const i = patched.indexOf('function __geobalCo2Refs('), loop = new Function(`${patched.slice(i, patched.indexOf('function Xqe(', i))};return __geobalCo2Refs;`)();
+  check(patched.includes('function XOa(e,t,A={}){aGA(e,t,A.playerControl||{});A.restore||__geobalCo2Refs(e);let a=q(e);'), 'the reference pass runs in XOa, skipped on restore');
+  check(patched.includes('Pe("tickSovereignBondMarketsWorld",()=>(__geobalCo2Refs(e),cQA(e)))'), 'the reference pass runs in the month-end finance phase');
+  check(patched.includes('function pot(e,t){return t?(rvo(t),') && !patched.includes('return __geobalCo2Refs(A),t?'), 'the load and control-switch path (pot) takes no reference');
+  const i = patched.indexOf('function __geobalCo2Refs('), loop = new Function(`${patched.slice(i, patched.indexOf('function pot(', i))};return __geobalCo2Refs;`)();
   const countries = new Map([['1', { energy: { co2Mt: 12 }, gdp: 400 }], ['2', { energy: { co2Mt: 7 }, gdp: 100, geobalCo2I0: 0.5 }], ['3', { gdp: 50 }], ['4', { energy: { co2Mt: NaN }, gdp: 10 }], ['5', { energy: { co2Mt: 9 }, gdp: 0 }], ['6', { energy: { co2Mt: 0 }, gdp: 30 }]]);
   loop({ countries }); loop(null); loop({});
   check(close(countries.get('1').geobalCo2I0, 0.03), 'reference = current power CO2 / GDP');

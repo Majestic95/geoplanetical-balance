@@ -1,5 +1,6 @@
 // HP6, P15, P16, G6 and L5 function test (HP7 retired on 26519199): code cut from the patched and the original bundle, run with stubs.
 // Usage: node --max-old-space-size=4000 mods/geoplanetical-balance/tests/hp6-p15-p16-g6-l5.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -20,10 +21,11 @@ const between = (text, from, to, max = 6000) => {
 
 // HP6: the game's own HcA and the call in Sj.
 {
-  check(between(patched, 'function nve(e,t,a,r,o=null,', 's&&tJe(e,t,a,r,o)}') === between(original, 'function nve(e,t,a,r,o=null,', 's&&tJe(e,t,a,r,o)}'), 'HP6: the group move itself is not patched');
+  check(between(patched, 'function ZDe(e,t,A,a,r=null,', 'i&&Z2t(e,t,A,a,r,s)}') === between(original, 'function ZDe(e,t,A,a,r=null,', 'i&&Z2t(e,t,A,a,r,s)}'), 'HP6: the group move itself is not patched');
   // Sj's own code, with the helper and a stand-in for HcA that moves a tenth of the baseline.
-  const SjSrc = `const KLr={membership:!0,moveWealthReference:!1};${between(patched, 'function __geobalMigSum(A,B){', 'return{transfers:s,movedPeopleM:l}}')}; return r$;`;
-  const Sj = new Function('ala', 'OLr', 'xLr', 'ove', 'Wy', 'it', 'lVe', 'nve', SjSrc);
+  // Build 27016717: Sj is xae, HcA is ZDe (its options QMA, or N7r with wageEnds since 1.1.8).
+  const SjSrc = `const QMA={membership:!0,moveWealthReference:!1},N7r={...QMA,wageEnds:!0};${between(patched, 'function __geobalMigSum(A,B){', 'return{transfers:i,movedPeopleM:s}}')}; return xae;`;
+  const Sj = new Function('pMA', 'G7r', 'O7r', 'JDe', 'S4', 'Ie', 'X0t', 'ZDe', SjSrc);
   const HcA = (n, s) => { const m = n.baselineDisposableIncomeBnY * 0.1; n.baselineDisposableIncomeBnY -= m; s.baselineDisposableIncomeBnY += m; };
   const run = Sj(() => ({ 1: { g: 10 }, 2: { g: 10 } }), m => m, null, x => x, x => x, () => {}, () => ({ allocationRange: null }), HcA);
   const go = movements => {
@@ -52,8 +54,8 @@ const between = (text, from, to, max = 6000) => {
     check(c.get('2').geobalMigBaseFactor === 1, 'HP6: a country refilled from empty starts again at 1');
   }
   // AaC's baseline total, in the game's own text, then the game's own LYB.
-  const total = text => { const expr = between(text, 'f=d.reduce((A,E)=>A+Math.max(0,Number(e.finance.households[E.financeId]?.baselineDisposableIncomeBnY)||0)', ',y=d.reduce(').slice(2, -12); return (t, A, B) => new Function('d', 'e', 't', `return ${expr}`)(t, A, B); };
-  const LYB = new Function(`${between(patched, 'function XYt({', ':0:1}')}; return XYt;`)();
+  const total = text => { const expr = between(text, 'B=u.reduce((P,D)=>P+Math.max(0,Number(e.finance.households[D.financeId]?.baselineDisposableIncomeBnY)||0)', ',p=u.reduce(').slice(2, -12); return (t, A, B) => new Function('u', 'e', 't', `return ${expr}`)(t, A, B); };
+  const LYB = new Function(`${between(patched, 'function YgA({', ':0:1}')}; return YgA;`)();
   const groups = v => ({ households: Object.fromEntries(v.map((b, i) => [`f${i}`, { baselineDisposableIncomeBnY: b }])) });
   const pops = v => v.map((_, i) => ({ financeId: `f${i}` }));
   check(total(patched)(pops([100]), { finance: groups([100]) }, {}) === 100 && total(original)(pops([100]), { finance: groups([100]) }, {}) === 100, 'HP6: no multiplier, same total as the game (day 0)');
@@ -79,10 +81,10 @@ const between = (text, from, to, max = 6000) => {
 // __geobalMinorityTerm (12 x (0.5 - share), support parties counted; tests/p4.test.mjs); P15's property, a share of
 // exactly 0 read as 0 and so the largest penalty, is checked here through that helper.
 {
-  const helper = patched.includes('function __geobalMinorityTerm(') ? between(patched, 'function __geobalMinorityTerm(', '}function cme(').slice(0, -13) : '';
+  const helper = patched.includes('function __geobalMinorityTerm(') ? between(patched, 'function __geobalMinorityTerm(', '}function t5e(').slice(0, -13) : '';
   const term = text => {
-    const expr = between(text, 'c=l&&!l.hasMajority?', ':0,u=0').slice(2, -4);
-    return l => new Function('l', 't', 'Cd', 'xn', 's9e', `${text === patched ? helper : ''};return ${expr}`)(l, {}, (A, B, Q) => Math.max(B, Math.min(Q, A)), () => null, () => null);
+    const expr = between(text, 'l=s&&!s.hasMajority?', ':0,c=0').slice(2, -4);
+    return l => new Function('s', 't', 'V1', 'Qn', 'nPe', `${text === patched ? helper : ''};return ${expr}`)(l, {}, (A, B, Q) => Math.max(B, Math.min(Q, A)), () => null, () => null);
   };
   const P = term(patched), V = term(original);
   check(!!helper, 'P15: the P4 helper is in the patched bundle');
@@ -94,13 +96,13 @@ const between = (text, from, to, max = 6000) => {
 
 // P16: the helper and the game's own date functions.
 {
-  const LEsrc = patched.match(/[,;\s]o1=(Date\.UTC\([^)]*\))/)?.[1], Ezsrc = patched.match(/[,;\s]Cj=(\d+e\d+)/)?.[1];
+  const LEsrc = patched.match(/[,;\s]Ac=(Date\.UTC\([^)]*\))/)?.[1], Ezsrc = patched.match(/[,;\s]ay=(\d+e\d+)/)?.[1];
   if (!LEsrc || !Ezsrc) throw new Error('date constants not found');
-  const env = new Function(`const o1=${LEsrc},Cj=${Ezsrc};return {LE:o1,Ez:Cj};`)();
-  const raw = new Function('o1', 'Cj', `${between(patched, 'function __geobalMonthsRaw(A,B){', '-o1)/Cj)}')}; return __geobalMonthsRaw;`)(env.LE, env.Ez);
+  const env = new Function(`const Ac=${LEsrc},ay=${Ezsrc};return {LE:Ac,Ez:ay};`)();
+  const raw = new Function('Ac', 'ay', `${between(patched, 'function __geobalMonthsRaw(A,B){', '-Ac)/ay)}')}; return __geobalMonthsRaw;`)(env.LE, env.Ez);
   // The game's own month helper, with its own floor.
-  const ng = new Function('o1', 'Cj', `const kj=e=>Math.max(0,Math.trunc(Number(e)||0));${between(patched, 'function J1(e){', 'return new Date(o1+kj(e)*Cj)}')}${between(patched, 'function i7(e){', 'Math.floor((t-o1)/Cj))}')}${between(patched, 'function fr(e,t){', 'Math.min(r.getUTCDate(),i)))}')}; return fr;`)(env.LE, env.Ez);
-  check(patched.includes(',kj=e=>Math.max(0,Math.trunc(Number(e)||0));function J1(e)'), 'P16: the game date helper is the one this test copies');
+  const ng = new Function('Ac', 'ay', `const EX=e=>Math.max(0,Math.trunc(Number(e)||0));${between(patched, 'function w0(e){', 'return new Date(Ac+EX(e)*ay)}')}${between(patched, 'function vg(e){', 'Math.floor((t-Ac)/ay))}')}${between(patched, 'function na(e,t){', 'Math.min(a.getUTCDate(),n)))}')}; return na;`)(env.LE, env.Ez);
+  check(patched.includes(',EX=e=>Math.max(0,Math.trunc(Number(e)||0));function w0(e)'), 'P16: the game date helper is the one this test copies');
   let same = true;
   for (const d of [0, 1, 30, 31, 59, 365, 1000, 3650]) for (const m of [0, 1, 12, 48, 60]) if (raw(d, m) !== ng(d, m)) same = false;
   check(same, 'P16: for dates after the start the helper equals the game month arithmetic');
@@ -108,13 +110,13 @@ const between = (text, from, to, max = 6000) => {
   check(Math.abs(raw(raw(100, -60), 60) - 100) <= 3, 'P16: the round trip to the next election lands on it', String(raw(raw(100, -60), 60)));
   check(raw(2500, -60) === ng(2500, -60) && raw(2500, -60) > 0, 'P16: an election inside the game keeps its date');
 
-  const cut = text => between(text, 'function EWo(e,t){', 'return{dissolve:!1,reason:"term_ending"}');
+  const cut = text => between(text, 'function _Po(e,t){', 'return{dissolve:!1,reason:"term_ending"}');
   const mk = (text, nextDay) => {
-    const quc = between(text, 'function AWo(e,t){', ':null}');
-    const helper = text === patched ? between(patched, 'function __geobalMonthsRaw(A,B){', '-o1)/Cj)}') : '';
+    const quc = between(text, 'function DPo(e,t){', ':null}');
+    const helper = text === patched ? between(patched, 'function __geobalMonthsRaw(A,B){', '-Ac)/ay)}') : '';
     const body = cut(text).replace(/return\{dissolve:!1,reason:"term_ending"\}$/, 'return{dissolve:!1,reason:"term_ending"};return{dissolve:!0,reason:"passes"}}');
-    const f = new Function('o1', 'Cj', 'fr', 'st', 'VD', 'kWo', 'xee', 'xn', '_f', 'CWo', 'IWo', '_Wo', 'wWo', 'hI',
-      `${helper}${quc}${body}; return EWo;`)(env.LE, env.Ez, ng, () => ({ contests: { c: { type: 'chamber', targetOrganId: 'chamber:a', nextDay } } }), (x, d = 0) => x ?? d,
+    const f = new Function('Ac', 'ay', 'na', 'gt', 'yU', 'RPo', 'W6e', 'Qn', 'xm', 'kPo', 'CPo', 'MPo', 'wPo', 'RC',
+      `${helper}${quc}${body}; return _Po;`)(env.LE, env.Ez, ng, () => ({ contests: { c: { type: 'chamber', targetOrganId: 'chamber:a', nextDay } } }), (x, d = 0) => x ?? d,
       () => ({ id: 'a', termYears: 5 }), () => false, () => ({ status: 'in_office' }), () => 1, 0, 365, 180, 90, x => Math.round((x.termYears || 5) * 12));
     return f;
   };
@@ -137,14 +139,14 @@ const between = (text, from, to, max = 6000) => {
 // G6: the game's own reader and the writer's clamp.
 {
   const nC = (A, B, Q) => Math.max(B, Math.min(Q, A)), wC = (A, B = 0) => (Number.isFinite(A) ? A : B);
-  const IeQ = text => new Function('Po', 'yo', `${between(text, 'function U1a(e){', '}')}; return U1a;`)(nC, wC);
+  const IeQ = text => new Function('pr', '_r', `${between(text, 'function QxA(e){', '}')}; return QxA;`)(nC, wC);
   const s = v => ({ administration: { outcomes: { socialDeliveryRatio: v } } });
   check(IeQ(patched)(s(1.3)) === 1.05 && IeQ(original)(s(1.3)) === 1.3, 'G6: a stored 1.3 now reads 1.05');
   check(IeQ(patched)(s(1)) === 1, 'G6: day 0, ratio 1 unchanged');
   check(IeQ(patched)(s(0.1)) === 0.4, 'G6: the lower bound stays .4');
   check(IeQ(patched)({}) === 1, 'G6: no data reads 1');
-  check(patched.includes('socialDeliveryRatio:Po(hd(c,t.baselines.socialCorrect),.4,1.05)'), 'G6: the writer is capped too');
-  const others = /Po\(yo\(t\.outcomes\?\.socialDeliveryRatio,1\)\*Math\.pow\(a,\.28\),\.35,1\.3\)/;
+  check(patched.includes('socialDeliveryRatio:pr(qd(B,t.baselines.socialCorrect),.4,1.05)'), 'G6: the writer is capped too');
+  const others = /pr\(_r\(t\.outcomes\?\.socialDeliveryRatio,1\)\*Math\.pow\(A,\.28\),\.35,1\.3\)/;
   check(others.test(patched), 'G6: the aid term with its integrity factor keeps its own bound');
 }
 
@@ -163,8 +165,8 @@ const between = (text, from, to, max = 6000) => {
   check(P.every((g, i) => strip(g) === JSON.stringify(V[i])), 'L5: nothing else in the table moved');
   check(P.find(g => g.id === 'fonc').sat.publicJob === 0.6 && P.find(g => g.id === 'marg').sat.housing === 0.4, 'L5: other weights stay');
   // The term in satisfaction: the game's delta is clamped to +/-14, so .25 gives at most 3.5 points.
-  check(patched.includes('A.satisfactionDelta=ame((A.experience0-A.experience)*42,-14,14)'), 'L5: the health delta is still clamped to 14');
-  check(patched.includes('U=(C.health||0)*Nxa(e,M.id)'), 'L5: the weight is still applied once, to that delta');
+  check(patched.includes('P.satisfactionDelta=qye((P.experience0-P.experience)*42,-14,14)'), 'L5: the health delta is still clamped to 14');
+  check(patched.includes('F=(S.health||0)*wia(e,b.id)'), 'L5: the weight is still applied once, to that delta');
 }
 
 console.log(`\n${checks - failures}/${checks} checks passed`);

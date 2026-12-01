@@ -7,14 +7,14 @@
     {
       "anchor": ".unservedSinceT0Share,domestic:",
       "near": 400,
-      "find": "return(e?.day|0)<365?Math.max(0,a-r):Math.max(-3,a-r)}",
-      "replace": "return(e?.day|0)<365?Math.max(0,a-r):Math.max(-3,a-r)+(Number.isFinite(t?.geobalApprovalRef365)?Math.max(-2,Math.min(2,(Rr(t.approval)-t.geobalApprovalRef365)*.05)):0)}"
+      "find": "return(e?.day|0)<365?Math.max(0,A-a):Math.max(-3,A-a)}",
+      "replace": "return(e?.day|0)<365?Math.max(0,A-a):Math.max(-3,A-a)+(Number.isFinite(t?.geobalApprovalRef365)?Math.max(-2,Math.min(2,(ar(t.approval)-t.geobalApprovalRef365)*.05)):0)}"
     },
     {
       "anchor": ".geobalGrowthRef365==null",
       "near": 200,
-      "find": "(t._apprAnchor==null||t._apprModel!==HOe)&&(t._apprAnchor=Rr(t.approval)-r,t._apprModel=HOe)",
-      "replace": "(e.day|0)>=365&&t.geobalApprovalRef365==null&&(t.geobalApprovalRef365=Rr(t.approval)),(t._apprAnchor==null||t._apprModel!==HOe)&&(t._apprAnchor=Rr(t.approval)-r,t._apprModel=HOe)"
+      "find": "(t._apprAnchor==null||t._apprModel!==Zye)&&(t._apprAnchor=ar(t.approval)-a,t._apprModel=Zye)",
+      "replace": "(e.day|0)>=365&&t.geobalApprovalRef365==null&&(t.geobalApprovalRef365=ar(t.approval)),(t._apprAnchor==null||t._apprModel!==Zye)&&(t._apprAnchor=ar(t.approval)-a,t._apprModel=Zye)"
     }
   ]
 }

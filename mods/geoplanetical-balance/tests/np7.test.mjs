@@ -1,7 +1,8 @@
-// NP7 function test: the fragility score (mYa) used by the AI war decision for the actor and the target stays in [0,1]:
+// NP7 function test: the fragility score (mYa; Sya on build 27016717, with helpers ng and Eb) used by the AI war decision for the actor and the target stays in [0,1]:
 // one weakness scores as in the game, both together are capped at 1. mYa is taken from both bundles with the game's
 // j5 and Kv. Negative control: the original scores a country with stability 0 and approval 0 at 2.
 // Usage: node mods/geoplanetical-balance/tests/np7.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -18,11 +19,11 @@ const fnSrc = (text, name) => {
   for (; i < text.length; i++) { if (text[i] === '{') depth++; else if (text[i] === '}' && --depth === 0) break; }
   return text.slice(s, i + 1);
 };
-const helpers = (text) => { const a = text.indexOf('j5=(e,t,a)=>'); const b = text.indexOf(',s9o=', a); if (a < 0 || b < 0) throw new Error('helpers'); return `const ${text.slice(a, b)};`; };
-const load = (text) => new Function(`${helpers(text)}${fnSrc(text, 'mYa')};return mYa;`)();
+const helpers = (text) => { const a = text.indexOf('ng=(e,t,A)=>'); const b = text.indexOf(',Zco=', a); if (a < 0 || b < 0) throw new Error('helpers'); return `const ${text.slice(a, b)};`; };
+const load = (text) => new Function(`${helpers(text)}${fnSrc(text, 'Sya')};return Sya;`)();
 const P = load(patched), O = load(original);
-check(fnSrc(patched, 'mYa') !== fnSrc(original, 'mYa'), 'patch applied');
-check(original.includes('domesticFragility:w,targetFragility:M') && /w=mYa\(t\),M=mYa\(p\)/.test(original), 'mYa feeds both fragility fields');
+check(fnSrc(patched, 'Sya') !== fnSrc(original, 'Sya'), 'patch applied');
+check(original.includes('domesticFragility:b,targetFragility:S') && /b=Sya\(t\),S=Sya\(d\)/.test(original), 'Sya feeds both fragility fields');
 
 check(O({ stab: 0, approval: 0 }) === 2, 'original: both weaknesses score 2', String(O({ stab: 0, approval: 0 })));
 check(P({ stab: 0, approval: 0 }) === 1, 'patched: both weaknesses capped at 1', String(P({ stab: 0, approval: 0 })));

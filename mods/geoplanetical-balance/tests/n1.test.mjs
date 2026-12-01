@@ -1,11 +1,12 @@
-// N1 function test: an adopted UN sanctions resolution (syo) binds every UN member (kF) but the target, the player's
-// country only when the player voted yes, with the resolution's sponsor as the regime's initiator; each country gets only
-// the instruments the game lets it apply (the real join path Oc -> YK -> F1e: the asset freeze needs a reserve-currency
-// issuer). The sanctions review (Zg) then releases the countries N1 enrolled once the aggression war named in the
-// dossier has ended, and keeps them for other dossier kinds. syo, Oc, YK, F1e, Peo, rut, Zg and the patch's helpers are
-// sliced from the balance mod built without and with this patch; kF's status table, lha, the reserve-issuer test and the
-// bookkeeping helpers are stubbed.
+// N1 function test: an adopted UN sanctions resolution (m$r) binds every UN member (jR) but the target, the player's
+// country only when the player voted yes (se, the 1.2.0 player-seat test), with the resolution's sponsor as the regime's
+// initiator; each country gets only the instruments the game lets it apply (the real join path Fc -> JN -> I4e: the
+// asset freeze needs a reserve-currency issuer). The sanctions review (oh) then releases the countries N1 enrolled once
+// the aggression war named in the dossier has ended, and keeps them for other dossier kinds. m$r, Fc, JN, I4e, TTr, Dbt,
+// oh and the patch's helpers are sliced from the balance mod built without and with this patch; jR's status table, NYA,
+// the reserve-issuer test and the bookkeeping helpers are stubbed.
 // Usage: node mods/geoplanetical-balance/tests/n1.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { workspaceBuild, buildAll, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
 
@@ -33,7 +34,7 @@ const fn = (text, name, need = true) => {
   throw new Error(`${name}: unbalanced`);
 };
 // The instrument rules the join path reads, checked against the bundle so a change there fails the test.
-for (const t of ['fin_assetfreeze:{channel:"finance",severity:.6,selfCost:.04,requires:{reserveIssuer:!0}}', 'trade_arms:{channel:"military",severity:.2,selfCost:.08}', 'q6t=Object.freeze(["fin_assetfreeze","trade_arms"])'])
+for (const t of ['fin_assetfreeze:{channel:"finance",severity:.6,selfCost:.04,requires:{reserveIssuer:!0}}', 'trade_arms:{channel:"military",severity:.2,selfCost:.08}', 'CDt=Object.freeze(["fin_assetfreeze","trade_arms"])'])
   if (!patched.includes(t)) throw new Error(`instrument data changed: ${t}`);
 const zK = { fin_assetfreeze: { requires: { reserveIssuer: true } }, trade_arms: {} };
 const Mut = new Set(['trade_arms', 'fin_assetfreeze']);
@@ -44,8 +45,8 @@ const KEYS = ['840', '826', '250', '156', '643', '364', '276', '392', '275'];
 const MEMBERS = new Set(KEYS.filter(k => k !== '275'));
 const RESERVE = new Set(['840', '826', '250', '392', '156']); // issuers of reserve currencies (stub of s6a)
 const K = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
-const load = (text) => new Function('qee', 'cqa', 'CF', 'W6t', 'B3e', 'LO', 'Jg', 'ra', 'H', 'Il', 'q6t', 'lC', 'kF', 'Vo', 'zK', 'Mut', 's6a', 'feo', 'meo', 'He', 'h6a', 'GB', 'lha', 'zl', 'bp', 'vQ', 'K', 'geo', 'weo', 'gL', 'VK', 'Aut', 'log',
-  `${fn(text, 'Peo')}${fn(text, 'F1e')}${fn(text, 'YK')}${fn(text, 'rut')}${fn(text, 'Oc')}${fn(text, 'syo')}${fn(text, 'Zg')}${fn(text, '__geobalUnWarActive', false)}${fn(text, '__geobalUnRelease', false)};return {syo, Zg};`);
+const load = (text) => new Function('cle', 'yda', 'xV', 'IDt', 'z5e', 'vG', 'l6', 'mA', 'V', 'gl', 'CDt', 'sR', 'jR', 'Dn', 'VN', 'Gbt', 'RpA', 'CTr', 'wTr', 'ze', 'JYA', 'IW', 'NYA', 'fl', 't2', 'Ine', 'k', 'DTr', 'NTr', 'f9', 'ZN', 'Ubt', 'log', 'se', 'MTr',
+  `${fn(text, 'TTr')}${fn(text, 'I4e')}${fn(text, 'JN')}${fn(text, 'Dbt')}${fn(text, 'Fc')}${fn(text, 'm$r')}${fn(text, 'oh')}${fn(text, '__geobalUnWarActive', false)}${fn(text, '__geobalUnRelease', false)};return {syo:m$r, Zg:oh};`);
 const run = (text, { playerKey = '276', type = 'sanctions', dossier = { id: 'd1', kind: 'aggression', warId: 'w1' } } = {}) => {
   const log = { grudges: [], recompute: 0 };
   let seq = 0;
@@ -56,7 +57,7 @@ const run = (text, { playerKey = '276', type = 'sanctions', dossier = { id: 'd1'
     (A, c) => RESERVE.has(c.key), () => true, () => 1, () => true, () => `s${++seq}`, () => false,
     (A, regime, key) => (regime.initiatorKey === key ? 'standard' : 'lax'), () => 0,
     (A, from, to, why) => log.grudges.push(`${from.key}>${to.key}:${why}`), () => ({ ok: true, satisfied: false }), K,
-    () => false, () => [], () => false, () => false, () => {}, log);
+    () => false, () => [], () => false, () => false, () => {}, log, (A, k) => String(k) === String(A.playerKey), () => true);
   const A = { day: 50, playerKey, countries: new Map(KEYS.map(k => [k, { key: k }])), sanctions: [],
     conflicts: new Map([['w1', { id: 'w1', status: 'active' }]]), aiWars: new Map(), wars: new Map(),
     un: { resolutions: [{ id: 'r1', status: 'draft', type, targetKey: '364', sponsorKey: '840', dossierId: dossier?.id, decisionIds: {} }], dossiers: dossier ? [dossier] : [] } };
@@ -104,7 +105,7 @@ const parts = r => (r?.participants || []).map(p => `${p.countryKey}:${p.instrum
   an.A.conflicts.get('w1').status = 'ended'; an.api.Zg(an.A);
   check(parts(an.regime).length === 6, 'annexation dossier: everyone stays, as the game keeps its yes voters');
   const v = run(withoutFix); v.A.conflicts.get('w1').status = 'ended';
-  check(v.api.Zg(v.A) === false && parts(v.regime).length === 3, 'without the fix: Zg leaves a UN aggression regime as it is');
+  check(v.api.Zg(v.A) === false && parts(v.regime).length === 3, 'without the fix: oh leaves a UN aggression regime as it is');
 }
 
 console.log(failures ? `${failures} of ${checks} checks FAILED` : `${checks}/${checks} checks passed`);

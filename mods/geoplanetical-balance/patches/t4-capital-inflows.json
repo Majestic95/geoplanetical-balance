@@ -11,16 +11,16 @@
       "replace": "t.rating=Math.max(0,Math.min(19,Math.round(t.ratingScore))),t.externalFinancing0&&(t.externalFinancing0.geobalRating0=t.rating),"
     },
     {
-      "anchor": "orphan_lot:",
-      "near": 2800,
-      "find": "return C9(e)?t:Math.min(0,t)}",
-      "replace": "let r=fs(e?.rating),r0=fs(e?.externalFinancing0?.geobalRating0,r),L=x=>1/(1+Math.exp((x-16.5)/1.5));if(!(t>0)||e?.defaulted||!(r0<17))return C9(e)?t:Math.min(0,t);return t*Math.min(1.5,L(r)/L(r0))}"
+      "anchor": "privateFinancingPct)/100*",
+      "near": 200,
+      "find": "return f7(e)?t:Math.min(0,t)}",
+      "replace": "let r=ws(e?.rating),r0=ws(e?.externalFinancing0?.geobalRating0,r),L=x=>1/(1+Math.exp((x-16.5)/1.5));if(!(t>0)||e?.defaulted||!(r0<17))return f7(e)?t:Math.min(0,t);return t*Math.min(1.5,L(r)/L(r0))}"
     },
     {
       "anchor": "\"external_current_account_reserve_change\"",
       "near": 1000,
-      "find": "r.externalFinancing0||Sut(e,r,o);",
-      "replace": "r.externalFinancing0||Sut(e,r,o);r.externalFinancing0&&(r.externalFinancing0.geobalRating0??=fs(r.rating));"
+      "find": "a.externalFinancing0||k2t(e,a,r);",
+      "replace": "a.externalFinancing0||k2t(e,a,r);a.externalFinancing0&&(a.externalFinancing0.geobalRating0??=ws(a.rating));"
     }
   ]
 }

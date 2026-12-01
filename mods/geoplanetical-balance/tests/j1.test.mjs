@@ -3,6 +3,7 @@
 // property ^-0.1, within 0.85-1.15). The helper comes from the patched bundle; the crime step's call is checked in both
 // bundles. Behaviour in the real crime step and day-0 neutrality in every country: tests/morning-1120.probes.mjs.
 // Usage: node mods/geoplanetical-balance/tests/j1.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -20,9 +21,9 @@ const fnSrc = (text, name) => {
   return text.slice(s, i + 1);
 };
 const near = (a, b) => Math.abs(a - b) < 1e-12;
-const CALL = '*__geobalDeterrence(pa,n.police,t,o);';
+const CALL = '*__geobalDeterrence(Ce,o.police,t,r);';
 check(!original.includes('__geobalDeterrence'), 'original crime step has no deterrence term (negative control)');
-check(fnSrc(patched, 'nLr').includes(`Ja(1.04-.04*p,.9,1.06)${CALL}`), 'patched crime step multiplies the latent target by the term');
+check(fnSrc(patched, 'o7r').includes(`pa(1.04-.04*d,.9,1.06)${CALL}`), 'patched crime step multiplies the latent target by the term');
 const D = new Function(`${fnSrc(patched, '__geobalDeterrence')};return __geobalDeterrence;`)();
 const seed = { convictedPer100k: 80, pretrialPer100k: 20 };
 const st = (conv = 80, pre = 20) => ({ prisons: { convictedPer100k: conv, pretrialPer100k: pre } });

@@ -7,20 +7,20 @@
     {
       "anchor": "securityJusticeDiagnosis?.(t)",
       "near": 400,
-      "find": "function f2r(e,t,a=null){",
-      "replace": "function __geobalCrimeRatio(e){if(!e?.crime||!e.seed?.latentAnnualPer100k)return 1;let r=mLo(e).latent;return Number.isFinite(r)?Math.min(4,Math.max(0,r)):1}function __geobalPoliceDiag(o,e){if(!o?.pressures||o.pressures.police==null)return o;let L=__geobalCrimeRatio(e);if(!(L>o.pressures.police))return{...o,__geobalCrimeRatio:L};let p={...o.pressures,police:L},b=o.bottleneckId;return{...o,pressures:p,bottleneckId:b!=null&&p[b]!=null&&p[b]>=L-1e-9&&b!=='police'?b:'police',__geobalCrimeRatio:L}}function __geobalPoliceGate(o){let L=Number(o?.__geobalCrimeRatio);return Number.isFinite(L)?uLo-.15*Math.min(1,Math.max(0,(L-1)/.4)):uLo}function f2r(e,t,a=null){"
+      "find": "function gLa(e,t,A=null){",
+      "replace": "function __geobalCrimeRatio(e){if(!e?.crime||!e.seed?.latentAnnualPer100k)return 1;let r=mko(e).latent;return Number.isFinite(r)?Math.min(4,Math.max(0,r)):1}function __geobalPoliceDiag(o,e){if(!o?.pressures||o.pressures.police==null)return o;let L=__geobalCrimeRatio(e);if(!(L>o.pressures.police))return{...o,__geobalCrimeRatio:L};let p={...o.pressures,police:L},b=o.bottleneckId;return{...o,pressures:p,bottleneckId:b!=null&&p[b]!=null&&p[b]>=L-1e-9&&b!=='police'?b:'police',__geobalCrimeRatio:L}}function __geobalPoliceGate(o){let L=Number(o?.__geobalCrimeRatio);return Number.isFinite(L)?Bko-.15*Math.min(1,Math.max(0,(L-1)/.4)):Bko}function gLa(e,t,A=null){"
     },
     {
       "anchor": "securityJusticeDiagnosis?.(t)",
       "near": 300,
-      "find": "let o=a?.securityJusticeDiagnosis?.(t)||IE(t),n=G1(e,t)",
-      "replace": "let o=__geobalPoliceDiag(a?.securityJusticeDiagnosis?.(t)||IE(t),t.securityJustice),n=G1(e,t)"
+      "find": "let r=A?.securityJusticeDiagnosis?.(t)||ET(t),o=o1(e,t)",
+      "replace": "let r=__geobalPoliceDiag(A?.securityJusticeDiagnosis?.(t)||ET(t),t.securityJustice),o=o1(e,t)"
     },
     {
       "anchor": "roleId:\"internalSecurity\"",
       "near": 500,
-      "find": "if(!n||n.pressure<r||Gr(t)<uLo)return null;",
-      "replace": "if(!n||n.pressure<r||Gr(t)<(n.roleId==='internalSecurity'?__geobalPoliceGate(a):uLo))return null;"
+      "find": "if(!o||o.pressure<a||qA(t)<Bko)return null;",
+      "replace": "if(!o||o.pressure<a||qA(t)<(o.roleId==='internalSecurity'?__geobalPoliceGate(A):Bko))return null;"
     }
   ]
 }

@@ -7,14 +7,14 @@
     {
       "anchor": "\"popular_satisfaction\"",
       "near": 900,
-      "find": "\"default\",t.defaulted?-sme:0",
-      "replace": "\"default\",t.defaulted?-sme*(.25+.75*Math.pow(.5,Math.max(0,(e.day||0)-(Number.isFinite(t.defaultDay)?t.defaultDay:0))/365)):0"
+      "find": "\"default\",t.defaulted?-Xye:0",
+      "replace": "\"default\",t.defaulted?-Xye*(.25+.75*Math.pow(.5,Math.max(0,(e.day||0)-(Number.isFinite(t.defaultDay)?t.defaultDay:0))/365)):0"
     },
     {
       "anchor": "\"high_inflation\"",
       "near": 200,
-      "find": "\"default\",t.defaulted?-E5t:0",
-      "replace": "\"default\",t.defaulted?-E5t*(.25+.75*Math.pow(.5,Math.max(0,(e.day||0)-(Number.isFinite(t.defaultDay)?t.defaultDay:0))/365)):0"
+      "find": "\"default\",t.defaulted?-ZPt:0",
+      "replace": "\"default\",t.defaulted?-ZPt*(.25+.75*Math.pow(.5,Math.max(0,(e.day||0)-(Number.isFinite(t.defaultDay)?t.defaultDay:0))/365)):0"
     }
   ]
 }

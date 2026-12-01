@@ -1,5 +1,6 @@
 // LC16 and LC17 function test: lwC, and C6B, iMQ and e6B, cut from the patched and the original bundle, run with stubs.
 // Usage: node mods/geoplanetical-balance/tests/lc16-lc17.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -16,8 +17,8 @@ const between = (text, from, to) => {
 };
 const G = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
-// LC16.
-const lwC = text => new Function('Lm', 'm4e', 'K', `${between(text, 'function lwo(e,t,a,r,o){', '[0]||null}')}; return lwo;`)(A => A, e => e.subject, G);
+// LC16 (build 27016717: the lookup is Quo).
+const lwC = text => new Function('Kp', 's7e', 'k', `${between(text, 'function Quo(e,t,A,a,r){', '[0]||null}')}; return Quo;`)(A => A, e => e.subject, G);
 const caseOf = (actId, to, subject = 'law1') => ({ id: `${actId}:${to.personId}`, actId, from: { personId: 'me' }, to, subject, updatedDay: 1, status: 'answered' });
 const world = cases => ({ cases: Object.fromEntries(cases.map(c => [c.id, c])) });
 const me = { personId: 'me' }, bench = { personId: 'b2', partyId: 'p1' }, other = { personId: 'c1', partyId: 'p2' };
@@ -35,10 +36,10 @@ const un = world([caseOf('unVoteMatch', { personId: 'b1', partyId: 'p1' })]);
 check(P16(un, me, bench, 'unVoteMatch', 'law1') === null, 'LC16: other letter types stay per person');
 check(/partyId:e\?\.party\|\|null,personId:e\?\.id\|\|null/.test(patched), 'LC16: the target record still carries the party');
 
-// LC17: C6B, c6B and iMQ together. The AI's own lean comes from a stub through _alignment.
+// LC17: C6B, c6B and iMQ together (build 27016717: SDt, NDt, yda; settlement IDt). The AI's own lean comes from a stub through _alignment.
 const load = text => {
-  const src = [between(text, 'function G6t(e,t,a){', ':null}'), between(text, 'function Z6t(e,t){', ':null}'), between(text, 'function cqa(e,t,a){', '"no":"abstain"}'), between(text, 'function W6t(e,t,a){', 'return o}')].join('');
-  return new Function('qLa', 'K', 'CF', 'lC', 'Zt', 'zl', 'LO', 'LLa', 'KC', 'WO', 'Lee', '_x', `${src}; return {C6B:G6t, c6B:Z6t, iMQ:cqa, e6B:W6t};`)(
+  const src = [between(text, 'function SDt(e,t,A){', ':null}'), between(text, 'function NDt(e,t){', ':null}'), between(text, 'function yda(e,t,A){', '"no":"abstain"}'), between(text, 'function IDt(e,t,A){', 'return r}')].join('');
+  return new Function('eda', 'k', 'xV', 'sR', 'Zt', 'fl', 'vG', '$ua', 'wR', 'bG', 'lle', 'yO', `${src}; return {C6B:SDt, c6B:NDt, iMQ:yda, e6B:IDt};`)(
     A => A.engagements, G, (A, k) => ({ key: k }), () => [], () => null, () => 0, () => false, d => d,
     (A, ...r) => A.trust.push(r), () => {}, { kept: 1, broken: -1 }, () => 'm');
 };

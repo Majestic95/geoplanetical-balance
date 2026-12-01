@@ -2,6 +2,7 @@
 // purchases but ahead of this month's other bills, oldest first; before the fix arrears were paid last. Vge is taken
 // from both bundles; the money-unit helpers (le, Ye) are stubbed with exact 1e-8 units.
 // Usage: node mods/geoplanetical-balance/tests/u10.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -20,16 +21,16 @@ const fnSrc = (text, name) => {
 };
 // The priority constants and the wage-kind set sit just before Vge: `zOt=new Set([...]),YOt=0,jYe=1,VOt=2,FSr=3,$Ot=4;`
 const prelude = (text) => {
-  const v = text.indexOf('function Vge(');
+  const v = text.indexOf('function YCe(');
   const a = text.lastIndexOf('=new Set(["private_wage"', v);
   const start = text.lastIndexOf(',', a) + 1;
   return 'var ' + text.slice(start, v);
 };
-const load = (text) => new Function('le', 'DI', 'HOt', 'ZOt', 'QOt', 'qSr',
-  `${prelude(text)}${fnSrc(text, 'Vge')};return Vge;`)(
+const load = (text) => new Function('Be', 'JC', 'urA', 'QrA', 'mrA', 'Ynr',
+  `${prelude(text)}${fnSrc(text, 'YCe')};return YCe;`)(
   (x) => Math.round(x * 1e8), (u) => u / 1e8, 0, new WeakMap(), new WeakMap(), Object.freeze({}));
 const O = load(original), P = load(patched);
-check(original.includes('O[Na]=nt?FSr:ya?YOt:wt?jYe:VOt'), 'original ranks arrears in the last bucket');
+check(original.includes('x[rA]=ft?qnr:Kt?ErA:Dt?x0t:BrA'), 'original ranks arrears in the last bucket');
 
 const acct = (bal) => ({ normal: 'debit', balanceBn: bal });
 const world = (cash, open) => ({

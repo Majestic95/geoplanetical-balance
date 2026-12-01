@@ -1,9 +1,11 @@
-// P2 function test: slices the law commit ($Lg), the adoption preview (KwA) and the new __geobalHabCarry out of the
-// patched bundle, and $Lg and KwA out of the original, and runs them with stubs for the law catalogue (HQ), positions
+// P2 function test: slices the law commit (q_t), the adoption preview (fV) and the new __geobalHabCarry out of the
+// patched bundle, and q_t and fV out of the original, and runs them with stubs for the law catalogue (HQ), positions
 // (PQ: a law value's 0-100 score) and the domain bridge. Checks habituation is kept, scaled by 1 - |position change| /
 // 100, cleared on a return to or a crossing of the day-0 setting, at extreme and malformed inputs, and that the preview
-// follows the commit. Minified names in comments are those of build 26318758; the code and strings use the current build's names.
+// follows the commit. Minified names in comments are those of build 26318758; the code and strings use build 27016717's
+// names (commit q_t, preview fV, catalogue fA, position $t, equality tr, copy da, value normaliser P0, preview bridge Gg).
 // Usage: node mods/geoplanetical-balance/tests/p2.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -29,12 +31,13 @@ const stubs = {
   uaQ: () => ({}), yaQ: null, KaQ: null, PaQ: () => ({}), vaQ: () => ({ ack: true }),
   ZvA: () => ({ handled: true, ok: true }),
 };
-const args = 'const {HQ:Ra,PQ:Ba,xw:fo,og:or,Sw:Pc,c4:ny,uaQ:LNa,yaQ:oGa,KaQ:nGa,PaQ:qNa,vaQ:FNa,ZvA:cTe}=stubs;';
-const P = new Function('stubs', `${args}${slice(patched, 'function __geobalHabCarry(', 'function VC(')}` +
-  `${slice(patched, 'function kfo(', 'function Afo(')}return {carry:__geobalHabCarry,preview:pme,commit:kfo};`)(stubs);
-const O = new Function('stubs', `${args}${slice(original, 'function pme(', 'function VC(')}` +
-  `${slice(original, 'function kfo(', 'function Afo(')}return {preview:pme,commit:kfo};`)(stubs);
-if (!slice(patched, 'function kfo(', 'function Afo(').includes('__geobalHabCarry(t.lawHabituation,t,n.id,l,c)')) throw new Error('kfo not patched');
+const args = 'const {HQ:fA,PQ:$t,xw:tr,og:da,Sw:P0,c4:Gg,uaQ:VBa,yaQ:u2a,KaQ:d2a,PaQ:JBa,vaQ:ZBa,ZvA:NZe}=stubs;';
+const P = new Function('stubs', `${args}${slice(patched, 'function __geobalHabCarry(', 'function gV(')}` +
+  `${slice(patched, 'function q_t(', 'function kao(')}return {carry:__geobalHabCarry,preview:fV,commit:q_t};`)(stubs);
+const O = new Function('stubs', `${args}${slice(original, 'function fV(', 'function gV(')}` +
+  `${slice(original, 'function q_t(', 'function kao(')}return {preview:fV,commit:q_t};`)(stubs);
+// Since game 1.1.8 the commit's locals are s = previous, l = target, c = application result.
+if (!slice(patched, 'function q_t(', 'function kao(').includes('__geobalHabCarry(t.lawHabituation,t,o.id,s,l)')) throw new Error('q_t not patched');
 
 let failures = 0, checks = 0;
 const check = (ok, what, detail = '') => { checks++; if (!ok) { failures++; console.log(`FAIL ${what}${detail ? `: ${detail}` : ''}`); } };
@@ -120,7 +123,7 @@ check(carry(0.37, 12, 40, 47).x === carry(0.37, 12, 40, 47).x, 'deterministic');
   check(!('lawHabituation' in n), 'country without lawHabituation: none created');
 }
 
-// 4. The preview (KwA) follows the commit, on a copy: the country itself is not modified.
+// 4. The preview (fV) follows the commit, on a copy: the country itself is not modified.
 {
   const c = country(50, 80, 0.5);
   const before = JSON.stringify(c);

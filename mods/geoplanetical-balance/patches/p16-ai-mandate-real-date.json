@@ -7,21 +7,21 @@
     {
       "anchor": "\"no_dissolution_power\"",
       "near": 1200,
-      "find": "function AWo(e,t){",
+      "find": "function DPo(e,t){",
       "determinismOk": "Date arithmetic on the game's day number only, the same as the game's own month helper; no clock is read.",
-      "replace": "function __geobalMonthsRaw(A,B){let Q=new Date(o1+A*Cj),g=Q.getUTCFullYear(),C=Q.getUTCMonth()+B,e=new Date(Date.UTC(g,C+1,0)).getUTCDate();return Math.floor((Date.UTC(g,C,Math.min(Q.getUTCDate(),e))-o1)/Cj)}function AWo(e,t){"
+      "replace": "function __geobalMonthsRaw(A,B){let Q=new Date(Ac+A*ay),g=Q.getUTCFullYear(),C=Q.getUTCMonth()+B,e=new Date(Date.UTC(g,C+1,0)).getUTCDate();return Math.floor((Date.UTC(g,C,Math.min(Q.getUTCDate(),e))-Ac)/ay)}function DPo(e,t){"
     },
     {
       "anchor": "\"no_dissolution_power\"",
       "near": 1200,
-      "find": "Number.isFinite(a?.nextDay)?fr(a.nextDay,-hI(t)):null",
-      "replace": "Number.isFinite(a?.nextDay)?__geobalMonthsRaw(a.nextDay,-hI(t)):null"
+      "find": "Number.isFinite(A?.nextDay)?na(A.nextDay,-RC(t)):null",
+      "replace": "Number.isFinite(A?.nextDay)?__geobalMonthsRaw(A.nextDay,-RC(t)):null"
     },
     {
       "anchor": "\"indirect_chamber\"",
       "near": 300,
-      "find": "let i=o==null?null:fr(o,hI(r));",
-      "replace": "let i=o==null?null:__geobalMonthsRaw(o,hI(r));"
+      "find": "let n=r==null?null:na(r,RC(a));",
+      "replace": "let n=r==null?null:__geobalMonthsRaw(r,RC(a));"
     }
   ]
 }

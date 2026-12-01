@@ -47,22 +47,22 @@ const BOOT = { playerKey: '756', savePayload: null, seed: 12345,
   gameplayRules: { aiNuclearFirstUse: false, newPandemicEmergence: 'off', naturalDisasters: 'normal', aiWarDeclarations: true, worldBellicosity: 'normal' } };
 // Runs the war step once with the enemy's support pinned at `s`, at the world's day `d` (null = today).
 const STEP = (s, d) => String.raw`
-const e = Ogr.sim, pk = e.playerKey, wk = globalThis.__q20Enemy, w = e.wars.get(wk);
+const e = V$a.sim, pk = e.playerKey, wk = globalThis.__q20Enemy, w = e.wars.get(wk);
 if (!w) return { ended: true };
-const real8t = _8t, day0 = e.day;
-_8t = () => ${s};
-try { if (${d} != null) e.day = ${d}; const g = i8o(e, w, e.countries.get(pk), e.countries.get(wk)); for (let x = g.next(); !x.done; x = g.next()); }
-finally { _8t = real8t; e.day = day0; }
+const real8t = sFt, day0 = e.day;
+sFt = () => ${s};
+try { if (${d} != null) e.day = ${d}; const g = W2o(e, w, e.countries.get(pk), e.countries.get(wk)); for (let x = g.next(); !x.done; x = g.next()); }
+finally { sFt = real8t; e.day = day0; }
 return { ended: e.wars.get(wk) !== w, record: e.finance.sovereigns[pk].geobalEnemyZero ?? null, warKey: __geobalWarKey(w), day: e.day };`;
 
 try {
   await req('session.boot', BOOT);
   await req('clock.advanceDays', { days: 30 });
   const start = await evalIn(String.raw`
-const e = Ogr.sim, pk = e.playerKey;
+const e = V$a.sim, pk = e.playerKey;
 let enemy = null, tried = 0;
-for (const c of [...e.countries.values()].sort((a, b) => K(a.key, b.key))) {
-  if (c.key === pk || ha(e, pk, c.key) || yr(e, pk, c.key)) continue;
+for (const c of [...e.countries.values()].sort((a, b) => k(a.key, b.key))) {
+  if (c.key === pk || dA(e, pk, c.key) || DA(e, pk, c.key)) continue;
   tried++;
   if (e.declareWar(c.key, 'conquest')) { enemy = c.key; break; }
   if (tried > 40) break;
@@ -78,7 +78,7 @@ return { enemy, day: e.day, warId: e.wars.get(enemy)?.id ?? null };`);
   check(saved?.[s1.warKey] === zeroDay, 'the record is in the saved finance part', JSON.stringify(saved));
   await req('session.boot', { playerKey: '756', savePayload: { formatVersion: 3, meta: snap.meta, parts: snap.artifact.parts.map(identity) } });
   const back = await evalIn(String.raw`
-const e = Ogr.sim, wk = globalThis.__q20Enemy, w = e.wars.get(wk);
+const e = V$a.sim, wk = globalThis.__q20Enemy, w = e.wars.get(wk);
 check(!!w && w.status === 'active', 'after reload: the war is there');
 check(!!w && __geobalWarKey(w) === ${JSON.stringify(s1.warKey)}, 'after reload: the war key is the same');
 return { record: e.finance.sovereigns[e.playerKey].geobalEnemyZero ?? null };`);

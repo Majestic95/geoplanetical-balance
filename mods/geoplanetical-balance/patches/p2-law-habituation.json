@@ -6,13 +6,13 @@
   "edits": [
     {
       "anchor": "law-runtime:commit_unchanged",
-      "find": "t.lawHabituation&&delete t.lawHabituation[n.id]",
-      "replace": "t.lawHabituation&&__geobalHabCarry(t.lawHabituation,t,n.id,l,c)"
+      "find": "t.lawHabituation&&delete t.lawHabituation[o.id]",
+      "replace": "t.lawHabituation&&__geobalHabCarry(t.lawHabituation,t,o.id,s,l)"
     },
     {
       "anchor": "legislation-model:complete_political_state_required",
-      "find": "function pme(e,t,a){let r=e.lawHabituation?{...e.lawHabituation}:void 0;return r&&delete r[t],",
-      "replace": "function __geobalHabCarry(H,C,I,P,N){if(H[I]==null){delete H[I];return}let L=Ra(I),h=Number(H[I]),Z=C?.laws0?.[I];if(!L||!Number.isFinite(h)||Z==null||fo(N,Z)){delete H[I];return}let p=Ba(L,P,C),n=Ba(L,N,C),z=Ba(L,Z,C),k=1-Math.abs(n-p)/100;if(!(k>0)||(p-z)*(n-z)<0){delete H[I];return}H[I]=Math.min(1,Math.max(0,h))*Math.min(1,k)}function pme(e,t,a){let r=e.lawHabituation?{...e.lawHabituation}:void 0;return r&&__geobalHabCarry(r,e,t,e.laws?.[t],or(a)),"
+      "find": "function fV(e,t,A){let a=e.lawHabituation?{...e.lawHabituation}:void 0;return a&&delete a[t],",
+      "replace": "function __geobalHabCarry(H,C,I,P,N){if(H[I]==null){delete H[I];return}let L=fA(I),h=Number(H[I]),Z=C?.laws0?.[I];if(!L||!Number.isFinite(h)||Z==null||tr(N,Z)){delete H[I];return}let p=$t(L,P,C),n=$t(L,N,C),z=$t(L,Z,C),k=1-Math.abs(n-p)/100;if(!(k>0)||(p-z)*(n-z)<0){delete H[I];return}H[I]=Math.min(1,Math.max(0,h))*Math.min(1,k)}function fV(e,t,A){let a=e.lawHabituation?{...e.lawHabituation}:void 0;return a&&__geobalHabCarry(a,e,t,e.laws?.[t],da(A)),"
     }
   ]
 }

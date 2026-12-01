@@ -6,8 +6,8 @@
   "edits": [
     {
       "anchor": "\"space body definition id required\"",
-      "find": "solarFactor:Number(a.solarFactor)||0,",
-      "replace": "solarFactor:Math.min(Number(a.solarFactor)||0,(__gbL=>__gbL<=85?.5:Math.min(.96,.5+(__gbL-85)*.092))(Math.abs(Number(e.c?.[0])||0))),",
+      "find": "function WCr(e,t){return FTA(\"moon\",e,t,LCr(t))}",
+      "replace": "function WCr(e,t){let __gbR=LCr(t);return FTA(\"moon\",e,t,Object.freeze({...__gbR,solarFactor:Math.min(Number(__gbR.solarFactor)||0,(__gbL=>__gbL<=85?.5:Math.min(.96,.5+(__gbL-85)*.092))(Math.abs(Number(e.c?.[0])||0)))}))}",
       "near": 600
     }
   ]

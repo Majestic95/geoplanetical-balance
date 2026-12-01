@@ -1,6 +1,7 @@
 // C14 function test: the monthly obligation endurance pass (TyQ) from the patched and the original bundle, with the
 // game's own constants and ordering and a stubbed collective write-off (Fd) and event log (R6).
 // Usage: node mods/geoplanetical-balance/tests/c14.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -17,7 +18,7 @@ const fn = text => {
   const start = text.lastIndexOf('var ', live);
   const end = text.indexOf('var ', at);
   const src = text.slice(start, end);
-  if (at < 0 || end - start > 3000 || !/^var kjo=730,Ajo=2e-6,Rjo=30,Ejo=10,Wpr=/.test(src) || !src.includes('function Lpr(')) throw new Error('endurance pass not found');
+  if (at < 0 || end - start > 3000 || !/^var wxo=730,Cxo=2e-6,Mxo=30,Pxo=10,kWa=/.test(src) || !src.includes('function RWa(')) throw new Error('endurance pass not found');
   const writeoffs = [];
   // Fd as the game's: rows must be open (same object), unresolved rows are skipped and stay open.
   const Fd = (C, rows, { kind }) => {
@@ -29,7 +30,7 @@ const fn = text => {
     return { writtenOffBn: done.reduce((a, row) => a + row.remainingBn, 0), writtenOffRows: done.length, unresolvedRows: rows.length - done.length, byClass: {} };
   };
   const events = [];
-  const TyQ = new Function('LI', 'td', 'q4', `${src}; return Lpr;`)(Fd, (C, ev) => events.push(ev), A => A?.status === 'liquidated' || A?.status === 'dissolved');
+  const TyQ = new Function('rM', 'f1', 'Qp', `${src}; return RWa;`)(Fd, (C, ev) => events.push(ev), A => A?.status === 'liquidated' || A?.status === 'dissolved');
   return (world, opts) => { writeoffs.length = 0; events.length = 0; TyQ(world, opts); return { writeoffs: writeoffs.map(w => ({ ...w })), events: [...events] }; };
 };
 const P = fn(patched), V = fn(original);
@@ -119,7 +120,7 @@ const BIG = 5, DUST = 1e-6; // bn; the game's dust threshold is 2e-6 bn
   check(capped(V(world(rows, { live: 3, liquidated: 5 }))).length === 8 && capped(P(world(rows, { live: 3, liquidated: 5 }))).length === 0, 'cap from live entities only; patched keeps large rows');
 }
 // The closed-company check stubbed above as the game's e8: a change in the game's body needs the stub (and case 9) re-checked.
-check(original.includes('function q4(e){return e?.status==="liquidated"||e?.status==="dissolved"}'), "the game's closed-company check (e8) is the stub's");
+check(original.includes('function Qp(e){return e?.status==="liquidated"||e?.status==="dissolved"}'), "the game's closed-company check (e8) is the stub's");
 // 9. Rows owed by liquidated companies (the game's own closed-payer step, first in the pass since 26391432) are cleared
 //    before the cap counts the open rows: the patch neither changes that step nor lets those rows reach the cap.
 {

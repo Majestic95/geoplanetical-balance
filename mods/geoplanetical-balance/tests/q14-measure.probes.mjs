@@ -5,11 +5,11 @@
 // mod.json (baseline), same seed and days:
 // Run: node --max-old-space-size=6000 headless/prototype/probe-edits.mjs mods/geoplanetical-balance/tests/q14-measure.probes.mjs
 //      --seed 12345 --days 150
-// Code uses 26734764 names. Test tooling only; never shipped.
+// Code uses 27016717 names. Test tooling only; never shipped.
 export const probes = [{
   id: 'q14-measure', edits: [],
   code: String.raw`
-const e = Ogr.sim;
+const e = V$a.sim;
 let started = 0, countries = 0; const status = {}, byGood = {}, starters = {};
 for (const o of e.countries.values()) {
   if (o.key === e.playerKey) continue;
@@ -21,15 +21,15 @@ for (const o of e.countries.values()) {
 let needs = 0, pass = 0, autoPass = 0;
 for (const o of e.countries.values()) {
   if (!o.we || o.key === e.playerKey) continue;
-  for (const i of P9) {
-    if (OK[i] == null) continue;
-    const c = dh(o, i), p = Math.max(0, xJr(e, o, i) - c);
+  for (const i of B9) {
+    if (GN[i] == null) continue;
+    const c = $4(o, i), p = Math.max(0, $_r(e, o, i) - c);
     if (!(p > 0)) continue;
-    const q = QM(e, o, i, { capacityAdd: p });
+    const q = eR(e, o, i, { capacityAdd: p });
     if (!q.available) continue;
     needs++;
     if (q.publicCostBn <= q.availablePublicBn * .25) pass++;
-    else if (q.publicCostBn <= S9(o).publicLimitBn) autoPass++;
+    else if (q.publicCostBn <= E9(o).publicLimitBn) autoPass++;
   }
 }
 return { day: e.day, aiLinesStarted: started, aiCountriesStarting: countries, starters, status, byGood, needsToday: needs, gatePass: pass, autoPass };

@@ -7,7 +7,7 @@ Thank you for testing. This mod corrects parts of Geoplanetical's economic, poli
 models that are inaccurate, exploitable or broken. It is single player only.
 
 This folder holds the Geoplanetical Mod Loader with two mods already in its mods folder: Geoplanetical
-Balance and Geoplanetical Balance: wording (corrected game text). Both are made for game version 1.1.5.
+Balance and Geoplanetical Balance: wording (corrected game text). Both are made for game version 1.2.0.
 
 
 WHAT YOU NEED
@@ -19,15 +19,15 @@ WHAT YOU NEED
 THE FROZEN GAME (SET UP ONCE)
 -----------------------------
 Steam updates Geoplanetical often, and every update would stop the mod until it is updated. So the loader
-plays one version of the game, 1.1.5, from its own copy, which Steam never updates: the frozen game.
+plays one version of the game, 1.2.0, from its own copy, which Steam never updates: the frozen game.
 Set it up once, in the loader's window, in one of these ways:
-- "Copy from your Steam game": possible while your Steam game is version 1.1.5.
+- "Copy from your Steam game": possible while your Steam game is version 1.2.0.
 - "Download with Steam": the loader opens Steam's console and copies a command; click in the console,
-  press Ctrl+V, then Enter. Steam downloads version 1.1.5 (from your own account), and the loader moves
+  press Ctrl+V, then Enter. Steam downloads version 1.2.0 (from your own account), and the loader moves
   it into its folder when Steam is done.
-- "Copy from a folder...": a copy of version 1.1.5 you already have.
+- "Copy from a folder...": a copy of version 1.2.0 you already have.
 The loader checks the copy before it uses it. If you tested an earlier playtest build, its frozen game
-was version 1.1.0 or older: the new copy replaces it, and the old playtest build no longer plays.
+was version 1.1.5 or older: the new copy replaces it, and the old playtest build no longer plays.
 
 
 HOW TO PLAY
@@ -59,7 +59,7 @@ SAVES - PLEASE READ
 - The frozen game keeps its own saves, apart from your Steam game's. Steam Cloud does NOT back them up:
   "Open its saves" in the loader's window shows where they are, if you want to back them up yourself.
 - Start a NEW game for testing and save it under a new name (for example "playtest-1"). Saves from
-  earlier playtest builds (game 1.1.0 or older) may not load correctly in 1.1.5; the game warns about that too.
+  earlier playtest builds (game 1.1.5 or older) are not supported in 1.2.0 and may not load: start a new game.
 - A save made with the mod needs the mod to load correctly: always load it through the loader with both
   mods switched on.
 - Saving, quitting and loading again through the loader should continue the game exactly. If it does

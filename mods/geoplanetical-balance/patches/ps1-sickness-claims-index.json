@@ -7,8 +7,8 @@
     {
       "anchor": "sicknessClaimsIndex:",
       "near": 200,
-      "find": "sicknessClaimsIndex:ame(t.sickDaysPer100kYear/Math.max(t.seed.sickDays0Per100kYear,1e-9),.4,3)",
-      "replace": "sicknessClaimsIndex:ame((__geobalN=>__geobalN>0?1+1.5*(t.sickDaysPer100kYear-t.seed.sickDays0Per100kYear)/__geobalN:1)(Bh.reduce((__geobalI,__geobalU)=>__geobalI+Ur(t.lines?.[__geobalU]?.need0Per100k)*(__geobalU===\"hospital\"?5:__geobalU===\"emergency\"?3:__geobalU===\"maternal\"?2.5:1.4),0)),.4,3)"
+      "find": "sicknessClaimsIndex:qye(t.sickDaysPer100kYear/Math.max(t.seed.sickDays0Per100kYear,1e-9),.4,3)",
+      "replace": "sicknessClaimsIndex:qye((__geobalN=>__geobalN>0?1+1.5*(t.sickDaysPer100kYear-t.seed.sickDays0Per100kYear)/__geobalN:1)(Op.reduce((__geobalI,__geobalU)=>__geobalI+Ia(t.lines?.[__geobalU]?.need0Per100k)*(__geobalU===\"hospital\"?5:__geobalU===\"emergency\"?3:__geobalU===\"maternal\"?2.5:1.4),0)),.4,3)"
     }
   ]
 }

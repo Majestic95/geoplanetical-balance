@@ -7,8 +7,8 @@
     {
       "anchor": "unemploymentPct:Math.max(0,",
       "near": 300,
-      "find": "function h4t(e,t){return{...Zn(e),day:t,",
-      "replace": "function __geobalMarketTerm(e,t){let g=Number(e?.bondRate)-Number(e?.debtAvgRate);if(!Number.isFinite(g))return 0;let g0=e.__geobalBondGap0;if(!(typeof g0==='number'&&Number.isFinite(g0))||e.__geobalBondGapKey!==e.key){if(!(Number(t)>=1))return 0;e.__geobalBondGap0=g0=g;e.__geobalBondGapKey=e.key}return Math.min(1,Math.max(0,(g-g0-1)/4))}function h4t(e,t){let __z=Zn(e);return{...__z,pressure:Math.max(Number(__z.pressure)||0,__geobalMarketTerm(e,t)),day:t,"
+      "find": "function jkt(e,t){return{...Un(e),day:t,",
+      "replace": "function __geobalMarketTerm(e,t){let g=Number(e?.bondRate)-Number(e?.debtAvgRate);if(!Number.isFinite(g))return 0;let g0=e.__geobalBondGap0;if(!(typeof g0==='number'&&Number.isFinite(g0))||e.__geobalBondGapKey!==e.key){if(!(Number(t)>=1))return 0;e.__geobalBondGap0=g0=g;e.__geobalBondGapKey=e.key}return Math.min(1,Math.max(0,(g-g0-1)/4))}function jkt(e,t){let __z=Un(e);return{...__z,pressure:Math.max(Number(__z.pressure)||0,__geobalMarketTerm(e,t)),day:t,"
     }
   ]
 }

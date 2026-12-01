@@ -1,6 +1,7 @@
 // C10 function test: tax collection efficiency (or) with stubbed inputs, patched vs original.
 // Minified names in comments are those of build 26296134; the code and strings use the current build's names.
 // Usage: node mods/geoplanetical-balance/tests/c10.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -9,11 +10,11 @@ const build = pinnedBuild();
 const original = readFileSync(bundlePath(build, 'simulation-worker.bundle.js'), 'utf8');
 const patched = buildAll(build, loadMods(MODS_DIR, { only: ['geoplanetical-balance'] })).get('simulation-worker.bundle.js').text;
 const or = text => {
-  const i = text.indexOf('function Nn(');
-  const src = text.slice(i, text.indexOf('Yx(a,.15,.99)}', i) + 'Yx(a,.15,.99)}'.length);
+  const i = text.indexOf('function ln(');
+  const src = text.slice(i, text.indexOf('eG(A,.15,.99)}', i) + 'eG(A,.15,.99)}'.length);
   // Since 1.1.5 Nn has no corruption or cabinet term: its helpers are the tax burden (VB), the administration's
   // collection ratio (hce) and the clamp (Yx).
-  return new Function('VB', 'hce', 'Yx', `return (${src})`)(B => B.burden, () => 1, (x, lo, hi) => Math.max(lo, Math.min(hi, x)));
+  return new Function('tH', 'Ffe', 'eG', `return (${src})`)(B => B.burden, () => 1, (x, lo, hi) => Math.max(lo, Math.min(hi, x)));
 };
 const p = or(patched), v = or(original);
 let failures = 0, checks = 0;

@@ -6,8 +6,8 @@
   "edits": [
     {
       "anchor": "\"enemy_morale\",{enemySupport:",
-      "find": ":t.support.e<=0&&!e.playerControlsGovernment(a)&&U8t(e,t,a,r,\"B\",()=>{})}",
-      "replace": ":__geobalEnemyCollapse(e,t,a)&&U8t(e,t,a,r,\"B\",()=>{})}function __geobalWarKey(w){return`${w?.id??`${w?.sideAKey}>${w?.sideBKey}`}@${w?.startDay??\"\"}`}function __geobalEnemyCollapse(e,t,a){if(!e.playerControlsGovernment(a))return t.support.e<=0;let s=e.finance?.sovereigns?.[a.key];if(!s)return!1;let m=s.geobalEnemyZero&&typeof s.geobalEnemyZero==\"object\"&&!Array.isArray(s.geobalEnemyZero)?s.geobalEnemyZero:null,k=__geobalWarKey(t),d=Math.max(0,Math.floor(e.day||0));if(!(t.support.e<=0))return m&&Object.hasOwn(m,k)&&delete m[k],!1;if(!m)m=s.geobalEnemyZero={};if(!Number.isInteger(m[k])){let live=new Set;for(let w of e.wars?.values?.()||[])w?.status===\"active\"&&live.add(__geobalWarKey(w));for(let q of Object.keys(m))live.has(q)||delete m[q];m[k]=d}return d-m[k]>=60}"
+      "find": ":t.support.e<=0&&!e.playerControlsGovernment(A)&&mFt(e,t,A,a,\"B\",()=>{})}",
+      "replace": ":__geobalEnemyCollapse(e,t,A)&&mFt(e,t,A,a,\"B\",()=>{})}function __geobalWarKey(w){return`${w?.id??`${w?.sideAKey}>${w?.sideBKey}`}@${w?.startDay??\"\"}`}function __geobalEnemyCollapse(e,t,A){if(!e.playerControlsGovernment(A))return t.support.e<=0;let s=e.finance?.sovereigns?.[A.key];if(!s)return!1;let m=s.geobalEnemyZero&&typeof s.geobalEnemyZero==\"object\"&&!Array.isArray(s.geobalEnemyZero)?s.geobalEnemyZero:null,k=__geobalWarKey(t),d=Math.max(0,Math.floor(e.day||0));if(!(t.support.e<=0))return m&&Object.hasOwn(m,k)&&delete m[k],!1;if(!m)m=s.geobalEnemyZero={};if(!Number.isInteger(m[k])){let live=new Set;for(let w of e.wars?.values?.()||[])w?.status===\"active\"&&live.add(__geobalWarKey(w));for(let q of Object.keys(m))live.has(q)||delete m[q];m[k]=d}return d-m[k]>=60}"
     }
   ]
 }

@@ -5,9 +5,10 @@
   "bundle": "simulation-worker.bundle.js",
   "edits": [
     {
-      "anchor": "politics:invalid-bloc-vote:",
-      "find": "w=h>=0?Cn(1+h*.012,1,1.7):Cn(1/(1+Math.pow(-h/30,2.4)),.12,1);",
-      "replace": "w=h>=0?Cn(1+h*.012,1,1.7):Cn(Math.min(1+h*.02,1/(1+Math.pow(-h/30,2.4))),.12,1);"
+      "anchor": "\"invalid-bloc-vote\"",
+      "find": "S=m>=0?sn(1+m*.012,1,1.7):sn(1/(1+Math.pow(-m/30,2.4)),.12,1);",
+      "replace": "S=m>=0?sn(1+m*.012,1,1.7):sn(Math.min(1+m*.02,1/(1+Math.pow(-m/30,2.4))),.12,1);",
+      "near": 400
     }
   ]
 }

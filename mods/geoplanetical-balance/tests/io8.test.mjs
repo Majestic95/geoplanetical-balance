@@ -1,8 +1,9 @@
 // IO8 function test: the daily sanctions review (Zg) no longer ends a coalition regime because its initiator left; the
 // other members keep their sanctions, the regime still ends for its other reasons (war over, annexation reversed), and
 // the withdrawal quote (_k) no longer reports that the coalition closes. Zg is taken from both bundles with its helpers
-// stubbed (geo, weo, gL, VK, Aut, Il); the quote is checked in the bundle text.
+// stubbed (geo, weo, gL, VK, Aut, Il; 27016717: DTr, NTr, f9, ZN, Ubt, gl); the quote is checked in the bundle text.
 // Usage: node mods/geoplanetical-balance/tests/io8.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -19,7 +20,7 @@ const fnSrc = (text, name) => {
   for (; i < text.length; i++) { if (text[i] === '{') depth++; else if (text[i] === '}' && --depth === 0) break; }
   return text.slice(s, i + 1);
 };
-const load = (text) => new Function('geo', 'weo', 'gL', 'VK', 'Aut', 'Il', '__geobalUnRelease', `${fnSrc(text, 'Zg')};return Zg;`)(
+const load = (text) => new Function('DTr', 'NTr', 'f9', 'ZN', 'Ubt', 'gl', '__geobalUnRelease', `${fnSrc(text, 'oh')};return oh;`)(
   () => false, () => [], () => false, () => false, () => {}, () => {}, () => false);
 const O = load(original), P = load(patched);
 const regime = (extra) => ({ id: 's1', targetKey: 'T', statusId: 'active', sourceTypeId: 'coalition', objectiveId: 'punitive',
@@ -40,7 +41,7 @@ P(w3); check(w3.sanctions[0].statusId === 'ended' && w3.sanctions[0].endedDay ==
 const w4 = world([regime({ sourceTypeId: 'war_support', sourceId: 'c9' })], [{ id: 'c9', status: 'active' }]);
 P(w4); check(w4.sanctions[0].statusId === 'active', 'patched: war-support regime with its war running stays');
 // Quote (_k): coalitionCloses is now true only when the leader withdrawing is the last participant.
-const closes = (text) => { const m = /coalitionCloses:([^,]+),limits/.exec(fnSrc(text, '_k')); if (!m) throw new Error('coalitionCloses missing'); return new Function('a', 'r', 'o', `return ${m[1]};`); };
+const closes = (text) => { const m = /coalitionCloses:([^,]+),limits/.exec(fnSrc(text, 'pD')); if (!m) throw new Error('coalitionCloses missing'); return new Function('A', 'a', 'r', `return ${m[1]};`); };
 const CO = closes(original), CP = closes(patched);
 const qa = { effect: 'withdraw_participation' };
 const qr = (n) => ({ sourceTypeId: 'coalition', objectiveId: 'punitive', initiatorKey: 'P', participants: Array.from({ length: n }, (_, i) => ({ countryKey: i ? 'X' + i : 'P' })) });

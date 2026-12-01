@@ -2,6 +2,7 @@
 // top-ranked bench member who may serve another term, as the game's own party-candidate rule (_partyCandidate)
 // chooses. sRg is sliced from the patched and unmodded bundles; rB, x1, Xe, Qg, e5, G, AB and lf are stubbed.
 // Usage: node mods/geoplanetical-balance/tests/p23.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -26,7 +27,7 @@ const fn = (text, name) => {
   throw new Error(`${name}: unbalanced`);
 };
 // A country: offices name their holder; `limits` lists people the term limit rules out; `caretaker` marks a caretaker.
-const make = (text, limits = new Set()) => new Function('mt', 'B0', 'xn', 'Ia', 'l8', 'K', 'Ve', 'O7', `${fn(text, 'C4o')};return C4o;`)(
+const make = (text, limits = new Set()) => new Function('It', 'e0', 'Qn', 'Aa', 'K9', 'k', 'nt', '$8', `${fn(text, 'gro')};return gro;`)(
   (B, g) => B.offices[g] ?? null,
   (B, g) => B.holderParty?.[g] ?? null,
   B => ({ status: B.caretaker ? 'caretaker' : 'installed' }),
@@ -35,11 +36,11 @@ const make = (text, limits = new Set()) => new Function('mt', 'B0', 'xn', 'Ia', 
   (a, b) => a < b ? -1 : a > b ? 1 : 0,
   (B, g) => B.organs?.[g] ?? null,
   (B, organ, id) => ({ eligible: !limits.has(String(id)) }));
-const person = (id, party, extra = {}) => ({ id, party, countryKey: 'K', alive: true, born: 1970, role: 'mp', ...extra });
-const world = (people, B) => ({ A: { people: new Map(people.map(p => [p.id, p])) }, B: { key: 'K', organs: { head_of_gov: 'org:hog' }, ...B } });
+const person = (id, party, extra = {}) => ({ id, party, countryKey: 'k', alive: true, born: 1970, role: 'mp', ...extra });
+const world = (people, B) => ({ A: { people: new Map(people.map(p => [p.id, p])) }, B: { key: 'k', organs: { head_of_gov: 'org:hog' }, ...B } });
 // Party R wins; its bench ranks r9 (leader) then r5; r1 has the lowest id. The outgoing PM (p1) is from party L.
-const PEOPLE = [person('p1', 'E', { role: 'prime_minister' }), person('h1', 'E', { role: 'head_of_state' }), person('r1', 'R'), person('r5', 'R'), person('r9', 'R', { role: 'opposition_leader' }), person('l2', 'E')];
-const BASE = { offices: { head_of_gov: 'p1', head_of_state: 'h1' }, holderParty: { head_of_gov: 'E' }, partyBench: { R: ['r9', 'r5', 'r1'], L: ['p1', 'l2'] } };
+const PEOPLE = [person('p1', 'D', { role: 'prime_minister' }), person('h1', 'D', { role: 'head_of_state' }), person('r1', 'R'), person('r5', 'R'), person('r9', 'R', { role: 'opposition_leader' }), person('l2', 'D')];
+const BASE = { offices: { head_of_gov: 'p1', head_of_state: 'h1' }, holderParty: { head_of_gov: 'D' }, partyBench: { R: ['r9', 'r5', 'r1'], L: ['p1', 'l2'] } };
 
 {
   const { A, B } = world(PEOPLE, BASE);
@@ -49,13 +50,13 @@ const BASE = { offices: { head_of_gov: 'p1', head_of_state: 'h1' }, holderParty:
 }
 {
   const { A, B } = world(PEOPLE, BASE);
-  check(make(patched)(A, B, 'E', 'head_of_gov')?.id === 'p1' && make(original)(A, B, 'E', 'head_of_gov')?.id === 'p1', 'same party wins: the incumbent stays (both)');
-  check(make(patched, new Set(['p1']))(A, B, 'E', 'head_of_gov')?.id === 'l2', 'same party wins, incumbent term-limited: the next on the bench');
-  check(make(original, new Set(['p1']))(A, B, 'E', 'head_of_gov')?.id === 'p1', 'unmodded: a term-limited incumbent stays');
+  check(make(patched)(A, B, 'D', 'head_of_gov')?.id === 'p1' && make(original)(A, B, 'D', 'head_of_gov')?.id === 'p1', 'same party wins: the incumbent stays (both)');
+  check(make(patched, new Set(['p1']))(A, B, 'D', 'head_of_gov')?.id === 'l2', 'same party wins, incumbent term-limited: the next on the bench');
+  check(make(original, new Set(['p1']))(A, B, 'D', 'head_of_gov')?.id === 'p1', 'unmodded: a term-limited incumbent stays');
 }
 {
   const { A, B } = world(PEOPLE, { ...BASE, caretaker: true });
-  check(make(patched)(A, B, 'E', 'head_of_gov')?.id === 'l2' && make(original)(A, B, 'E', 'head_of_gov')?.id === 'l2', 'caretaker incumbent: replaced, as before');
+  check(make(patched)(A, B, 'D', 'head_of_gov')?.id === 'l2' && make(original)(A, B, 'D', 'head_of_gov')?.id === 'l2', 'caretaker incumbent: replaced, as before');
 }
 {
   const kids = [...PEOPLE, person('r0', 'R', { born: 2015 }), person('r8', 'R', { alive: false }), person('r7', 'R', { countryKey: 'X' })];

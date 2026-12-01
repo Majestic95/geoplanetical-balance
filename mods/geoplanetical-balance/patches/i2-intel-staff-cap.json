@@ -6,13 +6,13 @@
   "edits": [
     {
       "anchor": "nextTrainingMonth:",
-      "find": "let l=Object.fromEntries(jpe.map(d=>[d,Math.max(0,i[d]-s[d])]))",
-      "replace": "let l=Object.fromEntries(jpe.map(d=>[d,Math.max(0,Math.min(i[d]-s[d],o-Object.values(s).reduce((n,s)=>n+s,0)))]))"
+      "find": "let s=Object.fromEntries(N5e.map(d=>[d,Math.max(0,n[d]-i[d])]))",
+      "replace": "let s=Object.fromEntries(N5e.map(d=>[d,Math.max(0,Math.min(n[d]-i[d],r-Object.values(i).reduce((n,i)=>n+i,0)))]))"
     },
     {
       "anchor": "nextTrainingMonth:",
-      "find": "availableTotal:Object.values(l).reduce((d,p)=>d+p,0)",
-      "replace": "availableTotal:Math.min(Object.values(l).reduce((d,p)=>d+p,0),Math.max(0,o-Object.values(s).reduce((d,p)=>d+p,0)))"
+      "find": "availableTotal:Object.values(s).reduce((d,E)=>d+E,0)",
+      "replace": "availableTotal:Math.min(Object.values(s).reduce((d,E)=>d+E,0),Math.max(0,r-Object.values(i).reduce((d,E)=>d+E,0)))"
     }
   ]
 }

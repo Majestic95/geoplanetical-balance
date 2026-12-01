@@ -2,6 +2,7 @@
 // stubs for the capex table (GC), local cost multiplier (t7A), payment (X6) and repair time (baA).
 // Minified names in comments are those of build 26296134; the code and strings use the current build's names.
 // Usage: node mods/geoplanetical-balance/tests/e4.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -11,12 +12,12 @@ const original = readFileSync(bundlePath(build, 'simulation-worker.bundle.js'), 
 const patched = buildAll(build, loadMods(MODS_DIR, { only: ['geoplanetical-balance'] })).get('simulation-worker.bundle.js').text;
 const GC = { nuclear: { capex: 6 }, coal: { capex: 2 }, nocost: {} };
 const make = (text, pay) => {
-  const s = text.indexOf('function __geobalWarRepair(') >= 0 ? text.indexOf('function __geobalWarRepair(') : text.indexOf('function sda(');
-  const e = text.indexOf('function cst(', s);
+  const s = text.indexOf('function __geobalWarRepair(') >= 0 ? text.indexOf('function __geobalWarRepair(') : text.indexOf('function _xA(');
+  const e = text.indexOf('function y5t(', s);
   if (s < 0 || e - s > 2000) throw new Error('plant damage function (qTB) not found');
   const payments = [];
   const TP = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
-  const fn = new Function('So', 'ae', 'XKe', 'od', 'gSe', 's9', 'sst', 'ada', `${text.slice(s, e)};return sda;`)(
+  const fn = new Function('Jr', 'ie', 'Gje', 'y1', 'pAe', 'q7', 'g5t', 'PxA', `${text.slice(s, e)};return _xA;`)(
     GC, x => Math.round(x * 1e6) / 1e6, () => 1.25,
     (A, O, k, opts) => { payments.push({ country: O.key, k, opts }); return pay(k, opts); },
     r => 14 + Math.round(r * 166), TP, () => {}, () => {});

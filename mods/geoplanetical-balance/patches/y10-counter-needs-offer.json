@@ -7,8 +7,8 @@
     {
       "anchor": "\"not_addressee\"",
       "near": 300,
-      "find": "[\"accept\",\"counter\",\"refuse\"].includes(o.decisionId))return{ok:!1,reasonId:\"decision\"};break;",
-      "replace": "[\"accept\",\"counter\",\"refuse\"].includes(o.decisionId))return{ok:!1,reasonId:\"decision\"};if(o.decisionId===\"counter\"&&n.petition.kindId===\"referendum\"&&!LJ(n))return{ok:!1,reasonId:\"nothing_to_promise\"};break;"
+      "find": "[\"accept\",\"counter\",\"refuse\"].includes(r.decisionId))return{ok:!1,reasonId:\"decision\"};break;",
+      "replace": "[\"accept\",\"counter\",\"refuse\"].includes(r.decisionId))return{ok:!1,reasonId:\"decision\"};if(r.decisionId===\"counter\"&&o.petition.kindId===\"referendum\"&&!nee(o))return{ok:!1,reasonId:\"nothing_to_promise\"};break;"
     }
   ]
 }

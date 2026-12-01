@@ -1,7 +1,8 @@
-// S4 function test: school funding for learning (VCr) is divided by the price level since day 0 (jn) and by the
-// programme's pupils over day 0; funding for places ($Cr) only by the price level. VCr, $Cr, RFt and the patch's
-// helper come from both bundles; the spend reads (jCr, UCr, Die) and the price index are stubbed.
+// S4 function test: school funding for learning (OEr in build 27016717) is divided by the price level since day 0
+// (ho) and by the programme's pupils over day 0; funding for places (GEr) only by the price level. OEr, GEr, FBA and
+// the patch's helper come from both bundles; the spend reads (_Er, xEr, Q2e) and the price index are stubbed.
 // Usage: node mods/geoplanetical-balance/tests/s4.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -20,8 +21,8 @@ const fnSrc = (text, name) => {
 };
 const ao = (e, t, a) => Math.max(t, Math.min(a, e)), Oa = (e, t = 0) => (Number.isFinite(e) ? e : t), K3 = (e, t, a = 1) => (t > 1e-12 ? e / t : a);
 const stubs = { jCr: (e) => (e.noEnvelope ? 0 : 10), UCr: (e, r) => 10 * e.nominal[r], Die: (e, r) => e.lever?.[r] ?? 0 };
-const load = (text) => new Function('ao', 'Oa', 'K3', 'jn', 'jCr', 'UCr', 'Die', 'Lz', 'KFt', 'xFt', 'Bie', 'Tie', 'fFt', 'Ti',
-  `${text.includes('function __geobalEduDeflator(') ? fnSrc(text, '__geobalEduDeflator') : ''}${fnSrc(text, 'RFt')}${fnSrc(text, 'VCr')}${fnSrc(text, '$Cr')}${fnSrc(text, 'K9e')}${fnSrc(text, 'OFt')};return {VCr,$Cr,K9e,OFt};`)(
+const load = (text) => new Function('wr', '$A', 'KQ', 'ho', '_Er', 'xEr', 'Q2e', 'Ete', 'LBA', 'WBA', 'f2e', 'm2e', 'IBA', '_n',
+  `${text.includes('function __geobalEduDeflator(') ? fnSrc(text, '__geobalEduDeflator') : ''}${fnSrc(text, 'FBA')}${fnSrc(text, 'OEr')}${fnSrc(text, 'GEr')}${fnSrc(text, 'b2e')}${fnSrc(text, 'e2t')};return {VCr:OEr,$Cr:GEr,K9e:b2e,OFt:e2t};`)(
   ao, Oa, K3, (e) => e.cpi, (e) => stubs.jCr(e), (e, r) => stubs.UCr(e, r), (e, r) => stubs.Die(e, r), () => 1,
   () => ({ facilities: 1, means: 1 }), () => 1, () => ({ capacity: 1 }), () => 1, 1, ['foundation', 'secondary', 'higher']);
 const P = load(patched), O = load(original);
@@ -55,11 +56,11 @@ check(near(P.VCr({ cpi: 1.1, nominal: { edu: 1, sup: 1 } }, edu(), 'secondary'),
 check(near(P.VCr({ cpi: 1.3, geobalRefPrice: 1.1, budgetGdpReferenceBn: 100, nominal: { edu: 1.1, sup: 1 } }, edu(), 'secondary'), 1), 'price at the last rebase, not the current one');
 // A save from before this patch, already rebased, has no stored price: current price as the fallback.
 check(near(P.VCr({ cpi: 1.2, budgetGdpReferenceBn: 100, nominal: { edu: 1.2, sup: 1 } }, edu(), 'secondary'), 1), 'old save: current price level as fallback');
-// The yearly rebase (eEa) stores the price level with the new reference.
-{ const E = new Function('jn', `${fnSrc(patched, 'eEa')};return eEa;`)((x) => x.cpi), EO = new Function('jn', `${fnSrc(original, 'eEa')};return eEa;`)((x) => x.cpi);
-  const w = { countries: new Map([['A', { gdpNom: 120, cpi: 1.07 }], ['B', { gdpNom: 0, cpi: 1.5 }]]) }; const n = E(w);
-  check(n === 1 && w.countries.get('A').budgetGdpReferenceBn === 120 && w.countries.get('A').geobalRefPrice === 1.07 && w.countries.get('B').geobalRefPrice === undefined, 'rebase stores the price level with the reference');
-  const wo = { countries: new Map([['A', { gdpNom: 120, cpi: 1.07 }]]) }; EO(wo); check(wo.countries.get('A').geobalRefPrice === undefined, 'original rebase stores no price'); }
+// The yearly rebase (nla) stores the price level with the new reference.
+{ const E = new Function('ho', `${fnSrc(patched, 'nla')};return nla;`)((x) => x.cpi), EO = new Function('ho', `${fnSrc(original, 'nla')};return nla;`)((x) => x.cpi);
+  const w = { countries: new Map([['D', { gdpNom: 120, cpi: 1.07 }], ['B', { gdpNom: 0, cpi: 1.5 }]]) }; const n = E(w);
+  check(n === 1 && w.countries.get('D').budgetGdpReferenceBn === 120 && w.countries.get('D').geobalRefPrice === 1.07 && w.countries.get('B').geobalRefPrice === undefined, 'rebase stores the price level with the reference');
+  const wo = { countries: new Map([['D', { gdpNom: 120, cpi: 1.07 }]]) }; EO(wo); check(wo.countries.get('D').geobalRefPrice === undefined, 'original rebase stores no price'); }
 const noBase = edu(); noBase.levels.higher.baseline.enrolledM = 0;
 check(near(P.VCr(c(1, 1, 1.3), noBase, 'higher'), 1.3), 'no day-0 pupils: no per-pupil scaling');
 // Fallback branch (no day-0 envelope): the spending lever over its day-0 value, never inflated: no deflator.
@@ -68,12 +69,12 @@ check(near(P.VCr(c(1, 1, 1.3), noBase, 'higher'), 1.3), 'no day-0 pupils: no per
   check(near(P.$Cr(fb, t, 'higher'), O.$Cr(fb, t, 'higher')), 'fallback branch: places unchanged'); }
 // Pupils at zero with a day-0 baseline take the 0.2 floor (no jump to 1).
 check(near(P.VCr(c(1, 0.3), edu(0, 0), 'secondary'), 1.5) && near(P.VCr(c(1, 0.3), edu(1e-9, 1e-9), 'secondary'), 1.5), 'zero pupils: divisor 0.2, continuous with near-zero pupils');
-// One pupil count per month: K9e computes learning funding before any level updates; OFt uses it.
+// One pupil count per month: b2e computes learning funding before any level updates; e2t uses it.
 { const cc = c(1, 1.2), t = edu(), m = P.K9e(cc, t);
-  check(near(m.secondary.__gbV, 1.2) && near(m.foundation.__gbV, 1.2), 'K9e carries the learning funding of each level');
+  check(near(m.secondary.__gbV, 1.2) && near(m.foundation.__gbV, 1.2), 'b2e carries the learning funding of each level');
   t.levels.foundation.enrolledM *= 1.5;
   check(near(P.OFt(cc, t, 'secondary', m).means, 1.2), 'secondary reads the same pupils as foundation in that month');
   check(near(P.OFt(cc, t, 'secondary').means, 1.2 / ((7.5 + 3) / 8)), 'without a snapshot (views): current pupils');
-  check(near(O.OFt(cc, t, 'secondary', O.K9e(cc, t)).means, 1.2), 'original OFt: funding ratio'); }
+  check(near(O.OFt(cc, t, 'secondary', O.K9e(cc, t)).means, 1.2), 'original e2t: funding ratio'); }
 console.log(failures ? `${failures} of ${checks} checks failed` : `all ${checks} checks passed`);
 process.exit(failures ? 1 : 0);

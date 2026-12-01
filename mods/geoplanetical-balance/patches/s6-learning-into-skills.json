@@ -7,26 +7,26 @@
     {
       "anchor": "initial-data:education-attainment.json:",
       "near": 2000,
-      "find": "function uFt(e,t){",
-      "replace": "function uFt(e,t,__gbW){"
+      "find": "function yBA(e,t){",
+      "replace": "function yBA(e,t,__gbW){"
     },
     {
       "anchor": "initial-data:education-attainment.json:",
       "near": 2000,
-      "find": "return r>1e-15?Math.max(0,a/r*t):t}",
-      "replace": "let __gbL=__gbW&&Number.isFinite(e.learningIndex)?K3(e.learningIndex,e.baseline?.learningIndex):1;Number.isFinite(__gbL)||(__gbL=1);return(r>1e-15?Math.max(0,a/r*t):t)*ao(__gbL,.5,1.5)}"
+      "find": "return a>1e-15?Math.max(0,A/a*t):t}",
+      "replace": "let __gbL=__gbW&&Number.isFinite(e.learningIndex)?KQ(e.learningIndex,e.baseline?.learningIndex):1;Number.isFinite(__gbL)||(__gbL=1);return(a>1e-15?Math.max(0,A/a*t):t)*wr(__gbL,.5,1.5)}"
     },
     {
       "anchor": "initial-data:education-attainment.json:",
       "near": 2000,
-      "find": "function SFt(e,t){let a=zCr(t),r=uFt(t.levels.secondary,a.mid),o=uFt(t.levels.higher,a.high)",
-      "replace": "function SFt(e,t,__gbW){let a=zCr(t),r=uFt(t.levels.secondary,a.mid,__gbW),o=uFt(t.levels.higher,a.high,__gbW)"
+      "find": "function RBA(e,t){let A=TEr(t),a=yBA(t.levels.secondary,A.mid),r=yBA(t.levels.higher,A.high)",
+      "replace": "function RBA(e,t,__gbW){let A=TEr(t),a=yBA(t.levels.secondary,A.mid,__gbW),r=yBA(t.levels.higher,A.high,__gbW)"
     },
     {
       "anchor": "initial-data:education-attainment.json:",
       "near": 2500,
-      "find": "o=SFt(e.skills.generation0,e)",
-      "replace": "o=SFt(e.skills.generation0,e,!0)"
+      "find": "r=RBA(e.skills.generation0,e)",
+      "replace": "r=RBA(e.skills.generation0,e,!0)"
     }
   ]
 }

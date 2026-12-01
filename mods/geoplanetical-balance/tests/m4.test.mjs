@@ -7,6 +7,7 @@
 // huQ's non-credibility inputs (potential, gap, deflator, dollar share) and the inflation target (klB) are stubbed; the
 // credibility code and the game's own helpers (hG, CcQ, RX, F1B) come from the bundles. Minified names: 26403824.
 // Usage: node mods/geoplanetical-balance/tests/m4.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -20,16 +21,17 @@ const slice = (text, from, to, what) => {
   return text.slice(a, b);
 };
 const consts = text => {
-  const m = /var Hft=([\d.]+),r1o=([\d.]+);/.exec(text), k = /,xpo=Math\.log\(([\d.]+)\);function cDe\(/.exec(text);
-  if (!m || !k) throw new Error('Hft/r1o/xpo not found');
-  return `const Hft=${m[1]},r1o=${m[2]},xpo=Math.log(${k[1]});`;
+  const m = /var ykt=([\d.]+),iVr=([\d.]+);/.exec(text), k = /,Xio=Math\.log\(([\d.]+)\);function qXe\(/.exec(text);
+  if (!m || !k) throw new Error('ykt/iVr/Xio not found');
+  return `const ykt=${m[1]},iVr=${m[2]},Xio=Math.log(${k[1]});`;
 };
-const STUBS = 'const ZC=(A,B,Q)=>Math.max(B,Math.min(Q,A)),ryt=()=>1,Opo=()=>0,_ge=()=>1,jn=()=>1,Dpo=()=>1,nyt=()=>.1,QKt=()=>{},Hze=()=>2;';
-const load = (text, restoreFrom) => new Function('H', STUBS + consts(text) +
-  slice(text, 'function $x(', 'var zft=', '$x..RX') + slice(text, 'function cDe(', 'function mO(', 'cDe, F1B') +
-  slice(text, 'function XOa(', 'function eDa(', 'XOa') + slice(text, restoreFrom, 'function DEa(', 'm7a') +
-  'return { step: XOa, score: cDe, restore: OEa, factor: typeof __geobalCbFactor === "function" ? __geobalCbFactor : null };')(() => {});
-const P = load(patched, 'function __geobalCbFactor('), O = load(original, 'function OEa(');
+// q is the game's player accessor (1.2.0: q(e) where 1.1.5 read e.player).
+const STUBS = 'const nD=(A,B,Q)=>Math.max(B,Math.min(Q,A)),xTt=()=>1,$io=()=>0,ICe=()=>1,ho=()=>1,eso=()=>1,KTt=()=>.1,UtA=()=>{},hct=()=>2,q=A=>A.player;';
+const load = (text, restoreFrom) => new Function('V', STUBS + consts(text) +
+  slice(text, 'function AG(', 'var bkt=', 'AG..Nse') + slice(text, 'function qXe(', 'function rF(', 'qXe, F1B') +
+  slice(text, 'function W3a(', 'function H3a(', 'W3a') + slice(text, restoreFrom, 'function Ola(', 'm7a') +
+  'return { step: W3a, score: qXe, restore: Nla, factor: typeof __geobalCbFactor === "function" ? __geobalCbFactor : null };')(() => {});
+const P = load(patched, 'function __geobalCbFactor('), O = load(original, 'function Nla(');
 if (!P.factor) throw new Error('M4 helper not found in the patched bundle');
 
 let failures = 0, checks = 0;
@@ -128,8 +130,8 @@ check(rel(pY, 2190) > rel(pY, 1095) && rel(pY, 2190) < rel(oY, 2190), `still rec
 // 5. The restore action itself: same results and events as the original; writes only when it restores.
 {
   const ev = [];
-  const Pz = new Function('H', slice(patched, 'function __geobalCbFactor(', 'function DEa(', 'm7a') + 'return OEa;')((A, id) => ev.push(id));
-  const Oz = new Function('H', slice(original, 'function OEa(', 'function DEa(', 'm7a') + 'return OEa;')((A, id) => ev.push(id));
+  const Pz = new Function('V', 'const q=A=>A.player;' + slice(patched, 'function __geobalCbFactor(', 'function Ola(', 'Nla') + 'return Nla;')((A, id) => ev.push(id));
+  const Oz = new Function('V', 'const q=A=>A.player;' + slice(original, 'function Nla(', 'function Ola(', 'Nla') + 'return Nla;')((A, id) => ev.push(id));
   const a = { day: 77, player: { key: 'X', cbAuto: true } }, b = { day: 77, player: { key: 'X', cbAuto: true } };
   check(Pz(a) === false && Oz(b) === false && !('geobalCbControlDay' in a.player), 'restore when already independent: false, nothing written');
   a.player.cbAuto = false; b.player.cbAuto = false;

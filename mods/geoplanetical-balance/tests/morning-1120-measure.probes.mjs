@@ -9,23 +9,23 @@ export const probes = [
     id: 'morning-1120-measure',
     edits: [],
     code: String.raw`
-const e = Ogr.sim;
+const e = V$a.sim;
 const q = (xs, p) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(p * (s.length - 1)))] : null; };
 const crime = [], police = [], viol = [];
-for (const c of [...e.countries.values()].sort((a, b) => K(a.key, b.key))) {
-  const t = MG(c); if (!t?.seed) continue;
-  const s0 = vg.reduce((a, f) => a + t.seed.latentAnnualPer100k[f], 0);
+for (const c of [...e.countries.values()].sort((a, b) => k(a.key, b.key))) {
+  const t = TY(c); if (!t?.seed) continue;
+  const s0 = f5.reduce((a, f) => a + t.seed.latentAnnualPer100k[f], 0);
   crime.push({ key: c.key, r: t.crime.latentAnnualPer100k / s0 });
   viol.push(t.crime.families.violent.latentAnnualPer100k / t.seed.latentAnnualPer100k.violent);
-  police.push(Uot(c, t).police);
+  police.push(H4t(c, t).police);
 }
 const rs = crime.map(x => x.r);
 const ext = {}; for (const p of e.extractProjects || []) { const k = p.resource; ext[k] = (ext[k] || 0) + 1; }
 const world = {};
 for (const s of ['oil', 'gas']) {
-  const i = Jt(s); let prod = 0, unmet = 0;
-  for (const c of e.countries.values()) { prod += Dd(c.we?.prod?.[i]); unmet += Dd(c.we?.unmet?.[i]); }
-  world[s] = { prod, unmet, price: mo(e, s) };
+  const i = bt(s); let prod = 0, unmet = 0;
+  for (const c of e.countries.values()) { prod += vd(c.we?.prod?.[i]); unmet += vd(c.we?.unmet?.[i]); }
+  world[s] = { prod, unmet, price: Ir(e, s) };
 }
 check(rs.length > 150, 'measured crime in every country with a justice state', rs.length);
 // The runner prints only the first 600 characters of the detail, so energy goes first and numbers are rounded.

@@ -1,5 +1,5 @@
 // World probes for edits a 12-month headless run never reaches (X7, Y9 panel, VW1). Run by
-// headless/prototype/probe-edits.mjs in one booted world (new game, day 0); code uses build 26734764's names (Ogr.sim);
+// headless/prototype/probe-edits.mjs in one booted world (new game, day 0); code uses build 27016717's names (V$a.sim);
 // names and offsets in comments are those of 26519199.
 // Order: VW1 (read-only), Y9 (perturbs two fields and restores them), X7 (adds a lunar site, polity, operator, contract).
 // Keep every check detail small: bootstrap truncates the serialized result at 4000 characters.
@@ -14,17 +14,17 @@ export const probes = [
 // On 26734764 no view calls it (app.bundle.js has no reference); its callers are the player's own commands: Z3t@13003035
 // (plant on a province), Aka@13003278 (first statement) and Nmr@16160134 (province power lever). The probe opens the
 // Energy view (no refresh expected) and then makes the call those commands make, the first one after a reset.
-const e = Ogr.sim, P = e.player;
+const e = V$a.sim, P = e.player;
 check(!!P?.energy, 'player country has an energy record, so the unmodded path would run qV', { player: e.playerKey });
 // The state every reset leaves (gTe@15103593 restore, territory change @13607627, control change @8820869).
 e._playerProvs = null;
-const provs = (e.world.provinces || []).filter(p => Oi(p, e.playerKey));
+const provs = (e.world.provinces || []).filter(p => an(p, e.playerKey));
 const refs = provs.map(p => p.__power), loads = provs.map(p => p.__wLoad);
 const dump = () => JSON.stringify(provs.map(p => [p.__provKey, p.__power ?? null, p.__wLoad ?? null]));
 const before = dump();
-const snap = await Ogr.viewSnapshot({ viewId: Me.ENERGY });
+const snap = await V$a.viewSnapshot({ viewId: ke.ENERGY });
 const kept = provs.filter((p, i) => p.__power === refs[i] && p.__wLoad === loads[i]).length;
-check(!!snap && snap.player?.key === e.playerKey, 'Energy view built through the host snapshot', { viewId: Me.ENERGY, day: snap?.day });
+check(!!snap && snap.player?.key === e.playerKey, 'Energy view built through the host snapshot', { viewId: ke.ENERGY, day: snap?.day });
 check(provs.length > 0 && kept === provs.length, 'no province __power object or __wLoad replaced by opening the view',
   { provinces: provs.length, untouched: kept, withPowerBefore: refs.filter(Boolean).length });
 check(dump() === before, '__power contents (capacity, ownerKey, loadShare, plants) unchanged', { bytes: before.length });
@@ -45,12 +45,12 @@ return { provinces: provs.length, sample: provs[0] ? { key: provs[0].__provKey, 
 // Dmt@12963671 with the first living sovereign (O5t@13957592). Patched, unemployment, its baseline and civil liberties
 // come from the question's polity (economyActor); war still from the sovereign. Questions are seeded at boot
 // (BF@13975506 -> IUa). Test: raise one actor's unemployment by 8 points, read the row, restore the exact value.
-const e = Ogr.sim, day = e.day || 0, reg = OU(e);
+const e = V$a.sim, day = e.day || 0, reg = dZ(e);
 if (!check(!!reg, 'regional questions seeded at boot')) return null;
 const qs = Object.values(reg.questions).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 const hasBase = c => Number.isFinite(Number(c?.domestic?.baseline?.unemployment)) && Number.isFinite(Number(c?.unemployment));
 const isTerritory = q => !q.outcomeId && q.polityKey && !q.sovereignKeys.includes(q.polityKey) &&
-  hasBase(e.countries.get(q.polityKey)) && hasBase(rPt(e, q));
+  hasBase(e.countries.get(q.polityKey)) && hasBase(XWt(e, q));
 // Since 1.1.5 (kpt@12668370 -> Mpt@12657683) a polity whose social groups carry satisfaction baselines gets economy 0
 // and a living_conditions cause from its own satisfaction instead; Y9's economyActor path applies to a polity without
 // that data. Prefer such a territory; with none, check 1.1.5's rule instead (economy stays 0 for the territory).
@@ -58,11 +58,11 @@ const hasGroups = c => (c?.pops?.groups || []).some(g => g.share > 0 && Number.i
   Number.isFinite(c.domestic?.baseline?.groups?.[g.id]?.satisfaction));
 const noGroups = x => isTerritory(x) && !hasGroups(e.countries.get(x.polityKey));
 const q = qs.find(x => x.id === 'puerto_rico' && noGroups(x)) || qs.find(noGroups) || qs.find(isTerritory);
-const ctrl = qs.find(x => !x.outcomeId && !x.polityKey && hasBase(rPt(e, x)));
+const ctrl = qs.find(x => !x.outcomeId && !x.polityKey && hasBase(XWt(e, x)));
 if (!check(!!q && !!ctrl, 'a territory question (polity is a country) and a no-polity control', { territory: q?.id, control: ctrl?.id })) return null;
-const T = e.countries.get(q.polityKey), S = rPt(e, q), S2 = rPt(e, ctrl);
+const T = e.countries.get(q.polityKey), S = XWt(e, q), S2 = XWt(e, ctrl);
 const orig = [T.unemployment, S.unemployment, S2.unemployment];
-const row = x => YRo(e, x, '');   // viewer '' : observer row, no verb evaluation (i5o returns [])
+const row = x => j5o(e, x, '');   // viewer '' : observer row, no verb evaluation (i5o returns [])
 const econ = r => (r.causes.find(c => c.causeId === 'economy') || { value: 0 }).value;
 // Dmt's economy term for a given actor (Is clamp, H2 rounding to 1e-6).
 const expect = (a, x) => { const n = Math.max(0, Number(a.unemployment) - Number(a.domestic.baseline.unemployment));
@@ -101,32 +101,32 @@ return { day, territory: q.id, polity: q.polityKey, polityHasGroupData: hasGroup
 // jya@11447551 -> L_e (sponsor capital so the buyer can escrow; on 26734764 aSa = t2t check + QRe transfer). F_e clamps the deadline to day+1, so the one contract
 // created here is back-dated by a day; e4a then expires it. Space is empty at day 0 (nst@11468555), so e4a's other
 // loops only see the two operators made here (unless an earlier probe added space objects; counts in the detail).
-const e = Ogr.sim, day = e.day || 0, owner = e.playerKey;
+const e = V$a.sim, day = e.day || 0, owner = e.playerKey;
 const pre = { operators: e.space.operators.size, sites: e.space.sites.size,
   activeContracts: [...e.space.contracts.values()].filter(c => c.status === 'active').length };
 const bodyId = 'moon';   // 26519199's Fp() returned the first playable body, the Moon; 1.1.5 has no such helper (Mars is playable too)
-const free = (e.world?.bodies?.[bodyId]?.provinces || []).filter(p => hJ(e, bodyId, p.__region).state === 'free')
+const free = (e.world?.bodies?.[bodyId]?.provinces || []).filter(p => foe(e, bodyId, p.__region).state === 'free')
   .sort((a, b) => a.__region - b.__region)[0];
 if (!check(!!free, 'a free region on the Moon', { bodyId })) return pre;
-const site = dEe(e, owner, { bodyId, regionId: free.__region });
+const site = tUe(e, owner, { bodyId, regionId: free.__region });
 if (!check(!!site?.operatorId, 'H_e founded a site with its operator', { site: site?.id, operator: site?.operatorId })) return pre;
-const polity = wJ(e, site.id);
-const charter = polity && sPa(e, e.countries.get(owner), polity.id, { settlementRights: 'open' });
+const polity = vie(e, site.id);
+const charter = polity && ZXA(e, e.countries.get(owner), polity.id, { settlementRights: 'open' });
 if (!check(!!charter?.ok && polity.charter.settlementRights === 'open', 'site polity chartered open', { polity: polity?.id, charter })) return pre;
 const buyerKey = ['250', '276', '826', '392'].find(k => k !== owner && e.countries.has(k));
-const buyer = e.countries.get(buyerKey), op = ff(e, buyerKey, bodyId);
-const fund = op && aSa(e, buyer, op.id, 0.1);   // 1.1.5 split the old jya: t2t only validates, aSa validates then transfers (QRe)
+const buyer = e.countries.get(buyerKey), op = dm(e, buyerKey, bodyId);
+const fund = op && $TA(e, buyer, op.id, 0.1);   // 1.1.5 split the old jya: t2t only validates, aSa validates then transfers (QRe)
 if (!check(!!fund?.ok, 'buyer operator capitalised by its sponsor', { buyer: buyerKey, operator: op?.id, fund })) return pre;
-const made = eEe(e, buyer, { kind: 'concession', buyerRef: 'operator:' + op.id, sellerRef: 'operator:' + site.operatorId,
+const made = KFe(e, buyer, { kind: 'concession', buyerRef: 'operator:' + op.id, sellerRef: 'operator:' + site.operatorId,
   originLocationId: site.id, quantity: 1, unitPriceBn: 0.05 });
 const c = made?.contract;
 if (!check(!!made?.ok && c?.kind === 'concession' && site.operatorId === op.id && c.previousOperatorId === site.legalOwnerOperatorId,
   'concession signed: buyer now operates the site', { made: made?.ok ? 'ok' : made, siteOperator: site.operatorId,
     previous: c?.previousOperatorId, deadline: c?.deadlineDay })) return pre;
 c.deadlineDay = day - 1;   // past its deadline (F_e floor is day+1)
-const buyerCash = () => xP(e, c.buyerRef).balance();
+const buyerCash = () => BI(e, c.buyerRef).balance();
 const cash0 = buyerCash();
-mSa(e);
+cNA(e);
 check(c.status === 'failed' && c.closedDay === day, 'contract closed as failed on the day, as before', { status: c.status, closedDay: c.closedDay });
 check(site.operatorId === c.previousOperatorId && site.operatorId !== op.id,
   'expired concession hands the site back to its previous operator (unmodded: buyer keeps it)',

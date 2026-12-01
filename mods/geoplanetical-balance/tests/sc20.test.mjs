@@ -2,6 +2,7 @@
 // from the patched and unmodded bundles and run with stubbed formations. Checks the power ratio a landing needs to win
 // with and without air superiority, that shore fire still adds, and that only the two factors changed.
 // Usage: node mods/geoplanetical-balance/tests/sc20.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -18,13 +19,14 @@ const slice = (text, from, to) => {
   return text.slice(a, b);
 };
 const load = (text) => {
-  const tbl = slice(text, 'var OBe=Object.freeze({attackFactor:', 'function f6o(');
-  const weights = slice(text, 'function Zgt(', 'function ete(');
-  const ete = slice(text, 'function ete(', 'function Jgt(');
+  const tbl = slice(text, 'var lZe=Object.freeze({attackFactor:', 'function Fto(');
+  const weights = slice(text, 'function jxt(', 'function Mle(');
+  const ete = slice(text, 'function Mle(', 'function Vxt(');
+  // Build 27016717 names: OBe is lZe, ete is Mle, weights jxt/zxt, Em is ym, gUa is MEa, KK is ON, f6o is Fto, ps is Ji.
   // Em: the game's air multipliers (read from the bundle); gUa: the side's air superiority 0..1 (stubbed by war.air);
   // KK: a formation's land power; f6o: naval shore fire; ps: distance in km.
-  const em = slice(text, 'Em=Object.freeze({homeDefense:', ';function uh(');
-  return new Function('KK', 'f6o', 'ps', `const ${em};const gUa=(e,t)=>e.air||0;${tbl};${weights};${ete};return {ete,OBe};`)(
+  const em = slice(text, 'ym=Object.freeze({homeDefense:', ';function X4(');
+  return new Function('ON', 'Fto', 'Ji', `const ${em};const MEa=(e,t)=>e.air||0;${tbl};${weights};${ete};return {ete:Mle,OBe:lZe};`)(
     (e, f) => f.power, (e, ships) => ships.reduce((s, x) => s + x.fire, 0), () => 0);
 };
 const P = load(patched), O = load(original);

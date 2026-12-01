@@ -5,22 +5,22 @@
   "bundle": "simulation-worker.bundle.js",
   "edits": [
     {
-      "anchor": "claim?.objectives||[]).filter(g=>g.metricId===\"fiscal_spend\"",
-      "near": 300,
-      "find": "g.metricId===\"fiscal_rate\");if(!l.length)return null;",
-      "replace": "g.metricId===\"fiscal_rate\");if(!l.length||!(__geobalConcedeShare(t,a)>0))return null;"
+      "anchor": "\"domestic_concession\"",
+      "near": 1200,
+      "find": "m.metricId===\"fiscal_rate\");if(!s.length)return null;",
+      "replace": "m.metricId===\"fiscal_rate\");if(!s.length||!(__geobalConcedeShare(t,A)>0))return null;"
     },
     {
       "anchor": "\"domestic_concession\"",
       "near": 400,
-      "find": "f=p+(m-p)*.5,",
-      "replace": "f=p+(m-p)*.5*__geobalConcedeShare(t,a),"
+      "find": "B=d+(E-d)*.5,",
+      "replace": "B=d+(E-d)*.5*__geobalConcedeShare(t,A),"
     },
     {
       "anchor": "\"domestic_concession\"",
       "near": 1800,
-      "find": "function $Uo(e,t,a,r){",
-      "replace": "function __geobalConcedeShare(t,a){let m=Number(a?.mobilization01),q=Number(a?.regimeThreat01),s=Math.max(Number.isFinite(m)?m:0,Number.isFinite(q)?q:0);if(s<.45)return 0;let r=Number(Gr(t));return Math.min(1,s/.7)*(Number.isFinite(r)&&r<.2?.5:1)}function $Uo(e,t,a,r){"
+      "find": "function FDo(e,t,A,a){",
+      "replace": "function __geobalConcedeShare(t,A){let m=Number(A?.mobilization01),q=Number(A?.regimeThreat01),s=Math.max(Number.isFinite(m)?m:0,Number.isFinite(q)?q:0);if(s<.45)return 0;let a=Number(qA(t));return Math.min(1,s/.7)*(Number.isFinite(a)&&a<.2?.5:1)}function FDo(e,t,A,a){"
     }
   ]
 }

@@ -1,9 +1,10 @@
-// P8 function test: in the party-choice model (Pke) a voter bloc below the neutral satisfaction of 52 multiplies the
+// P8 function test: in the party-choice model (CWe in build 27016717) a voter bloc below the neutral satisfaction of 52 multiplies the
 // ruling parties' vote by min(1 - 0.02 x gap, the game's collapse curve), floored at 0.12; gains are unchanged. The
 // main check is on normalised vote shares: a loss never costs fewer votes than an equal gain wins.
-// Pke, qya and Lya are taken from the bundles; the popularity weights (Zct), clamp (Cn) and party factor (Lct) are
-// stubbed. Negative control: in the original, -1 and -10 cost fewer votes than +1 and +10 win.
+// CWe, QYA and pYA are taken from the bundles; the popularity weights (Ibt), clamp (sn), party factor (Qbt), ideology
+// axes (MA) and default ideal (oYA) are stubbed. Negative control: in the original, -1 and -10 cost fewer votes than +1 and +10 win.
 // Usage: node mods/geoplanetical-balance/tests/p8.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -20,8 +21,8 @@ const fnSrc = (text, name) => {
   for (; i < text.length; i++) { if (text[i] === '{') depth++; else if (text[i] === '}' && --depth === 0) break; }
   return text.slice(s, i + 1);
 };
-const src = (text) => fnSrc(text, 'Lya') + fnSrc(text, 'qya') + fnSrc(text, 'Pke');
-const load = (text) => new Function('Zct', 'Cn', 'Lct', 'Ya', 'Eya', 'MXr', `${src(text)};return Pke;`)(
+const src = (text) => fnSrc(text, 'pYA') + fnSrc(text, 'QYA') + fnSrc(text, 'CWe');
+const load = (text) => new Function('Ibt', 'sn', 'Qbt', 'MA', 'oYA', 'oTr', `${src(text)};return CWe;`)(
   (parties) => Object.fromEntries(parties.map((p) => [p.id, 1])),
   (x, lo, hi) => Math.max(lo, Math.min(hi, x)),
   () => 1,
@@ -30,7 +31,7 @@ const load = (text) => new Function('Zct', 'Cn', 'Lct', 'Ya', 'Eya', 'MXr', `${s
   0.08,
 );
 const P = load(patched), O = load(original);
-check(patched.includes('Math.min(1+h*.02,1/(1+Math.pow(-h/30,2.4)))'), 'patch applied');
+check(patched.includes('Math.min(1+m*.02,1/(1+Math.pow(-m/30,2.4)))'), 'patch applied');
 
 // Two parties at the same ideology, R ruling: R's share = f / (f + x), where x is the game's (unpatched) opposition
 // multiplier, so the ruling factor f = x * s / (1 - s).

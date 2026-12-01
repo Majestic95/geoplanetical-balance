@@ -5,6 +5,7 @@
 // a month with no strike, a victim outside the campaign baseline, key order, and a save validation that keeps the new
 // fields.
 // Usage: node mods/geoplanetical-balance/tests/cb16.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { workspaceBuild, buildAll, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
 
@@ -44,23 +45,24 @@ const between = (text, a, b) => {
 };
 
 function harness(text, withHelpers) {
-  const ledger = between(text, 'var Iy=', 'function MHt(');
-  const valid = between(text, 'var Uz=Object.freeze', 'function eUt(');
-  const pre = ['lN', 'Lie', 'q9e'].map(n => fnSrc(text, n)).join('\n');
+  // Build 27016717 names: ledger i4..CfA (was Iy.._Ht), validator Ote..wxe (Uz..U9e), PH/cpe/Sxe (lN/Lie/q9e).
+  const ledger = between(text, 'var i4=', 'function MfA(');
+  const valid = between(text, 'var Ote=Object.freeze', 'function hfA(');
+  const pre = ['PH', 'cpe', 'Sxe'].map(n => fnSrc(text, n)).join('\n');
   const helpers = withHelpers ? ['__geobalStrikeCount', '__geobalEnergyHarm'].map(n => fnSrc(text, n)).join('\n') : '';
-  const body = `var p_=100,L9e=.35,C4=e=>Number.isFinite(Number(e))?Number(e):0;function F9e(e){return Math.min(1.35,Math.max(0,e)*1e3*.18)}
+  const body = `var eP=100,vxe=.35,M1=e=>Number.isFinite(Number(e))?Number(e):0;function Ixe(e){return Math.min(1.35,Math.max(0,e)*1e3*.18)}
 ${pre}
 ${ledger}
 ${valid}
 ${helpers}
-return {gHt,vHt,xve,_Ht,U9e,lN,${withHelpers ? '__geobalStrikeCount,__geobalEnergyHarm' : ''}};`;
-  return (hl) => new Function('hl', body)(hl);
+return {gHt:yfA,vHt:bfA,xve:Mxe,_Ht:CfA,U9e:wxe,lN:PH,${withHelpers ? '__geobalStrikeCount,__geobalEnergyHarm' : ''}};`;
+  return (hl) => new Function('dl', body)(hl);
 }
-// Pinning: the strings the harness needs are the ones the 1.1.5 bundle has.
-check(withoutFix.includes('var p_=100') || /p_=100[,;]/.test(withoutFix), 'p_ is 100 (displaced count as one hundredth)');
-check(/L9e=\.35[,;]/.test(withoutFix), 'the monthly bar L9e is .35');
-check(withoutFix.includes('function F9e(e){return Math.min(skr,Math.max(0,e)*1e3*ikr)}') && /skr=1\.35[,;]/.test(withoutFix),
-  'F9e is min(1.35, harm x 1000 x dualUseStrikePressure)');
+// Pinning: the strings the harness needs are the ones the 1.2.0 bundle (27016717) has.
+check(/eP=100[,;]/.test(withoutFix), 'eP is 100 (displaced count as one hundredth)');
+check(/vxe=\.35[,;]/.test(withoutFix), 'the monthly bar vxe is .35');
+check(withoutFix.includes('function Ixe(e){return Math.min(O2r,Math.max(0,e)*1e3*N2r)}') && /O2r=1\.35[,;]/.test(withoutFix) && /N2r=Dr\.relations\.dualUseStrikePressure[,;]/.test(withoutFix),
+  'Ixe is min(1.35, harm x 1000 x dualUseStrikePressure)');
 check(withoutFix.includes('dualUseStrikePressure:.18'), 'dualUseStrikePressure is .18 (the harness uses it)');
 
 const energy = new Map(); // country key -> unservedShare
@@ -159,7 +161,8 @@ const month = (e, ws) => { P.__geobalEnergyHarm(e, ws); for (const w of ws) P.xv
   check(w.conduct.A.V.geobalStrikes === 1, 'a strike on an oil field is counted');
   P.__geobalStrikeCount(e, w, 'A', { targetType: 'base', targetId: 'b1' });
   P.__geobalStrikeCount(e, w, 'A', { targetType: 'plant', targetId: 'missing' });
-  check(w.conduct.A.V.geobalStrikes === 1 && Object.keys(w.conduct.A).length === 1, 'bases and unknown plants are not counted');
+  P.__geobalStrikeCount(e, w, 'A', { targetType: 'telecom_asset', targetId: 'pl:V' });
+  check(w.conduct.A.V.geobalStrikes === 1 && Object.keys(w.conduct.A).length === 1, 'bases, telecom assets (game 1.2.0) and unknown plants are not counted');
   const w1 = war({ A: 0 });
   energy.set('V', .9); strikes(e, w1, 'A', 'V', 4); month(e, [w1]);
   check(!w1.conduct.A.V.geobalEnergyHarmM, 'victim outside outage0 is not charged');
@@ -195,14 +198,16 @@ const month = (e, ws) => { P.__geobalEnergyHarm(e, ws); for (const w of ws) P.xv
   check(!r || r.changes.every(c => !/geobal/.test(c.path)), 'validator reports nothing about them', JSON.stringify(r?.changes));
   check(JSON.stringify(clone) === before, 'validator leaves the war it was given as it was');
 }
-// 8. Wiring: the monthly step runs once over all live wars before the ledger reads them (a war closed by z2a is not
-// charged for its last partial month); the counter sits at the head of cBe, which every landed strike reaches after uKe.
-check(patched.includes('__geobalEnergyHarm(e,a);for(let i of a)xve(e,i);') && withoutFix.includes('for(let i of a)xve(e,i);'),
-  'monthly step runs before xve in s1r, over all live wars');
-check(fnSrc(patched, 'z2a') === fnSrc(withoutFix, 'z2a'), 'the war-close path (z2a) is unchanged');
-check(fnSrc(patched, 'cBe').startsWith('function cBe(e,t,a,r){__geobalStrikeCount(e,t,a,r);'), 'cBe counts each landed strike');
-const sites = (patched.match(/uKe\(e,t,[^)]*\),cBe\(e,t,/g) || []).length;
-check(sites === 3 && fnSrc(patched, 'uKe') === fnSrc(withoutFix, 'uKe'), 'all three strike sites call cBe right after uKe; uKe unchanged', String(sites));
+// 8. Wiring: the monthly step runs once over all live wars before the ledger reads them (a war closed by VOA is not
+// charged for its last partial month); the counter sits at the head of A6e, which every landed strike reaches after Zhe.
+// Build 27016717 names: TFa (was s1r), Mxe (xve), VOA (z2a), A6e (cBe), Zhe (uKe).
+check(patched.includes('__geobalEnergyHarm(e,A);for(let n of A)Mxe(e,n);') && withoutFix.includes('for(let n of A)Mxe(e,n);'),
+  'monthly step runs before Mxe in TFa, over all live wars');
+check(fnSrc(patched, 'VOA') === fnSrc(withoutFix, 'VOA') && fnSrc(withoutFix, 'VOA').includes('Mxe(e,A,{final:!0})'), 'the war-close path (VOA) is unchanged');
+check(fnSrc(patched, 'A6e').startsWith('function A6e(e,t,A,a){__geobalStrikeCount(e,t,A,a);'), 'A6e counts each landed strike');
+const sites = (patched.match(/Zhe\(e,t,[^)]*\),A6e\(e,t,/g) || []).length;
+check(sites === 4 && sites === (withoutFix.match(/[^ ]A6e\(e,t,/g) || []).length && fnSrc(patched, 'Zhe') === fnSrc(withoutFix, 'Zhe'),
+  'all four strike sites (game 1.2.0 adds telecom assets) call A6e right after Zhe; Zhe unchanged', String(sites));
 
 console.log(failures ? `${failures} of ${checks} checks failed` : `all ${checks} checks passed`);
 process.exit(failures ? 1 : 0);

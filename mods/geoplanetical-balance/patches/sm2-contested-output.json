@@ -7,14 +7,14 @@
     {
       "anchor": ".cropClimateSupplyBaseline>",
       "near": 1400,
-      "find": "c.set(\"agriculture\",d);for(let p of ge.goods){let m;",
-      "replace": "c.set(\"agriculture\",d);let __geobalC=__geobalSM2(e,l);for(let p of ge.goods){let m;"
+      "find": "l.set(\"agriculture\",u);for(let d of ve.goods){let E;",
+      "replace": "l.set(\"agriculture\",u);let __geobalC=__geobalSM2(e,s);for(let d of ve.goods){let E;"
     },
     {
       "anchor": ".cropClimateSupplyBaseline>",
       "near": 2000,
-      "find": "l.we.provinceSupplyFactor[ZCo.get(p.id).index]=m}yield{countryKey:l.key}}}function*Qbt(e)",
-      "replace": "l.we.provinceSupplyFactor[ZCo.get(p.id).index]=m*__geobalC}yield{countryKey:l.key}}}function __geobalSM2(A,B){if((A?.day|0)<365)return 1;let Q=new Map((B.provs||[]).map(r=>[String(r.__provKey),Number(r.__pop)||0])),g=0;for(let r of Q.values())g+=r;if(!(g>0))return 1;let C=new Map;for(let r of A.nonStateActors?.values?.()||[]){if(r.hostKey!==B.key)continue;for(let[w,D]of Object.entries(r.strategy?.territorialEscalation||{})){let o=Number(D?.economicActivityIndex);Number.isFinite(o)&&Q.has(w)&&C.set(w,Math.min(C.get(w)??1,o))}}let e=0;for(let r of[...C.keys()].sort())e+=Q.get(r)*(1-C.get(r));let w=1-e/g;return B.geobalContestRef365==null&&(B.geobalContestRef365=w),Math.max(.55,Math.min(1,w/B.geobalContestRef365))}function*Qbt(e)"
+      "find": "s.we.provinceSupplyFactor[ogo.get(d.id).index]=E}yield{countryKey:s.key}}}function*wLt(e)",
+      "replace": "s.we.provinceSupplyFactor[ogo.get(d.id).index]=E*__geobalC}yield{countryKey:s.key}}}function __geobalSM2(A,B){if((A?.day|0)<365)return 1;let Q=new Map((B.provs||[]).map(r=>[String(r.__provKey),Number(r.__pop)||0])),g=0;for(let r of Q.values())g+=r;if(!(g>0))return 1;let C=new Map;for(let r of A.nonStateActors?.values?.()||[]){if(r.hostKey!==B.key)continue;for(let[w,D]of Object.entries(r.strategy?.territorialEscalation||{})){let o=Number(D?.economicActivityIndex);Number.isFinite(o)&&Q.has(w)&&C.set(w,Math.min(C.get(w)??1,o))}}let e=0;for(let r of[...C.keys()].sort())e+=Q.get(r)*(1-C.get(r));let w=1-e/g;return B.geobalContestRef365==null&&(B.geobalContestRef365=w),Math.max(.55,Math.min(1,w/B.geobalContestRef365))}function*wLt(e)"
     }
   ]
 }

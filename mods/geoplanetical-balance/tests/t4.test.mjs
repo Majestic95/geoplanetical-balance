@@ -2,6 +2,7 @@
 // final day-0 rating; oxA itself only reads it.
 // Minified names in comments are those of build 26296134; the code and strings use the current build's names.
 // Usage: node mods/geoplanetical-balance/tests/t4.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -10,10 +11,12 @@ const build = pinnedBuild();
 const original = readFileSync(bundlePath(build, 'simulation-worker.bundle.js'), 'utf8');
 const patched = buildAll(build, loadMods(MODS_DIR, { only: ['geoplanetical-balance'] })).get('simulation-worker.bundle.js').text;
 const oxA = text => {
-  const i = text.indexOf('function Put('), j = text.indexOf('function G1e(', i);
+  const i = text.indexOf('function R2t('), j = text.indexOf('function j2e(', i);
   const pr = (A, B = 0) => (Number.isFinite(Number(A)) ? Number(A) : B);
   const Ni = A => !!A && !A.defaulted && pr(A.rating) < 17;
-  return new Function('fs', 'C9', `return (${text.slice(i, j)})`)(pr, Ni);
+  // 1.2.0 scales inflows by M2t (gdpNom x the game's real-GDP index); the stub is gdpNom alone (index 1).
+  const M2t = A => Math.max(0, pr(A?.gdpNom));
+  return new Function('ws', 'f7', 'M2t', `return (${text.slice(i, j)})`)(pr, Ni, M2t);
 };
 const p = oxA(patched), v = oxA(original);
 let failures = 0, checks = 0;
@@ -23,9 +26,9 @@ const L = x => 1 / (1 + Math.exp((x - 16.5) / 1.5));
 const country = (rating, pct, extra = {}) => ({ rating, gdpNom: 100, externalFinancing0: { privateFinancingPct: pct, geobalRating0: rating }, ...extra });
 {
   // EYQ: the stored rating is assigned after the final day-0 rating, inside the same per-country step.
-  const i = patched.indexOf('function our('), body = patched.slice(i, patched.indexOf('}', patched.indexOf('t.debtRatioObserved0', i)));
+  const i = patched.indexOf('function DOa('), body = patched.slice(i, patched.indexOf('}', patched.indexOf('t.debtRatioObserved0', i)));
   const set = body.indexOf('t.rating=Math.max(0,Math.min(19,Math.round(t.ratingScore)))'), store = body.indexOf('t.externalFinancing0&&(t.externalFinancing0.geobalRating0=t.rating)');
-  check(i >= 0 && set >= 0 && store > set && body.indexOf('ADa(e,t)') >= 0 && body.indexOf('ADa(e,t)') < set, 'the genesis step stores the rating after the preceding genesis call and after the final day-0 rating is set');
+  check(i >= 0 && set >= 0 && store > set && body.indexOf('S4a(e,t)') >= 0 && body.indexOf('S4a(e,t)') < set, 'the genesis step stores the rating after the preceding genesis call and after the final day-0 rating is set');
 }
 {
   const c = { rating: 12, gdpNom: 100, externalFinancing0: { privateFinancingPct: 5 } };

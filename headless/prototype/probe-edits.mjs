@@ -4,8 +4,8 @@
 // during each probe and the probe's own checks. Test tooling only; never shipped.
 //
 // Probes file: an ES module exporting `probes = [{ id, edits: ['patch#n', ...], code }]`. `code` is evaluated in the
-// bundle's scope as an async function body: game functions are callable by their minified names, `Ogr.sim` is the
-// live world (the session host; it was `Jlr` on 26519199, and on 26734764 `Jlr` is a fiscal function), and `check(cond, label, detail)` records a result. It returns any JSON value as the probe's detail.
+// bundle's scope as an async function body: game functions are callable by their minified names, `V$a.sim` is the
+// live world (the session host; `Ogr` on 26734764, `Jlr` on 26519199), and `check(cond, label, detail)` records a result. It returns any JSON value as the probe's detail.
 // Usage: node --max-old-space-size=6000 headless/prototype/probe-edits.mjs <probes.mjs> [--seed 12345] [--player 756]
 //        [--days N]   (advance N days before the probes; default 0)
 import { Worker } from 'node:worker_threads';
@@ -47,7 +47,7 @@ await req('session.boot', { playerKey: opt('--player', '756'), savePayload: null
 const days = Number(opt('--days', '0'));
 if (days) await req('clock.advanceDays', { days });
 // The session host's name changes with every build: a wrong name must stop the run, not pass as an empty world.
-const host = await evalIn('if (!Ogr || !Ogr.sim || !(Ogr.sim.countries?.size > 0)) throw new Error("session host Ogr.sim not found: update the host name for this build"); return JSON.stringify({ day: Ogr.sim.day, countries: Ogr.sim.countries.size })');
+const host = await evalIn('if (!V$a || !V$a.sim || !(V$a.sim.countries?.size > 0)) throw new Error("session host V$a.sim not found: update the host name for this build"); return JSON.stringify({ day: V$a.sim.day, countries: V$a.sim.countries.size })');
 if (!host.ok) { console.error('boot check failed:', host.error); await w.terminate(); process.exit(2); }
 console.log('booted', host.value);
 let failed = 0;

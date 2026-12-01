@@ -1,0 +1,20 @@
+{
+  "id": "ui3-stability-tooltip",
+  "finding": "UI3",
+  "effect": "The stability tooltip no longer says unrest breaks out below the line. Crossing it only switches the stability reading to unrest, a warning; protest movements build up from grievances over time, and the danger from low stability is a coup by a disloyal army. The new text says what the line does and names those risks. English and French only; the other 16 languages keep the old text.",
+  "bundle": "app.bundle.js",
+  "edits": [
+    {
+      "anchor": "\"hud.tip.stability\":\"Solidit\\xE9 du r\\xE9gime",
+      "near": 40,
+      "find": "\"hud.tip.stability\":\"Solidit\\xE9 du r\\xE9gime, sur 100. Sous {line}, des troubles \\xE9clatent ; l'Ordre du jour vous pr\\xE9vient.\"",
+      "replace": "\"hud.tip.stability\":\"Solidit\\xE9 du r\\xE9gime, sur 100. Sous {line}, elle est signal\\xE9e comme troubles : un avertissement, pas un \\xE9v\\xE9nement. Les mouvements de contestation naissent de griefs accumul\\xE9s, et une arm\\xE9e d\\xE9loyale peut tenter un coup d'\\xC9tat quand la stabilit\\xE9 est basse.\""
+    },
+    {
+      "anchor": "\"hud.tip.stability\":\"Strength of the regime, ",
+      "near": 40,
+      "find": "\"hud.tip.stability\":\"Strength of the regime, out of 100. Below {line}, unrest breaks out; the Agenda warns you first.\"",
+      "replace": "\"hud.tip.stability\":\"Strength of the regime, out of 100. Below {line}, it is shown as unrest, a warning rather than an event. Protest movements grow from grievances over time, and a disloyal army can attempt a coup when stability is low.\""
+    }
+  ]
+}

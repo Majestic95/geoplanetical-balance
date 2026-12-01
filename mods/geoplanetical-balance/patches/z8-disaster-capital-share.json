@@ -7,38 +7,38 @@
     {
       "anchor": "\"earthquake\",\"tropical_cyclone\",\"wildfire\",\"flood\",\"volcanic_eruption\"",
       "near": 400,
-      "find": "o.__disasterAvailability=i>0?Er(1-s/i,.15,1):1",
-      "replace": "o.__disasterAvailability=i>0?Er(1-.4*s/i,.15,1):1"
+      "find": "r.__disasterAvailability=n>0?Xa(1-i/n,.15,1):1",
+      "replace": "r.__disasterAvailability=n>0?Xa(1-.4*i/n,.15,1):1"
     },
     {
       "anchor": "\"earthquake\",\"tropical_cyclone\",\"wildfire\",\"flood\",\"volcanic_eruption\"",
       "near": 400,
-      "find": "i=n<=0?1:Er(1-n/Math.max(1,ot(o.capital)),.15,1)",
-      "replace": "i=n<=0?1:Er(1-.4*n/Math.max(1,ot(o.capital)),.15,1)"
+      "find": "n=o<=0?1:Xa(1-o/Math.max(1,mt(r.capital)),.15,1)",
+      "replace": "n=o<=0?1:Xa(1-.4*o/Math.max(1,mt(r.capital)),.15,1)"
     },
     {
       "anchor": ".__sectorCapacityBn0?.[",
       "near": 300,
-      "find": "let i=Zbt(o,e.key);a+=n,r+=n*i}",
-      "replace": "let i=__geobalZ8Avail(Zbt(o,e.key),t);a+=n,r+=n*i}"
+      "find": "let n=ILt(r,e.key);A+=o,a+=o*n}",
+      "replace": "let n=__geobalZ8Avail(ILt(r,e.key),t);A+=o,a+=o*n}"
     },
     {
       "anchor": ".__sectorCapacityBn0?.[",
       "near": 300,
-      "find": "function Lar(e,t){",
-      "replace": "var __geobalZ8Weight=Object.freeze({agriculture:.8,business:.7,construction:1.2,consumer:1,defense_air:1.2,defense_ammo:1.2,defense_electronics:1.2,defense_land:1.2,defense_missiles:1.2,defense_naval:1.2,education:.7,energy:1.25,finance:.6,health:.9,hospitality:.9,ict:.7,industry:1.25,knowledge:.7,leisure:.9,lunar:1,mining:1.2,public:.8,realestate:.8,services:.7,tech:.8,trade:.8,transport:1.1,utilities:1.25});function __geobalZ8Avail(z,s){return z<=0?0:1-Math.min(1,(1-z)*(__geobalZ8Weight[s]??1))}function Lar(e,t){"
+      "find": "function ZMa(e,t){",
+      "replace": "var __geobalZ8Weight=Object.freeze({agriculture:.8,business:.7,construction:1.2,consumer:1,defense_air:1.2,defense_ammo:1.2,defense_electronics:1.2,defense_land:1.2,defense_missiles:1.2,defense_naval:1.2,education:.7,energy:1.25,finance:.6,health:.9,hospitality:.9,ict:.7,industry:1.25,knowledge:.7,leisure:.9,lunar:1,mining:1.2,public:.8,realestate:.8,services:.7,tech:.8,trade:.8,transport:1.1,utilities:1.25});function __geobalZ8Avail(z,s){return z<=0?0:1-Math.min(1,(1-z)*(__geobalZ8Weight[s]??1))}function ZMa(e,t){"
     },
     {
       "anchor": ".__sectorCapacityBn0?.[",
       "near": 600,
-      "find": "i>0&&(r+=i,o+=i*Zbt(n,e.key))",
-      "replace": "i>0&&(r+=i,o+=i*__geobalZ8Avail(Zbt(n,e.key),ZCo.get(t)?.sector??\"agriculture\"))"
+      "find": "n>0&&(a+=n,r+=n*ILt(o,e.key))",
+      "replace": "n>0&&(a+=n,r+=n*__geobalZ8Avail(ILt(o,e.key),ogo.get(t)?.sector??\"agriculture\"))"
     },
     {
       "anchor": "weighted:0,total:0",
       "near": 400,
-      "find": "s=Zbt(i,o.key),",
-      "replace": "s=__geobalZ8Avail(Zbt(i,o.key),ZCo.get(r.resource)?.sector??\"mining\"),"
+      "find": "i=ILt(n,r.key),",
+      "replace": "i=__geobalZ8Avail(ILt(n,r.key),ogo.get(a.resource)?.sector??\"mining\"),"
     }
   ]
 }

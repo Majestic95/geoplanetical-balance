@@ -7,14 +7,14 @@
     {
       "anchor": "_playerProvinces(){",
       "near": 300,
-      "find": ".filter(t=>Oi(t,this.playerKey)),$$(this,this.player,this._playerProvs)),this._playerProvs}",
-      "replace": ".filter(t=>Oi(t,this.playerKey))),this._playerProvs}"
+      "find": ".filter(t=>an(t,Ae(this))),Cre(this,q(this),this._playerProvs)),this._playerProvs}",
+      "replace": ".filter(t=>an(t,Ae(this)))),this._playerProvs}"
     },
     {
       "anchor": "._weCountries=null,",
       "near": 200,
-      "find": "e._playerProvs=null,r>0&&f2a(e),",
-      "replace": "e._playerProvs=null,r>0&&[...t].forEach(__geobalK=>{let __geobalC=e.countries?.get?.(__geobalK);__geobalC?.energy&&e.plants&&$$(e,__geobalC,__geobalC.provs||[])}),r>0&&f2a(e),"
+      "find": "e._playerProvs=null,a>0&&rKA(e),",
+      "replace": "e._playerProvs=null,a>0&&[...t].forEach(__geobalK=>{let __geobalC=e.countries?.get?.(__geobalK);__geobalC?.energy&&e.plants&&Cre(e,__geobalC,__geobalC.provs||[])}),a>0&&rKA(e),"
     }
   ]
 }

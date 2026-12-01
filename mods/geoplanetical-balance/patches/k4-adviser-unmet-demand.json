@@ -7,31 +7,31 @@
     {
       "anchor": "\"capacity_idle\"",
       "near": 2500,
-      "find": "l=Math.max(0,bn(t.we.cons?.[i])),",
-      "replace": "l=Math.max(0,bn(t.we.cons?.[i])),$k4=Math.max(0,bn(t.we.unmet?.[i])),"
+      "find": "s=Math.max(0,Zr(t.we.cons?.[n])),",
+      "replace": "s=Math.max(0,Zr(t.we.cons?.[n])),$k4=Math.max(0,Zr(t.we.unmet?.[n])),"
     },
     {
       "anchor": "\"capacity_idle\"",
       "near": 2500,
-      "find": "m=l>H5?R2((l-s)/l,0,1):0",
-      "replace": "m=l+$k4>H5?R2((l+$k4-s)/(l+$k4),0,1):0"
+      "find": "E=s>w2?rE((s-i)/s,0,1):0",
+      "replace": "E=s+$k4>w2?rE((s+$k4-i)/(s+$k4),0,1):0"
     },
     {
       "anchor": "\"capacity_idle\"",
       "near": 2500,
-      "find": "signals:{domesticNeed:m,",
-      "replace": "signals:{shortage:l+$k4>H5?$k4/(l+$k4):0,domesticNeed:m,"
+      "find": "signals:{domesticNeed:E,",
+      "replace": "signals:{shortage:s+$k4>w2?$k4/(s+$k4):0,domesticNeed:E,"
     },
     {
       "anchor": "\"capacity_idle\"",
       "near": 2500,
-      "find": "consumption:l,imports:c,",
-      "replace": "consumption:l,unmet:$k4,imports:c,"
+      "find": "consumption:s,imports:l,",
+      "replace": "consumption:s,unmet:$k4,imports:l,"
     },
     {
       "anchor": "\"already_net_exporter\"",
-      "find": "t===\"import_substitution\"?l&&n<.2?",
-      "replace": "t===\"import_substitution\"?bn(r.shortage)>.02?0:l&&n<.2?"
+      "find": "t===\"import_substitution\"?s&&o<.2?",
+      "replace": "t===\"import_substitution\"?Zr(a.shortage)>.02?0:s&&o<.2?"
     }
   ]
 }

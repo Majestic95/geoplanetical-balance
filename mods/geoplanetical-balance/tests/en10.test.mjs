@@ -3,6 +3,7 @@
 // patch in Qat as serviceDeliveryBaseline.__geobalMarginPct0) relative to that start; healthy day-0 grids are unchanged.
 // The configured margin (initialMarginPct) is not the reference: the settled grid differs from it. npt and its helpers (g0, ZL) are taken from both bundles.
 // Usage: node mods/geoplanetical-balance/tests/en10.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -20,9 +21,9 @@ const fnSrc = (text, name) => {
   for (; i < text.length; i++) { if (text[i] === '{') depth++; else if (text[i] === '}' && --depth === 0) break; }
   return text.slice(s, i + 1);
 };
-const G0 = 'g0=(e,t=0)=>Number.isFinite(Number(e))?Number(e):t';
+const G0 = 'Ec=(e,t=0)=>Number.isFinite(Number(e))?Number(e):t';
 check(original.includes(G0), 'g0 is the game helper the test copies');
-const load = (text) => new Function(`const ${G0};const ZL=(e,t,a)=>Math.max(t,Math.min(a,e));${fnSrc(text, 'npt')};return npt;`)();
+const load = (text) => new Function(`const ${G0};const bz=(e,t,a)=>Math.max(t,Math.min(a,e));${fnSrc(text, 'ewt')};return ewt;`)();
 const O = load(original), P = load(patched);
 const c = (e) => ({ energy: e });
 const near = (a, b) => Math.abs(a - b) < 1e-9;
@@ -53,8 +54,8 @@ check(near(O(oldbase), 1 / 17) && near(P(oldbase), 1 / 17), 'patched: baseline w
 // Extreme inputs.
 for (const [m0, m] of [[-100, -100], [-100, 500], [-95, 200], [50, -100]]) { const v = P(c({ deficitFrac: 1, serviceDeliveryBaseline: { unservedShare: 1, __geobalMarginPct0: m0 }, marginPct: m })); check(v >= 0 && v <= 1, `extreme: settled margin ${m0}, margin ${m}: factor in [0,1]`, String(v)); }
 // The Qat edit records the settled margin next to the day-0 unserved share.
-check(patched.includes('r.serviceDeliveryBaseline.__geobalMarginPct0=Number.isFinite(Number(r.marginPct))?Number(r.marginPct):null') && !original.includes('__geobalMarginPct0'), 'Qat records the settled day-0 margin');
-check(/function zcr\(e,t\)\{fda\(e,t\.plants\),Sra\(e,t\.energy\);for\(let c of e\.countries\.values\(\)\)/.test(patched), 'the checkpoint energy restore (zcr) records it too');
+check(patched.includes('a.serviceDeliveryBaseline.__geobalMarginPct0=Number.isFinite(Number(a.marginPct))?Number(a.marginPct):null') && !original.includes('__geobalMarginPct0'), 'Qat records the settled day-0 margin');
+check(/function yOa\(e,t\)\{UxA\(e,t\.plants\),uvA\(e,t\.energy\);for\(let c of e\.countries\.values\(\)\)/.test(patched), 'the checkpoint energy restore (zcr) records it too');
 check(P(c({})) === 1 && O(c({})) === 1, 'missing fields default as before');
 check(P(null) === 0, 'no energy: 0');
 // Port watch: the game's T0 runtime seal must stay skipped for the certified checkpoint (see t0-seal-gate.mjs).

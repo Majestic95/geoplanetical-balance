@@ -1,7 +1,8 @@
-// I2 function test: an intelligence service's free agents per branch (KK) are capped by the service's free total, so
-// launch checks (qDA) cannot commit more agents than the service has after the branch allocation is moved. KK, qDA,
-// Izg, yK, KcQ, nzg and their helpers are sliced from the patched and unmodded bundles; GkA and zrB are stubbed.
+// I2 function test: an intelligence service's free agents per branch (C6) are capped by the service's free total, so
+// launch checks (O5e) cannot commit more agents than the service has after the branch allocation is moved. C6, O5e,
+// yXr, PV, vua, bXr and their helpers are sliced from the patched and unmodded bundles; oJe and uDt are stubbed.
 // Usage: node mods/geoplanetical-balance/tests/i2.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -26,10 +27,10 @@ const fn = (text, name) => {
   throw new Error(`${name}: unbalanced`);
 };
 const lib = text => {
-  const table = text.slice(once(text, 'tdo=Object.freeze('), once(text, ',SKa=4,BX=12,'));
-  const helpers = text.slice(once(text, 'lv=(e,t,a)=>'), once(text, ';function Wq('));
-  const body = ['Lq', 'Hpe', 'ado', 'Wq', 'PKa', 'rdo'].map(n => fn(text, n)).join('\n');
-  return new Function('nOe', 'O4t', `const jpe=Object.freeze(["foreign","counter","covert"]);let ${table},BX=12,${helpers};${body};return {XK:Lq,zDA:Hpe};`)(
+  const table = text.slice(once(text, 'hXr=Object.freeze('), once(text, ',bua=4,MV=12,'));
+  const helpers = text.slice(once(text, 'Y9=(e,t,A)=>'), once(text, ';function PV('));
+  const body = ['C6', 'O5e', 'yXr', 'PV', 'vua', 'bXr'].map(n => fn(text, n)).join('\n');
+  return new Function('oJe', 'uDt', `const N5e=Object.freeze(["foreign","counter","covert"]);let ${table},MV=12,${helpers};${body};return {XK:C6,zDA:O5e};`)(
     () => 20, () => 72);
 };
 const P = lib(patched), V = lib(original);
@@ -90,6 +91,8 @@ check(same === cases, 'no overcommitted branch: staffing view identical to the u
   const q = P.XK(B, 'X');
   check(Object.values(q.available).every(x => x === 0) && q.availableTotal === 0, 'committed 30 > active 20: nothing free, never negative', JSON.stringify(q.available));
   check(V.XK(B, 'X').availableTotal > 0, 'unmodded: the same service still shows agents free');
+  const T = world(20, ALLOCS[0], [op('foreign', 15)]); T.intelligence.services.X.staff.target = 40;
+  check(P.XK(T, 'X').availableTotal === 5, 'a staff target above the active staff: the cap is the active staff (20 - 15 = 5), not the target', JSON.stringify(P.XK(T, 'X').available));
 }
 
 // 4. Repeated reallocation: launch the most missions each branch allows, move the allocation, repeat.

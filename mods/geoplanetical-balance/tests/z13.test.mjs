@@ -4,6 +4,7 @@
 // at catalogue volcanoes by eruption rate; the catalogue's own draws keep their rate; natural disasters off (t = 0) adds
 // nothing; the original never forces a VEI.
 // Usage: node mods/geoplanetical-balance/tests/z13.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { workspaceBuild, buildAll, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
 
@@ -24,8 +25,8 @@ const fnText = (text, head) => {
 };
 const HFE = [{ id: 'a', eruptionsPerYear: 0.5 }, { id: 'b', eruptionsPerYear: 0.2 }, { id: 'c', eruptionsPerYear: 0.3 }];
 const load = (text, calls) => {
-  const src = fnText(text, 'function k9t(') + fnText(text, 'function xbo(') + (text.includes('function __geobalZ13(') ? fnText(text, 'function __geobalZ13(') : '');
-  return new Function('Hfe', 'G$a', 'SZa', 'ot', `${src};return xbo;`)(HFE, v => Math.max(0, Number(v?.eruptionsPerYear) || 0) / 365,
+  const src = fnText(text, 'function FKt(') + fnText(text, 'function uno(') + (text.includes('function __geobalZ13(') ? fnText(text, 'function __geobalZ13(') : '');
+  return new Function('c8e', 'pma', 'Zma', 'mt', `${src};return uno;`)(HFE, v => Math.max(0, Number(v?.eruptionsPerYear) || 0) / 365,
     (e, opt) => { calls.push(opt); return {}; }, (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d));
 };
 const run = (text, years, t = 1) => {

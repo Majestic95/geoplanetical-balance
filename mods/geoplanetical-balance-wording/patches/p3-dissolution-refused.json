@@ -1,0 +1,20 @@
+{
+  "id": "p3-dissolution-refused",
+  "finding": "P3",
+  "effect": "When the balance mod refuses an early election (a mandate won within the last year, a term about to end, a government still being formed), the Assembly panel showed the game's catch-all refusal, 'The election result could not be confirmed', which is untrue: no election took place. The catch-all now says the dissolution cannot go ahead right now, which is true for every refusal it covers. The game's own specific refusals (chamber, pending reform, no winner, cabinet, unconfirmed) are unchanged. English and French only; the other 16 languages keep the old text.",
+  "bundle": "app.bundle.js",
+  "edits": [
+    {
+      "anchor": "\"pol.snap.refused\":\"{why, select, chamber {Cette",
+      "near": 40,
+      "find": "\"pol.snap.refused\":\"{why, select, chamber {Cette chambre ne peut pas \\xEAtre dissoute.} reform {La r\\xE9forme \\xE9lectorale en attente n\\u2019a pas pu \\xEAtre appliqu\\xE9e.} winner {Le scrutin n\\u2019a d\\xE9sign\\xE9 aucun parti vainqueur.} cabinet {La succession du gouvernement n\\u2019a pas pu \\xEAtre valid\\xE9e.} unconfirmed {Aucune confirmation re\\xE7ue. V\\xE9rifiez la composition de la chambre.} other {Le r\\xE9sultat du scrutin n\\u2019a pas pu \\xEAtre valid\\xE9.}}\"",
+      "replace": "\"pol.snap.refused\":\"{why, select, chamber {Cette chambre ne peut pas \\xEAtre dissoute.} reform {La r\\xE9forme \\xE9lectorale en attente n\\u2019a pas pu \\xEAtre appliqu\\xE9e.} winner {Le scrutin n\\u2019a d\\xE9sign\\xE9 aucun parti vainqueur.} cabinet {La succession du gouvernement n\\u2019a pas pu \\xEAtre valid\\xE9e.} unconfirmed {Aucune confirmation re\\xE7ue. V\\xE9rifiez la composition de la chambre.} other {La dissolution n\\u2019a pas pu avoir lieu maintenant.}}\""
+    },
+    {
+      "anchor": "\"pol.snap.refused\":\"{why, select, chamber {This",
+      "near": 40,
+      "find": "\"pol.snap.refused\":\"{why, select, chamber {This chamber cannot be dissolved.} reform {The pending electoral reform could not take effect.} winner {The election produced no winning party.} cabinet {The change of government could not be confirmed.} unconfirmed {No confirmation received. Check the seats in the chamber.} other {The election result could not be confirmed.}}\"",
+      "replace": "\"pol.snap.refused\":\"{why, select, chamber {This chamber cannot be dissolved.} reform {The pending electoral reform could not take effect.} winner {The election produced no winning party.} cabinet {The change of government could not be confirmed.} unconfirmed {No confirmation received. Check the seats in the chamber.} other {The dissolution cannot go ahead right now.}}\""
+    }
+  ]
+}

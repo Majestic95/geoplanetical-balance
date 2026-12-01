@@ -7,8 +7,8 @@
     {
       "anchor": "domesticFragility:",
       "near": 7500,
-      "find": "function mYa(e){return j5((42-Kv(e?.stab,50))/35,0,1)+j5((38-Kv(e?.approval,50))/35,0,1)}",
-      "replace": "function mYa(e){return j5(j5((42-Kv(e?.stab,50))/35,0,1)+j5((38-Kv(e?.approval,50))/35,0,1),0,1)}"
+      "find": "function Sya(e){return ng((42-Eb(e?.stab,50))/35,0,1)+ng((38-Eb(e?.approval,50))/35,0,1)}",
+      "replace": "function Sya(e){return ng(ng((42-Eb(e?.stab,50))/35,0,1)+ng((38-Eb(e?.approval,50))/35,0,1),0,1)}"
     }
   ]
 }

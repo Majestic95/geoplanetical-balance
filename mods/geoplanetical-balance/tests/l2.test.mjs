@@ -1,6 +1,7 @@
 // L2 function test: the health labour-hours index (hGg, health.laborHoursIndex) from the patched and the original
 // bundle, evaluated as the game's own expression with stubbed health state.
 // Usage: node mods/geoplanetical-balance/tests/l2.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -12,10 +13,12 @@ const qC = (A, B, Q) => Math.max(B, Math.min(Q, A)), Ng = (A, B = 0) => Number.i
 const pn = Object.freeze(['primary', 'hospital', 'emergency', 'maternal']);
 const W = { primary: 1.4, hospital: 5, emergency: 3, maternal: 2.5 };
 const expr = text => {
-  const i = text.indexOf('t.sickDaysPer100kYear=f,t.laborHoursIndex=vn('), j = text.indexOf(',.94,1.015)', i);
+  const i = text.indexOf('t.sickDaysPer100kYear=f;let g=co(1-Ia(t.nutrition?.essentialServiceIndex,1),0,1);t.laborHoursIndex=co('), j = text.indexOf(',.94,1.015)', i);
   if (i < 0 || j < 0 || j - i > 600) throw new Error('labour-hours expression not found');
   const src = text.slice(i, j + ',.94,1.015)'.length);
-  return new Function('vn', 'Ur', 'pYt', 'Bh', `return (t,f,e)=>{${src};return t.laborHoursIndex}`)(qC, Ng, A => A.gambling ?? 0, pn);
+  // 1.2.0 adds a hunger term (bjr * g * VAA(e), g from health.nutrition.essentialServiceIndex); the states here have no
+  // nutrition record, so g = 0 and the term is 0 in both bundles.
+  return new Function('co', 'Ia', 'fgA', 'Op', 'bjr', 'VAA', `return (t,f,e)=>{${src};return t.laborHoursIndex}`)(qC, Ng, A => A.gambling ?? 0, pn, 0.5, () => 1);
 };
 const P = expr(patched), V = expr(original);
 let failures = 0, checks = 0;

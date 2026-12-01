@@ -7,8 +7,8 @@
     {
       "anchor": "economic-payment:payment-required:",
       "near": 1200,
-      "find": "O[Na]=nt?FSr:ya?YOt:wt?jYe:VOt",
-      "replace": "O[Na]=nt?VOt:ya?YOt:wt?jYe:VOt"
+      "find": "x[rA]=ft?qnr:Kt?ErA:Dt?x0t:BrA",
+      "replace": "x[rA]=ft?BrA:Kt?ErA:Dt?x0t:BrA"
     }
   ]
 }

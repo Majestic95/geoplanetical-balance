@@ -1,5 +1,6 @@
 // IO22 function test: the AI's candidate goods for retaliation, and the validator that used to strip them, from the bundle.
 // Usage: node --max-old-space-size=4000 mods/geoplanetical-balance/tests/io22.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -16,12 +17,12 @@ const between = (text, from, to, max = 3000) => {
 };
 
 const LNA = ['grain', 'steel', 'machinery'];
-const JNA = new Function('jXe', 'HXe', `${between(patched, 'function zXe(e,t=[]){', 'return[...HXe[e]||[]]}')}; return zXe;`)(LNA, {});
-check(between(patched, 'function zXe(e,t=[]){', 'return[...HXe[e]||[]]}') === between(original, 'function zXe(e,t=[]){', 'return[...HXe[e]||[]]}'), 'the validator is the game\'s own, unchanged');
+const JNA = new Function('xQt', 'zpe', `${between(patched, 'function _Qt(e,t=[]){', 'return[...zpe[e]||[]]}')}; return _Qt;`)(LNA, {});
+check(between(patched, 'function _Qt(e,t=[]){', 'return[...zpe[e]||[]]}') === between(original, 'function _Qt(e,t=[]){', 'return[...zpe[e]||[]]}'), 'the validator is the game\'s own, unchanged');
 check(JNA('custom', ['tourism']).length === 0 && JNA('custom', ['tourism', 'steel'])[0] === 'steel', 'the validator strips services (why the clause came back empty)');
 
 const goods = [{ id: 'tourism', sector: 'services' }, { id: 'steel', sector: 'industry' }, { id: 'grain', sector: 'agriculture' }];
-const X8C = text => new Function('nr', 'ge', 'tGo', 'aGo', 'rGo', 'yGo', 'K', 'jXe', `${between(text, 'function hGo(e,t,a,r){', 'K(n.goodId,i.goodId))}')}; return hGo;`);
+const X8C = text => new Function('LA', 've', 'aPo', 'rPo', 'oPo', 'mPo', 'k', 'xQt', `${between(text, 'function fPo(e,t,A,a){', 'k(o.goodId,n.goodId))}')}; return fPo;`);
 const flows = rows => rows.map(([goodId, tradeValue, exporterActorId = 'E', importerActorId = 'I']) => ({ goodId, tradeValue, exporterActorId, importerActorId }));
 const run = (text, rows) => X8C(text)(() => flows(rows), { goods }, { agriculture: 1.45, consumer: 1.25, industry: 1.1 }, 0.9, 0.35, () => 0, (a, b) => (a < b ? -1 : a > b ? 1 : 0), LNA)({}, {}, new Set(['E']), new Set(['I']));
 
@@ -44,11 +45,11 @@ const run = (text, rows) => X8C(text)(() => flows(rows), { goods }, { agricultur
   check(run(patched, [['steel', 5, 'other', 'I']]).length === 0, 'IO22: another exporter does not count');
   check(run(patched, []).length === 0, 'IO22: no flows, no error');
 }
-check(patched.includes('l$t=Object.freeze(ge.goods.filter((e,t)=>!["service","lunar"].includes(e.tier)'), 'IO22: the real tariffable list leaves out services by tier');
-check(/,jXe=Object\.freeze\(l\$t\.map\(e=>e\.id\)\)/.test(patched) && /new Set\(jXe\)/.test(patched), 'IO22: the list exists under this name in the bundle');
+check(patched.includes('V4A=Object.freeze(ve.goods.filter((e,t)=>!["service","lunar"].includes(e.tier)'), 'IO22: the real tariffable list leaves out services by tier');
+check(/,xQt=Object\.freeze\(V4A\.map\(e=>e\.id\)\)/.test(patched) && /new Set\(xQt\)/.test(patched), 'IO22: the list exists under this name in the bundle');
 // The rate, in the game's own W8C: with services gone, value and rate are computed on goods that can carry a tariff.
 {
-  const W8C = new Function('hGo', 'Xe', 'mSt', 'oGo', `${between(patched, 'function gGo(e,t,a,r=null){', 'causeDisputeId:a.id}]}}')}; return gGo;`);
+  const W8C = new Function('fPo', 'Bt', 'LLt', 'nPo', `${between(patched, 'function gPo(e,t,A,a=null){', 'causeDisputeId:A.id}]}}')}; return gPo;`);
   const clause = { id: 'c', ratePct: 25 };
   const sim = { tradePolicy: { acts: new Map([['a', { sponsorKey: 'S', clauses: [clause] }]]) } };
   const dispute = { id: 'd', sourceActId: 'a', claimRefs: [{ clauseId: 'c' }], respondentPartyId: 'r', complainantPartyId: 'p', harmBnY: 5 };

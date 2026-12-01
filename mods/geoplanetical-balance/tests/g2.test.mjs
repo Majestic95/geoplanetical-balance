@@ -1,8 +1,9 @@
 // G2 function test: the administration queue step drains 3% a month of the fiscal backlog above its day-0 level
 // (scaled with population), so a steady inflow-capacity gap settles instead of growing without limit; the other
-// queues are unchanged. The queue loop (`for(let s of yce){...}`) is taken from the bundles and run with stubbed
-// inflows (a), capacity multipliers (r), population scale (o) and the month's population ratio (i).
+// queues are unchanged. The queue loop (`for(let l of Gfe){...}`) is taken from the bundles and run with stubbed
+// inflows (r), capacity multipliers (o), population scale (n) and the month's population ratio (s).
 // Usage: node mods/geoplanetical-balance/tests/g2.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -13,12 +14,15 @@ const patched = buildAll(build, loadMods(MODS_DIR, { only: ['geoplanetical-balan
 let failures = 0, checks = 0;
 const check = (ok, what, detail = '') => { checks++; if (!ok) { failures++; console.log(`FAIL ${what}${detail ? `: ${detail}` : ''}`); } };
 const loop = (text) => {
-  const a = text.indexOf('t.populationScale=o;for(let s of yce){');
+  const a = text.indexOf('A.populationScale=n;for(let l of Gfe){');
   if (a < 0) throw new Error('queue loop not found');
-  const s = a + 't.populationScale=o;'.length;
+  const s = a + 'A.populationScale=n;'.length;
   let depth = 0, i = text.indexOf('{', s);
   for (; i < text.length; i++) { if (text[i] === '{') depth++; else if (text[i] === '}' && --depth === 0) break; }
-  return new Function('yce', 't', 'a', 'r', 'o', 'i', `${text.slice(s, i + 1)};return t;`).bind(null, ['civil', 'fiscal', 'social', 'foreign']);
+  // Build 27016717: state A, inflows r, capacity multipliers o, population scale n, month ratio s; capacity is ExA
+  // (copied: the game's own one-liner, baseline inflow x multiplier x population except for the foreign queue).
+  const ExA = (e, t, A, a) => Math.max(0, e.baseline.inflow * A[t] * (t === 'foreign' ? 1 : a));
+  return new Function('Gfe', 'ExA', 'A', 'r', 'o', 'n', 's', `${text.slice(s, i + 1)};return A;`).bind(null, ['civil', 'fiscal', 'social', 'foreign'], ExA);
 };
 const P = loop(patched), O = loop(original);
 const queue = (inflow, delay) => ({ inflow, backlog: inflow * delay, processed: inflow, capacity: inflow, delayMonths: delay,
@@ -57,7 +61,7 @@ check(JSON.stringify(flat(P)) === JSON.stringify(flat(O)), 'day-0 balance: ident
 const shrink = (L) => { const t = admin(); for (let m = 0; m < 24; m++) L(t, { civil: 10, fiscal: 9, social: 10, foreign: 10 }, { civil: 1, fiscal: 1, social: 1, foreign: 1 }, 1, 1); return t; };
 check(JSON.stringify(shrink(P)) === JSON.stringify(shrink(O)), 'backlog below day-0 level: identical');
 
-// 4. Population scaling: the day-0 reference grows with population (o), so a bigger country is not drained to its old size.
+// 4. Population scaling: the day-0 reference grows with population (n), so a bigger country is not drained to its old size.
 const popT = admin(); popT.queues.fiscal.backlog = 15;
 P(popT, { civil: 15, fiscal: 15, social: 15, foreign: 10 }, { civil: 1, fiscal: 1, social: 1, foreign: 1 }, 1.5, 1);
 check(Math.abs(popT.queues.fiscal.backlog - 15) < 1e-9, 'population 1.5x and backlog 1.5x day 0: no write-off', String(popT.queues.fiscal.backlog));

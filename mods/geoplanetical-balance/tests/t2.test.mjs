@@ -1,6 +1,7 @@
 // T2 function test: the current-account drift term P from the patched and the original bundle, over CA paths.
 // Minified names in comments are those of build 26296134; the code and strings use the current build's names.
 // Usage: node mods/geoplanetical-balance/tests/t2.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -9,8 +10,8 @@ const build = pinnedBuild();
 const original = readFileSync(bundlePath(build, 'simulation-worker.bundle.js'), 'utf8');
 const patched = buildAll(build, loadMods(MODS_DIR, { only: ['geoplanetical-balance'] })).get('simulation-worker.bundle.js').text;
 const term = text => {
-  const i = text.indexOf('function MDa('), a = text.indexOf('I=pv(', i) + 2, b = text.indexOf(',w=h.regime', a);
-  return new Function('pv', 'QC', 'e', 'h', `return ${text.slice(a, b)}`).bind(null, (x, lo, hi) => Math.max(lo, Math.min(hi, x)), (A, a) => a.anchorKey);
+  const i = text.indexOf('function y4a('), a = text.indexOf('v=lb(', i) + 2, b = text.indexOf(',b=Q.regime', a);
+  return new Function('lb', 'iD', 'e', 'Q', `return ${text.slice(a, b)}`).bind(null, (x, lo, hi) => Math.max(lo, Math.min(hi, x)), (A, a) => a.anchorKey);
 };
 const t = term(patched), tv = term(original);
 // The baseline lives on the sovereign of the currency's anchor country; A is the world with that sovereign.

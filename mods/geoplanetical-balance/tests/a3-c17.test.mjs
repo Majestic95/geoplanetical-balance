@@ -2,6 +2,7 @@
 // and the switch itself in the business-capital step (E$g), patched vs original.
 // Minified names in comments are those of build 26296134; the code and strings use the current build's names.
 // Usage: node mods/geoplanetical-balance/tests/a3-c17.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -10,10 +11,10 @@ const build = pinnedBuild();
 const original = readFileSync(bundlePath(build, 'simulation-worker.bundle.js'), 'utf8');
 const patched = buildAll(build, loadMods(MODS_DIR, { only: ['geoplanetical-balance'] })).get('simulation-worker.bundle.js').text;
 const fns = text => {
-  const a = text.indexOf('function __geobalRealRates('), s = a >= 0 ? a : text.indexOf('function Fra(');
-  const b = text.indexOf(':0}', text.indexOf('function Fra(')) + 3;
+  const a = text.indexOf('function __geobalRealRates('), s = a >= 0 ? a : text.indexOf('function xvA(');
+  const b = text.indexOf(':0}', text.indexOf('function xvA(')) + 3;
   if (s < 0 || b - s > 800) throw new Error('user-cost rate function (szt) not found');
-  return new Function(`${text.slice(s, b)};return {bYB: Fra, rates: typeof __geobalRealRates === 'function' ? __geobalRealRates : null, c0of: typeof __geobalC0 === 'function' ? __geobalC0 : null};`)();
+  return new Function(`${text.slice(s, b)};return {bYB: xvA, rates: typeof __geobalRealRates === 'function' ? __geobalRealRates : null, c0of: typeof __geobalC0 === 'function' ? __geobalC0 : null};`)();
 };
 const { bYB: p, rates, c0of } = fns(patched), { bYB: v } = fns(original);
 let failures = 0, checks = 0;
@@ -53,9 +54,9 @@ for (const base of [{ policyRate: 3, bondRate: 4, inflExp: 2 }, { policyRate: 0.
 
 // E$g: the switch runs on a settled step from day 365, once, and only when the record is missing.
 const step = text => {
-  const i = text.indexOf('t&&(zra(l,o),Yra(l,o),MPe(l)'), e = text.indexOf('(__geobalRealRates(l)));', i);
-  const j = e >= 0 && e - i < 600 ? e + '(__geobalRealRates(l)))'.length : text.indexOf(';', i);
-  return new Function('zra', 'Yra', 'MPe', '__geobalRealRates', '__geobalC0', 't', 'l', 'o', `${text.slice(i, j)};return l;`).bind(null, () => {}, () => {}, () => {}, rates, c0of);
+  const i = text.indexOf('t&&(NvA(s,r),OvA(s,r),CTe(s)'), e = text.indexOf('(__geobalRealRates(s)));', i);
+  const j = e >= 0 && e - i < 600 ? e + '(__geobalRealRates(s)))'.length : text.indexOf(';', i);
+  return new Function('NvA', 'OvA', 'CTe', '__geobalRealRates', '__geobalC0', 't', 's', 'r', `${text.slice(i, j)};return s;`).bind(null, () => {}, () => {}, () => {}, rates, c0of);
 };
 const sp = step(patched);
 const cty = () => ({ policyRate: 3, bondRate: 4, inflExp: 2 });

@@ -1,15 +1,16 @@
 // T1 function test: extracts the cooldown/cap helpers from the patched bundle and checks them at day boundaries,
 // Minified names in comments are those of build 26296134; the code and strings use the current build's names.
 // every rating, extreme GDP and missing or malformed state. Usage: node mods/geoplanetical-balance/tests/t1.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { workspaceBuild as pinnedBuild, buildAll, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
 
 const text = buildAll(pinnedBuild(), loadMods(MODS_DIR, { only: ['geoplanetical-balance'] })).get('simulation-worker.bundle.js').text;
 const start = text.indexOf('function __geobalFxRoom(');
-const end = text.indexOf('function R1r(', start);
-const a0At = text.indexOf('var r3=');
+const end = text.indexOf('function oUa(', start);
+const a0At = text.indexOf('var n8=');
 if (start < 0 || end < 0 || a0At < 0) throw new Error('T1 helpers not found in the patched bundle');
-const a0 = text.slice(a0At + 4, text.indexOf(',sre=', a0At));
+const a0 = text.slice(a0At + 4, text.indexOf(',XFa=', a0At));
 const { room, record } = new Function(`const ${a0};${text.slice(start, end)};return { room: __geobalFxRoom, record: __geobalFxRecord };`)();
 
 let failures = 0, checks = 0;

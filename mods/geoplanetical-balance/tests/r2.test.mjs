@@ -1,7 +1,9 @@
 // R2 function test: a good's technology supply and labour factors (mce: stacked node effects now over the day-0 product)
 // are clamped at 3 instead of 50; the floor (0.25) and the day-0 value (1) are unchanged. mce and the clamp constant are
 // taken from both bundles; the node stacking (K1a), the research state and the goods list are stubbed.
+// Build 27016717 names: mce is Tfe, K1a is JDA, the clamp a_e is sGe.
 // Usage: node mods/geoplanetical-balance/tests/r2.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -21,7 +23,7 @@ const fnSrc = (text, name) => {
 const clampDecl = (text) => { const m = /(\w+)=Object\.freeze\(\{min:\.25,max:([\d.]+)\}\)/.exec(text); if (!m) throw new Error('clamp missing'); return m; };
 const load = (text, products) => {
   const [decl, name] = clampDecl(text);
-  return new Function('qa', 'K1a', 'WUr', 'H$', 't_e', 'Cm', `const ${decl};${fnSrc(text, 'mce')};return mce;`)(
+  return new Function('gA', 'JDA', 'oSr', 'vre', 'iGe', 'nm', `const ${decl};${fnSrc(text, 'Tfe')};return Tfe;`)(
     () => true,
     (e, t, base) => (base ? { supply: {}, labor: {} } : products),
     'baseline',

@@ -7,8 +7,8 @@
     {
       "anchor": "typeId:\"volcanic_eruption\",status:\"active\"",
       "near": 1600,
-      "find": "function xbo(e,t){let a=e.disasters;for(let r of Hfe){let o=Math.exp(-G$a(r)*t),n=1,i=-1;do i++,n*=k9t(a);while(n>o);i>0&&SZa(e,{volcanoId:r.id})}}",
-      "replace": "function xbo(e,t){let a=e.disasters;for(let r of Hfe){let o=Math.exp(-G$a(r)*t),n=1,i=-1;do i++,n*=k9t(a);while(n>o);i>0&&SZa(e,{volcanoId:r.id})}__geobalZ13(e,t)}function __geobalZ13(e,t){let a=e.disasters,R=[.0508,.0081,5e-4],T=R[0]+R[1]+R[2],o=Math.exp(-T/365*t),n=1,i=-1;do i++,n*=k9t(a);while(n>o);for(let k=0;k<i;k++){let u=k9t(a)*T,v=u<R[0]?5:u<R[0]+R[1]?6:7,s=0;for(let y of Hfe)s+=Math.max(0,ot(y.eruptionsPerYear));let w=k9t(a)*s,d=Hfe[Hfe.length-1];for(let y of Hfe)if(w-=Math.max(0,ot(y.eruptionsPerYear)),w<=0){d=y;break}d&&SZa(e,{volcanoId:d.id,vei:v})}}"
+      "find": "function uno(e,t){let A=e.disasters;for(let a of c8e){let r=Math.exp(-pma(a)*t),o=1,n=-1;do n++,o*=FKt(A);while(o>r);n>0&&Zma(e,{volcanoId:a.id})}}",
+      "replace": "function uno(e,t){let A=e.disasters;for(let a of c8e){let r=Math.exp(-pma(a)*t),o=1,n=-1;do n++,o*=FKt(A);while(o>r);n>0&&Zma(e,{volcanoId:a.id})}__geobalZ13(e,t)}function __geobalZ13(e,t){let A=e.disasters,R=[.0508,.0081,5e-4],T=R[0]+R[1]+R[2],r=Math.exp(-T/365*t),o=1,n=-1;do n++,o*=FKt(A);while(o>r);for(let k=0;k<n;k++){let u=FKt(A)*T,v=u<R[0]?5:u<R[0]+R[1]?6:7,s=0;for(let p of c8e)s+=Math.max(0,mt(p.eruptionsPerYear));let w=FKt(A)*s,d=c8e[c8e.length-1];for(let p of c8e)if(w-=Math.max(0,mt(p.eruptionsPerYear)),w<=0){d=p;break}d&&Zma(e,{volcanoId:d.id,vei:v})}}"
     }
   ]
 }

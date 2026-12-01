@@ -6,8 +6,8 @@
   "edits": [
     {
       "anchor": "financial-markets:dividend-accounts",
-      "find": "u=s.map(w=>b4(c,o.headquartersCountryKey,xs(r,w.holderId),\"equity\")?0:Math.max(0,w.quantity-Math.max(0,ka(w.frozenQuantity))))",
-      "replace": "u=s.map(w=>Math.max(0,w.quantity-Math.max(0,ka(w.frozenQuantity))))"
+      "find": "c=i.map(b=>Cf(l,r.headquartersCountryKey,bs(a,b.holderId),\"equity\")?0:Math.max(0,b.quantity-Math.max(0,ZA(b.frozenQuantity))))",
+      "replace": "c=i.map(b=>Math.max(0,b.quantity-Math.max(0,ZA(b.frozenQuantity))))"
     }
   ]
 }

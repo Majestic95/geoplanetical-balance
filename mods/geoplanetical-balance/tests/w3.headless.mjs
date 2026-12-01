@@ -20,6 +20,7 @@
 //   --precheck-case  E alone (day 0): the Netherlands with a closed treasury account; nothing of it moves.
 //   Diagnostics: --only-split [--split <key>] (the unmodified game faulted there before build 26346311: W14); --only-a
 //   --without-obligation-cancel (step (2) off; before 26368058 it showed the self-sale fault); --w3-only (only the W3 patch).
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { Worker } from 'node:worker_threads';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -40,21 +41,21 @@ const P = '756', A_ = '040', B_ = '203', C_ = argAfter('--split') || '705', C2 =
 
 // Test-only: annex_country on Slovenia splits its provinces (alternate province ids) between the player and Hungary
 // in one transfer plan. Applied to this test's copy of the bundle only.
-const SPLIT_FIND = 'return e.transferProvinces(o,e.playerKey)?.ok?ze(a,!0,"territory.countryAnnexed"';
+const SPLIT_FIND = 'return e.transferProvinces(r,Ae(e))?.ok?Ue(A,!0,"territory.countryAnnexed"';
 // Test-only, real-engine setups reached through the console's `regions <country> <setup>` (both builds):
-//  - w3-arrears: treasury-to-treasury electricity arrears as the game books them (WI with no payments or entries, as
-//    26519199's cCt did; payer/payee xo; build 26734764): the country owes
+//  - w3-arrears: treasury-to-treasury electricity arrears as the game books them (aM with no payments or entries, as
+//    26519199's cCt did; payer/payee jr; build 27016717, refs as on 26734764, not re-checked): the country owes
 //    the player 1.25 bn, the player owes it 0.5 bn, it owes Germany 0.75 bn.
 //  - w3-close-escrow: its treasury's military escrow account (if empty) is closed, a state exB would reject (and the
 //    game's own save validation rejects too, so this runs last, with no save after it).
-const REGIONS_FIND = 'regions(e,t,a){let r=t[0]?rI(e,t[0]):e.player;';
-const REGIONS_REPLACE = REGIONS_FIND + 'if(r&&t[1]==="w3-arrears"){let P=e.player,m=e.countries.get("276"),o=(n,a,p,q)=>({id:"w3-test:arrears/"+n,kind:"electricity_trade",' +
-  'dueDay:e.day||0,amountBn:a,payer:xo(e,p),payee:xo(e,q),refs:{edgeKey:"w3-test",orderId:"w3-test",quantityTWh:1,paymentRequired:!0}});' +
-  'WI(e.finance,{id:"w3-test:arrears",day:e.day||0,obligations:[o(0,1.25,r,P),o(1,.5,P,r),o(2,.75,r,m)],payments:[],entries:[]})}' +
-  'if(r&&t[1]==="w3-close-escrow"){let a=e.finance.accounts[e.finance.sovereigns[r.key]?.militaryEscrowAccountId];a&&a.balanceBn===0&&(a.closed=!0)}';
-const SPLIT_REPLACE = `return (r.key===${JSON.stringify(C_)}?(()=>{let w=_w(e,{moves:[{provIds:o.filter((x,i)=>i%2===0),to:e.playerKey},` +
-  `{provIds:o.filter((x,i)=>i%2===1),to:${JSON.stringify(C2)}}]});return{ok:w.ok!==!1&&!!(w.touched&&w.touched.length)}})()` +
-  ':e.transferProvinces(o,e.playerKey))?.ok?ze(a,!0,"territory.countryAnnexed"';
+const REGIONS_FIND = 'regions(e,t,A){let a=t[0]?nf(e,t[0]):q(e);';
+const REGIONS_REPLACE = REGIONS_FIND + 'if(a&&t[1]==="w3-arrears"){let P=q(e),m=e.countries.get("276"),o=(n,x,p,y)=>({id:"w3-test:arrears/"+n,kind:"electricity_trade",' +
+  'dueDay:e.day||0,amountBn:x,payer:jr(e,p),payee:jr(e,y),refs:{edgeKey:"w3-test",orderId:"w3-test",quantityTWh:1,paymentRequired:!0}});' +
+  'aM(e.finance,{id:"w3-test:arrears",day:e.day||0,obligations:[o(0,1.25,a,P),o(1,.5,P,a),o(2,.75,a,m)],payments:[],entries:[]})}' +
+  'if(a&&t[1]==="w3-close-escrow"){let c=e.finance.accounts[e.finance.sovereigns[a.key]?.militaryEscrowAccountId];c&&c.balanceBn===0&&(c.closed=!0)}';
+const SPLIT_REPLACE = `return (a.key===${JSON.stringify(C_)}?(()=>{let w=Rw(e,{moves:[{provIds:r.filter((x,i)=>i%2===0),to:Ae(e)},` +
+  `{provIds:r.filter((x,i)=>i%2===1),to:${JSON.stringify(C2)}}]});return{ok:w.ok!==!1&&!!(w.touched&&w.touched.length)}})()` +
+  ':e.transferProvinces(r,Ae(e)))?.ok?Ue(A,!0,"territory.countryAnnexed"';
 const instrument = text => {
   for (const f of [SPLIT_FIND, REGIONS_FIND]) if (text.split(f).length !== 2) throw new Error(`test instrumentation: ${f.slice(0, 40)} not found once`);
   return text.replace(REGIONS_FIND, REGIONS_REPLACE).replace(SPLIT_FIND, SPLIT_REPLACE);

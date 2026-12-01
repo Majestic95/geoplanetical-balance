@@ -5,6 +5,7 @@
 // Usage: node --max-old-space-size=6000 mods/geoplanetical-balance/tests/m6.headless.mjs [--control]
 //   --control  the same opening on the unmodified game: the second same-day devaluation succeeds and no anchor moves
 //              (the exploit M6 closes).
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { Worker } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -68,7 +69,7 @@ try {
   check(v0?.available === true && v0?.reasonId === null, 'day 0: the view offers the devaluation', JSON.stringify(v0));
   check(await devalue() === true, 'day 0: first devaluation succeeds');
   const s1 = await state();
-  check(Math.abs(s1.approval - Math.max(0, s0.approval - 3)) < 1e-9, 'the game\'s own approval cost (-3) is unchanged', `${s0.approval} -> ${s1.approval}`);
+  check(Math.abs(s1.approval - s0.approval) < 1e-9, 'no approval cost (the game dropped it in 1.1.6; the patch adds none back)', `${s0.approval} -> ${s1.approval}`);
   if (control) {
     check(near(ratios(s1, s0), 1), 'control (unmodified game): the devaluation costs no credibility', fmt(ratios(s1, s0)));
     check(await devalue() === true, 'control (unmodified game): a second same-day devaluation succeeds, the exploit M6 closes');

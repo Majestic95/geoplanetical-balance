@@ -1,9 +1,13 @@
-// LC7 function test: the monthly multilateral aid split (wit) gives no weight to a recipient the donor is at war with
-// (the game's belligerency test M7: an active conflict in its hostilities phase, principal or co-belligerent on opposite
-// sides) or sanctions (an active regime with the donor as sender), and the donor's budget goes to the other recipients
-// by the same split. wit, the patch's helper, M7, n_ and QGt and the armed-recipient factor (Jr.aid.nukeAidMult) are
-// taken from the bundles; the budget, need, relations, rounding and split helpers are stubbed.
+// LC7 function test: the monthly multilateral aid split gives no weight to a recipient the donor is at war with (the
+// game's belligerency test: an active conflict in its hostilities phase, principal or co-belligerent on opposite sides)
+// or sanctions (an active regime with the donor as sender), and the donor's budget goes to the other recipients by the
+// same split. Since game 1.2.0 the split is a plan (eDA) cached per state and reused while relations, needs, GDPs,
+// nuclear flags and budgets are unchanged; the patch adds its exclusion list to that reuse check, so a new sanction or
+// war (or a peace) recomputes the plan. ivr, eDA, the plan-cache helpers (svr, tDA, Pfe), the patch's helper, SM, zPe
+// and the armed-recipient factor (Dr.aid.nukeAidMult) are taken from the bundles; the budget, need, relations,
+// rounding, split and sanctions-list helpers are stubbed.
 // Usage: node mods/geoplanetical-balance/tests/lc7.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -20,18 +24,18 @@ const fnSrc = (text, name) => {
   for (; i < text.length; i++) { if (text[i] === '{') depth++; else if (text[i] === '}' && --depth === 0) break; }
   return text.slice(s, i + 1);
 };
-const zDecl = (text) => { const a = text.indexOf('z$e=new Set(['); if (a < 0) throw new Error('z$e missing'); return text.slice(a, text.indexOf('])', a) + 2); };
-const src = (text) => `const ${zDecl(text)};` + fnSrc(text, 'n_') + fnSrc(text, 'QGt') + fnSrc(text, 'M7') +
-  (text.includes('function __geobalAidSanctionMap(') ? fnSrc(text, '__geobalAidSanctionMap') : '') +
-  // LC8's cut (AI bilateral paid from the multilateral share) is zero here: these donors commit no bilateral aid.
-  (text.includes('function __geobalLC8Cut(') ? 'function __geobalLC8Cut(){return 0}' : '') + fnSrc(text, 'wit');
+const zDecl = (text) => { const a = text.indexOf('jPe=new Set(['); if (a < 0) throw new Error('jPe missing'); return text.slice(a, text.indexOf('])', a) + 2); };
+const src = (text) => `const ${zDecl(text)};var VRA=new WeakMap;` + fnSrc(text, 'SM') + fnSrc(text, 'zPe') +
+  (text.includes('function __geobalAidExclusions(') ? fnSrc(text, '__geobalAidExclusions') : '') +
+  fnSrc(text, 'svr') + fnSrc(text, 'tDA') + fnSrc(text, 'Pfe') + fnSrc(text, 'eDA') + fnSrc(text, 'ivr');
 const NUKE = Number((/nukeAidMult:([\d.]+)/.exec(original) || [])[1]);
 check(NUKE > 0 && NUKE < 1, 'the game reduces aid to nuclear-armed recipients', String(NUKE));
-const load = (text) => new Function('Jr', 'TIe', 'zG', 'At', 'Rua', 'ae', 'Pt', 'wi', 'St', 'LB', `${src(text)};return wit;`)(
+const load = (text) => new Function('Dr', 'WOe', 'rq', 'xt', 'IM', 'ZRA', 'ie', 'Mt', 'xr', 'kt', 'r7', `${src(text)};return ivr;`)(
   { aid: { nukeAidMult: NUKE } },
   (c) => c.budget || 0,
   (c) => c.need || 0,
   (e, a, b) => e.rel?.[`${a.key}>${b.key}`] ?? 0,
+  (e, a, b) => ({ value: e.rel?.[`${a.key}>${b.key}`] ?? 0 }),
   (x, lo, hi) => Math.max(lo, Math.min(hi, x)),
   (x) => Math.floor(x * 1e6) / 1e6,
   (total, w) => { const s = w.reduce((a, b) => a + b, 0); return w.map((x) => (s > 0 ? total * x / s : 0)); },
@@ -39,23 +43,25 @@ const load = (text) => new Function('Jr', 'TIe', 'zG', 'At', 'Rua', 'ae', 'Pt', 
   (a, b, c) => a * b / c,
   (e) => e.sanctions || [],
 );
-const P = load(patched), O = load(original);
-check(original.includes('function wit(') && !original.includes('__geobalAidExcluded'), 'original has the split without the exclusion');
+check(original.includes('function eDA(') && !original.includes('__geobalAidExclusions'), 'original has the split without the exclusion');
 const world = (opts = {}) => {
   const c = (key, extra) => ({ key, gdp: 100, need: 1, budget: 0, ...extra });
   const countries = new Map([['A', c('A', { budget: 10, need: 0 })], ['B', c('B')], ['C', c('C')], ['D', c('D')]]);
-  if (opts.armed) countries.get(opts.armed).armed = true;
   countries.set('E', c('E'));
+  if (opts.armed) countries.get(opts.armed).armed = true;
   const war = { id: 'w1', status: opts.warStatus || 'active', ...(opts.phase ? { settlement: { phase: opts.phase } } : {}),
     participants: { A: { side: 'A', role: 'principal' }, C: { side: 'B', role: opts.cRole || 'principal' }, E: { side: 'B', role: 'support' } } };
   return {
     countries,
+    // a relations container so the game's relation-record cache (svr) and the plan cache are used
+    relations: opts.noRelations ? undefined : new Map([['x', 1]]),
     conflicts: new Map([['w1', war]]),
     sanctions: opts.noSanctions ? [] : [{ sender: opts.reverse ? 'D' : 'A', target: opts.reverse ? 'A' : 'D' }],
     rel: { 'A>B': 0, 'A>C': -100, 'A>D': 0, 'A>E': 0 },
   };
 };
 const run = (impl, w) => { const out = {}; impl(w, 1, (d, r, amt) => { if (d.key === 'A') out[r.key] = (out[r.key] || 0) + amt; }); return out; };
+const P = load(patched), O = load(original);
 {
   const o = run(O, world()), p = run(P, world());
   check(o.C > 0 && o.D > 0, 'unmodded: the enemy and the sanctioned country receive aid', JSON.stringify(o));
@@ -64,6 +70,8 @@ const run = (impl, w) => { const out = {}; impl(w, 1, (d, r, amt) => { if (d.key
   check(Math.abs(tot(p) - 10) < 1e-6 && Math.abs(tot(o) - 10) < 1e-6, 'with no armed recipient the budget is fully spent in both', `${tot(o)} ${tot(p)}`);
   check(p.E > 0, 'a country that only grants military access (role support) still receives aid', JSON.stringify(p));
   check(p.B > o.B, 'the remaining recipient gets the redistributed share', `${o.B} -> ${p.B}`);
+  const nr = run(P, world({ noRelations: true }));
+  check(JSON.stringify(nr) === JSON.stringify(p), 'same result on the uncached path (no relation records)', `${JSON.stringify(nr)} vs ${JSON.stringify(p)}`);
 }
 {
   const p = run(P, world({ warStatus: 'suspended' }));
@@ -80,6 +88,23 @@ const run = (impl, w) => { const out = {}; impl(w, 1, (d, r, amt) => { if (d.key
   const n = run(P, world({ noSanctions: true, warStatus: 'ended' }));
   const o2 = run(O, world({ noSanctions: true, warStatus: 'ended' }));
   check(JSON.stringify(n) === JSON.stringify(o2), 'no war and no sanctions: identical split to the unmodded game', `${JSON.stringify(o2)} vs ${JSON.stringify(n)}`);
+}
+{
+  // Plan cache: the same state object, unchanged relations, needs, GDPs and budgets. The game would reuse its plan;
+  // a sanction or a war added (or a war ended) in between must change the split, and match a fresh state's split.
+  const w = world({ noSanctions: true, warStatus: 'ended' });
+  const before = run(P, w);
+  check(before.D > 0 && before.C > 0, 'cache: first month pays both', JSON.stringify(before));
+  check(JSON.stringify(run(P, w)) === JSON.stringify(before), 'cache: an unchanged state gives the same split', JSON.stringify(before));
+  w.sanctions = [{ sender: 'A', target: 'D' }];
+  const afterSanction = run(P, w);
+  check(!(afterSanction.D > 0), 'cache: a new sanction stops aid next month although relations are unchanged', JSON.stringify(afterSanction));
+  w.conflicts.get('w1').status = 'active';
+  const afterWar = run(P, w);
+  check(!(afterWar.C > 0), 'cache: a new war stops aid next month', JSON.stringify(afterWar));
+  check(JSON.stringify(afterWar) === JSON.stringify(run(P, world())), 'cache: the reused-state split equals a fresh state (reload) split', JSON.stringify(afterWar));
+  w.conflicts.get('w1').status = 'ended'; w.sanctions = [];
+  check(JSON.stringify(run(P, w)) === JSON.stringify(before), 'cache: peace and lifted sanctions restore the split', JSON.stringify(run(P, w)));
 }
 console.log(failures ? `${failures} of ${checks} checks failed` : `all ${checks} checks passed`);
 process.exit(failures ? 1 : 0);

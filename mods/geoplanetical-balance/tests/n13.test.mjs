@@ -1,10 +1,14 @@
-// N13 function test: the monthly AI sanctions step (oLe) now re-checks each participant's instruments with the game's
-// leverage test (F1e) before the national review (Ctr): a lapsed instrument is dropped, a participant left with none
-// leaves (the game's R1, which ends an empty regime), seeded regimes and participants with an open relief are skipped,
-// and the GDP-share rule gets a 10% margin. When a participant loses every tool, the player hears it through the
-// game's existing events (as sender: sanction_lifted; as target: sanction_eased; reason leverage_lapsed). The patch's helper and the game's F1e and R1 are taken from the patched
-// bundle (F1e's own tests reserveIssuer/techProducer/meo are stubbed); oLe's call order is checked in both bundles.
+// N13 function test: the monthly AI sanctions step (dat) now re-checks each participant's instruments with the game's
+// leverage test (I4e) before the national review (uCa): a lapsed instrument is dropped, a participant left with none
+// leaves (the game's Xd, which ends an empty regime), seeded regimes and participants with an open relief are skipped,
+// and the GDP-share rule gets a 10% margin; since game 1.2.0 the digital tools' telecom-carrier rule (MTr) is re-checked
+// too. When a participant loses every tool, the player hears it through the game's existing events (as sender:
+// sanction_lifted; as target: sanction_eased through nA, the game's player-addressed event; reason leverage_lapsed).
+// The patch's helper and the game's I4e and Xd are taken from the patched bundle (I4e's own tests
+// reserveIssuer/techProducer/telecomCarrier/wTr and the player-seat test se are stubbed); dat's call order is checked
+// in both bundles.
 // Usage: node mods/geoplanetical-balance/tests/n13.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -22,28 +26,32 @@ const fnSrc = (text, name) => {
   for (; i < text.length; i++) { if (text[i] === '{') depth++; else if (text[i] === '}' && --depth === 0) break; }
   return text.slice(s, i + 1);
 };
-// oLe order: the re-check runs after Zg/Hwa and before the national review Ctr.
-check(fnSrc(original, 'oLe').includes('Zg(e),Hwa(e),Ctr(e);') && !original.includes('__geobalLeverageLapse'), 'original has no re-check (negative control)');
-check(fnSrc(patched, 'oLe').includes('Zg(e),Hwa(e),__geobalLeverageLapse(e),Ctr(e);'), 'patched oLe re-checks before the national review');
+// dat order: the re-check runs after oh/Nea and before the national review uCa.
+check(fnSrc(original, 'dat').includes('oh(e),Nea(e),uCa(e);') && !original.includes('__geobalLeverageLapse'), 'original has no re-check (negative control)');
+check(fnSrc(patched, 'dat').includes('oh(e),Nea(e),__geobalLeverageLapse(e),uCa(e);'), 'patched dat re-checks before the national review');
 
 const K = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
-// The catalogue the game's F1e reads: zK[id].requires and the valid-instrument set Mut.
+// The catalogue the game's I4e reads: VN[id].requires and the valid-instrument set Gbt.
 const zK = { fin_assetfreeze: { requires: { reserveIssuer: true } }, tech_export: { requires: { techProducer: true } },
-  fin_equityban: { requires: { minGdpShare: 0.02 } }, trade_arms: {} };
+  fin_equityban: { requires: { minGdpShare: 0.02 } }, digital_disconnect: { requires: { telecomCarrier: true } }, trade_arms: {} };
 const Mut = new Set(Object.keys(zK));
 let recomputed = 0;
 const ueo = { minGdpCap: 10 };
-// pl (node discovered), f6a (output of the technology goods peo) and the income floor are what the game's feo reads.
+// qn (node discovered), VYA (output of the technology goods ITr) and the income floor are what the game's CTr reads.
 const events = [];
-const load = () => new Function('K', 'zK', 'Mut', 's6a', 'pl', 'f6a', 'peo', 'ueo', 'meo', 'SQ', 'Aut', 'Zg', 'Il', 'H',
-  `${fnSrc(patched, 'R1')}${fnSrc(patched, '__geobalLeverageLapse')};return __geobalLeverageLapse;`)(
+const se = (e, k) => e.playerKey != null && String(k) === String(e.playerKey);
+const load = () => new Function('k', 'VN', 'Gbt', 'RpA', 'qn', 'VYA', 'ITr', 'STr', 'wTr', 'Cne', 'Ubt', 'oh', 'gl', 'V', 'MTr', 'se', 'nA',
+  `${fnSrc(patched, 'Xd')}${fnSrc(patched, '__geobalLeverageLapse')};return __geobalLeverageLapse;`)(
   K, zK, Mut, (e, c) => !!c.reserve, (e, c, n) => !!c.chips && n === 'digital.chip_design', (c) => c.techOut ?? (c.chips ? 100 : 0),
-  ['semiconductors'], ueo, (e, c, r) => (c.gdp || 0) / (Number.isFinite(r) && r > 0 ? r : 100), () => 100, () => { recomputed++; }, () => {}, () => {}, (e, type, payload, opts) => { events.push({ type, payload, opts }); });
-// The helper mirrors the game's leverage rules (F1e, feo) with a 10% margin; a game change to either must be noticed.
-check(fnSrc(original, 'F1e') === 'function F1e(e,t,a,r=null){let o=zK[a];if(!o||!Mut.has(a)||!t)return!1;let n=o.requires;return n?!(n.reserveIssuer&&!s6a(e,t)||n.techProducer&&!feo(e,t)||n.minGdpShare!=null&&meo(e,t,r)<n.minGdpShare):!0}',
-  'the game leverage rule (F1e) is the one the helper mirrors');
-check(fnSrc(original, 'feo') === 'function feo(e,t){return(pl(e,t,"digital.chip_design")||pl(e,t,"digital.mature_fabs"))&&f6a(t,peo)>=Math.max(.25,Math.max(0,Number(t?.gdp)||0)*5e-5)&&(t?.gdpCap||0)>=(ueo.minGdpCap||999)}',
-  'the game technology-producer rule (feo) is the one the helper mirrors');
+  ['semiconductors'], ueo, (e, c, r) => (c.gdp || 0) / (Number.isFinite(r) && r > 0 ? r : 100), () => 100, () => { recomputed++; }, () => {}, () => {},
+  (e, type, payload, opts) => { events.push({ type, payload, opts }); }, (e, c) => c.telecom !== false, se,
+  (e, t, type, payload, opts) => (se(e, t) ? events.push({ type, payload, opts }) : null));
+// The helper mirrors the game's leverage rules (I4e, CTr) with a 10% margin; a game change to either must be noticed.
+check(fnSrc(original, 'I4e') === 'function I4e(e,t,A,a=null){let r=VN[A];if(!r||!Gbt.has(A)||!t)return!1;let o=r.requires;return o?!(o.reserveIssuer&&!RpA(e,t)||o.techProducer&&!CTr(e,t)||o.telecomCarrier&&!MTr(e,t)||o.minGdpShare!=null&&wTr(e,t,a)<o.minGdpShare):!0}',
+  'the game leverage rule (I4e) is the one the helper mirrors');
+check(fnSrc(original, 'CTr') === 'function CTr(e,t){return(qn(e,t,"digital.chip_design")||qn(e,t,"digital.mature_fabs"))&&VYA(t,ITr)>=Math.max(.25,Math.max(0,Number(t?.gdp)||0)*5e-5)&&(t?.gdpCap||0)>=(STr.minGdpCap||999)}',
+  'the game technology-producer rule (CTr) is the one the helper mirrors');
+check(/function MTr\(e,t\)\{/.test(original) && original.includes('telecomCarrier:!0'), 'the game still has a telecom-carrier requirement (MTr)');
 const L = load();
 const world = (countries, regimes) => ({ day: 300, countries: new Map(Object.entries(countries).map(([k, c]) => [k, { gdpCap: 50, ...c }])), sanctions: regimes });
 const reg = (id, participants, extra = {}) => ({ id, targetKey: 'T', statusId: 'active', preset: false, participants, ...extra });
@@ -87,6 +95,9 @@ check(tx({ chips: true, techOut: 0.23 }) === 'tech_export,trade_arms', 'tech out
 check(tx({ chips: true, techOut: 0.2 }) === 'trade_arms', 'tech output 20% under the bar loses them');
 check(tx({ chips: true, gdpCap: 9.2 }) === 'tech_export,trade_arms' && tx({ chips: true, gdpCap: 8.5 }) === 'trade_arms', 'income-per-head margin 10%');
 check(tx({ chips: false }) === 'trade_arms', 'no chip node: export controls lapse');
+// Telecom-carrier rule (game 1.2.0 digital tools): yes or no, no margin.
+const dx = (c) => { const w = world({ A: c, T: {} }, [reg('s1', [{ countryKey: 'A', instrumentIds: ['digital_disconnect', 'trade_arms'] }])]); L(w); return w.sanctions[0].participants[0].instrumentIds.join(); };
+check(dx({ telecom: true }) === 'digital_disconnect,trade_arms' && dx({ telecom: false }) === 'trade_arms', 'digital disconnect lapses when the sender is no longer a telecom carrier');
 // Open relief: skipped; ended relief: re-checked.
 const w6 = world({ A: { reserve: false }, T: {} }, [reg('s1', [{ countryKey: 'A', instrumentIds: ['fin_assetfreeze', 'trade_arms'], reliefs: [{ statusId: 'observing' }] }])]);
 check(L(w6) === false && w6.sanctions[0].participants[0].instrumentIds.length === 2, 'participant with an open relief skipped');
@@ -116,9 +127,9 @@ check(!original.includes('leverage_lapsed'), 'original has no lapse notice (nega
 // Ended regimes and missing countries are ignored.
 const w8 = world({ T: {} }, [reg('s1', [{ countryKey: 'GONE', instrumentIds: ['fin_assetfreeze'] }]), reg('s2', [{ countryKey: 'GONE', instrumentIds: ['fin_assetfreeze'] }], { statusId: 'ended' })]);
 check(L(w8) === false, 'missing country and ended regime ignored');
-// Seeded tools are recorded at setup on both paths: the data seed (b6a) and the economic T0 checkpoint load (K6a).
-check(fnSrc(patched, 'b6a').includes('i.__geobalSeed=Object.fromEntries(o.map(s=>[s.countryKey,[...s.instrumentIds]]))'), 'b6a records the seeded tools');
-check(fnSrc(patched, 'K6a').includes('r?.preset&&!r.__geobalSeed&&(r.__geobalSeed='), 'K6a records the seeded tools of a checkpoint without the record');
+// Seeded tools are recorded at setup on both paths: the data seed ($YA) and the economic T0 checkpoint load (cqA).
+check(fnSrc(patched, '$YA').includes('n.__geobalSeed=Object.fromEntries(r.map(i=>[i.countryKey,[...i.instrumentIds]]))'), '$YA records the seeded tools');
+check(fnSrc(patched, 'cqA').includes('a?.preset&&!a.__geobalSeed&&(a.__geobalSeed='), 'cqA records the seeded tools of a checkpoint without the record');
 check(!original.includes('__geobalSeed'), 'original has no record (negative control)');
 // Port watch: the game's T0 runtime seal must stay skipped for the certified checkpoint (see t0-seal-gate.mjs).
 for (const [label, text] of [['original', original], ['patched', patched]]) { const probs = sealGateProblems(text); check(!probs.length, `${label}: T0 seal gate still skips certified checkpoints`, probs.length ? `${probs.join('; ')}. ${SEAL_GATE_HINT}` : ''); }

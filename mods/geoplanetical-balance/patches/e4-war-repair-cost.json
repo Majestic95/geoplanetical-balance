@@ -7,14 +7,14 @@
     {
       "anchor": "\"plants.structure\"",
       "near": 4500,
-      "find": "function sda(e,t,a=.5,r=\"war\",o=null){",
-      "replace": "function __geobalWarRepair(A,B,d,gw,r){let O=A?.countries?.get?.(B.owner),c=So[B.src];if(!O||!c||!(d>0)||!(gw>0))return null;let k=ae(Math.max(0,Number(c.capex)||0)*d*gw*XKe(A,O,B.src));if(!(k>0))return null;let o={purposeId:\"war_repair\",kind:\"war_repair_payment\",refs:{plantId:B.id}},P=od(A,O,k,o);P?.ok||(P=od(A,O,k,{...o,allowPartial:!0}));let u=P?.ok?Math.max(0,Math.min(1,(Number(P.shortfallBn)||0)/k)):1;u>0&&(B._warRepairDay=Math.min(B._warRepairDay+Math.ceil(u*gSe(d)),(A.day||0)+2*gSe(r)));return{costBn:k,paidBn:P?.ok?Number(P.amountBn)||0:0}}function sda(e,t,a=.5,r=\"war\",o=null){"
+      "find": "function _xA(e,t,A=.5,a=\"war\",r=null){",
+      "replace": "function __geobalWarRepair(A,B,d,gw,a){let O=A?.countries?.get?.(B.owner),c=Jr[B.src];if(!O||!c||!(d>0)||!(gw>0))return null;let k=ie(Math.max(0,Number(c.capex)||0)*d*gw*Gje(A,O,B.src));if(!(k>0))return null;let r={purposeId:\"war_repair\",kind:\"war_repair_payment\",refs:{plantId:B.id}},P=y1(A,O,k,r);P?.ok||(P=y1(A,O,k,{...r,allowPartial:!0}));let u=P?.ok?Math.max(0,Math.min(1,(Number(P.shortfallBn)||0)/k)):1;u>0&&(B._warRepairDay=Math.min(B._warRepairDay+Math.ceil(u*pAe(d)),(A.day||0)+2*pAe(a)));return{costBn:k,paidBn:P?.ok?Number(P.amountBn)||0:0}}function _xA(e,t,A=.5,a=\"war\",r=null){"
     },
     {
       "anchor": "\"plants.structure\"",
       "near": 4100,
-      "find": "let l=Math.max(0,Number(t.capacityGW)||0);return{id:t.id,damage:i,",
-      "replace": "let l=Math.max(0,Number(t.capacityGW)||0);__geobalWarRepair(e,t,i-n,l,i);return{id:t.id,damage:i,"
+      "find": "let s=Math.max(0,Number(t.capacityGW)||0);return{id:t.id,damage:n,",
+      "replace": "let s=Math.max(0,Number(t.capacityGW)||0);__geobalWarRepair(e,t,n-o,s,n);return{id:t.id,damage:n,"
     }
   ]
 }

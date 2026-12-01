@@ -7,20 +7,20 @@
     {
       "anchor": "administrativeBurden01*.24",
       "near": 1000,
-      "find": "(1-t.legitimacy01)*(.3+r.integrity*.25+r.institutionalist*.18)+n,u=t.allowsWar?",
-      "replace": "(1-t.legitimacy01)*(.3+r.integrity*.25+r.institutionalist*.18)+n+__geobalWarEcon(a,t),u=t.allowsWar?"
+      "find": "(1-t.legitimacy01)*(.3+a.integrity*.25+a.institutionalist*.18)+o,c=t.allowsWar?",
+      "replace": "(1-t.legitimacy01)*(.3+a.integrity*.25+a.institutionalist*.18)+o+__geobalWarEcon(A,t),c=t.allowsWar?"
     },
     {
       "anchor": "administrativeBurden01*.24",
       "near": 1000,
-      "find": "-(o?n*.25:0)+d;return{...e,actor:void 0",
-      "replace": "-(o?n*.25:0)-.35*__geobalWarEcon(a,t)+d;return{...e,actor:void 0"
+      "find": "-(r?o*.25:0)+u;return{...e,actor:void 0",
+      "replace": "-(r?o*.25:0)-.35*__geobalWarEcon(A,t)+u;return{...e,actor:void 0"
     },
     {
       "anchor": "administrativeBurden01*.24",
       "near": 1000,
-      "find": "function y9o(e,t){",
-      "replace": "function __geobalWarEcon(a,t){if(!a)return 0;let p=Math.min(1,Math.max(0,Number(Zn(a)?.pressure)||0)),d=a.defaulted?.4:0,g=Math.max(1,Number(a.gdpVol??a.gdp)||1),o=a._trade?.openness!=null?Number(a._trade.openness)/100:((Number(a.exports)||0)+(Number(a.imports)||0))/g/2;o=Number.isFinite(o)?Math.min(1,Math.max(0,o)):0;let l=Number(t?.legitimacy01);l=Number.isFinite(l)?Math.min(1,Math.max(0,l)):1;return .3*p+d+.4*o*(1-l)}function y9o(e,t){"
+      "find": "function o0o(e,t){",
+      "replace": "function __geobalWarEcon(a,t){if(!a)return 0;let p=Math.min(1,Math.max(0,Number(Un(a)?.pressure)||0)),d=a.defaulted?.4:0,g=Math.max(1,Number(a.gdpVol??a.gdp)||1),o=a._trade?.openness!=null?Number(a._trade.openness)/100:((Number(a.exports)||0)+(Number(a.imports)||0))/g/2;o=Number.isFinite(o)?Math.min(1,Math.max(0,o)):0;let l=Number(t?.legitimacy01);l=Number.isFinite(l)?Math.min(1,Math.max(0,l)):1;return .3*p+d+.4*o*(1-l)}function o0o(e,t){"
     }
   ]
 }

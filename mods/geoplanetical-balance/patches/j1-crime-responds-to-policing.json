@@ -5,16 +5,16 @@
   "bundle": "simulation-worker.bundle.js",
   "edits": [
     {
-      "anchor": "latentViolent),pa===\"criminalEconomy\"",
+      "anchor": "recidivismRate-",
       "near": 400,
-      "find": "et=o.latentAnnualPer100k[pa]*d*Ja(1.04-.04*p,.9,1.06);",
-      "replace": "et=o.latentAnnualPer100k[pa]*d*Ja(1.04-.04*p,.9,1.06)*__geobalDeterrence(pa,n.police,t,o);"
+      "find": "lt=r.latentAnnualPer100k[Ce]*u*pa(1.04-.04*d,.9,1.06);",
+      "replace": "lt=r.latentAnnualPer100k[Ce]*u*pa(1.04-.04*d,.9,1.06)*__geobalDeterrence(Ce,o.police,t,r);"
     },
     {
-      "anchor": "cannabisLoadRelative))",
+      "anchor": "recidivismRate-",
       "near": 900,
-      "find": "function nLr(e,t,a,r){",
-      "replace": "function __geobalDeterrence(f,c,t,o){let el=f===\"violent\"?.5:f===\"property\"?.25:.15,g=f===\"criminalEconomy\"?0:.1,p=Math.max(.05,Number.isFinite(c)?c:1),b=(Number(o?.convictedPer100k)||0)+(Number(o?.pretrialPer100k)||0),q=b>1e-9?((Number(t?.prisons?.convictedPer100k)||0)+(Number(t?.prisons?.pretrialPer100k)||0))/b:1;return Math.max(.6,Math.min(1.5,Math.pow(p,-el)))*Math.max(.85,Math.min(1.15,Math.pow(Math.max(.05,q),-g)))}function nLr(e,t,a,r){"
+      "find": "function o7r(e,t,A,a){",
+      "replace": "function __geobalDeterrence(f,c,t,o){let el=f===\"violent\"?.5:f===\"property\"?.25:.15,g=f===\"criminalEconomy\"?0:.1,p=Math.max(.05,Number.isFinite(c)?c:1),b=(Number(o?.convictedPer100k)||0)+(Number(o?.pretrialPer100k)||0),q=b>1e-9?((Number(t?.prisons?.convictedPer100k)||0)+(Number(t?.prisons?.pretrialPer100k)||0))/b:1;return Math.max(.6,Math.min(1.5,Math.pow(p,-el)))*Math.max(.85,Math.min(1.15,Math.pow(Math.max(.05,q),-g)))}function o7r(e,t,A,a){"
     }
   ]
 }

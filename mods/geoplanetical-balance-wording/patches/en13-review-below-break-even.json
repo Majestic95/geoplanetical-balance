@@ -1,0 +1,20 @@
+{
+  "id": "en13-review-below-break-even",
+  "finding": "EN13",
+  "effect": "The button that lists those sites says it reviews sites below break-even, not losses. English and French only; the other 16 languages keep the old text.",
+  "bundle": "app.bundle.js",
+  "edits": [
+    {
+      "anchor": "\"rf.review\":\"Examiner les d\\xE9ficits ({n})\"",
+      "near": 40,
+      "find": "\"rf.review\":\"Examiner les d\\xE9ficits ({n})\"",
+      "replace": "\"rf.review\":\"Examiner les sites sous le seuil ({n})\""
+    },
+    {
+      "anchor": "\"rf.review\":\"Review losses ({n})\"",
+      "near": 40,
+      "find": "\"rf.review\":\"Review losses ({n})\"",
+      "replace": "\"rf.review\":\"Review sites below break-even ({n})\""
+    }
+  ]
+}

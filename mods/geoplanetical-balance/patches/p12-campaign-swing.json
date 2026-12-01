@@ -7,8 +7,8 @@
     {
       "anchor": "organization?.credibility==null?.5",
       "near": 200,
-      "find": "o=t+a+(r-.5)*12;return Math.max(0,e.support||0)*Math.exp(Iu(o/100,-.35,.35))",
-      "replace": "o=t/5+a+(r-.5)*12;return Math.max(0,e.support||0)*Math.exp(Iu(o/100,-.24,.24))"
+      "find": "r=t+A+(a-.5)*12;return Math.max(0,e.support||0)*Math.exp(_u(r/100,-.35,.35))",
+      "replace": "r=t/5+A+(a-.5)*12;return Math.max(0,e.support||0)*Math.exp(_u(r/100,-.24,.24))"
     }
   ]
 }

@@ -7,14 +7,14 @@
     {
       "anchor": "sourceTypeId===\"annexation\"?!(",
       "near": 400,
-      "find": ":r.sourceTypeId===\"coalition\"&&r.initiatorKey!=null&&!(r.participants||[]).some(n=>n.countryKey===r.initiatorKey))",
+      "find": ":a.sourceTypeId===\"coalition\"&&a.initiatorKey!=null&&!(a.participants||[]).some(o=>o.countryKey===a.initiatorKey))",
       "replace": ":!1)"
     },
     {
       "anchor": "otherParticipantKeys:",
       "near": 300,
-      "find": "coalitionCloses:a.effect===\"withdraw_participation\"&&r.sourceTypeId===\"coalition\"&&r.objectiveId!==\"nuclear_compliance\"&&r.initiatorKey===o.countryKey,",
-      "replace": "coalitionCloses:a.effect===\"withdraw_participation\"&&r.sourceTypeId===\"coalition\"&&r.objectiveId!==\"nuclear_compliance\"&&r.initiatorKey===o.countryKey&&r.participants.length===1,"
+      "find": "coalitionCloses:A.effect===\"withdraw_participation\"&&a.sourceTypeId===\"coalition\"&&a.objectiveId!==\"nuclear_compliance\"&&a.initiatorKey===r.countryKey,",
+      "replace": "coalitionCloses:A.effect===\"withdraw_participation\"&&a.sourceTypeId===\"coalition\"&&a.objectiveId!==\"nuclear_compliance\"&&a.initiatorKey===r.countryKey&&a.participants.length===1,"
     }
   ]
 }

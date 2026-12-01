@@ -2,6 +2,7 @@
 // with the game's own bloc constants and a stubbed alignment. Core property: what the tick reads does not depend on
 // whether a view read earlier. The original must fail it, which proves the test can see the bug.
 // Usage: node mods/geoplanetical-balance/tests/vw2.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -11,18 +12,18 @@ const original = readFileSync(bundlePath(build, 'simulation-worker.bundle.js'), 
 const patched = buildAll(build, loadMods(MODS_DIR, { only: ['geoplanetical-balance'] })).get('simulation-worker.bundle.js').text;
 
 const cut = text => {
-  const start = text.indexOf('function u1t(e){');
-  const marker = 'function vAe(e,t){', mid = text.indexOf(marker, start);
-  const end = text.indexOf('role:a.key===t.key?"pole":"member"}}', mid);
-  if (start < 0 || mid < 0 || end < 0 || end - start > 1500) throw new Error('u1t/vAe block not found');
-  return text.slice(start, end + 'role:a.key===t.key?"pole":"member"}}'.length);
+  const start = text.indexOf('function Svt(e){');
+  const marker = 'function fHe(e,t){', mid = text.indexOf(marker, start);
+  const end = text.indexOf('role:A.key===t.key?"pole":"member"}}', mid);
+  if (start < 0 || mid < 0 || end < 0 || end - start > 1500) throw new Error('Svt/fHe block not found');
+  return text.slice(start, end + 'role:A.key===t.key?"pole":"member"}}'.length);
 };
 const cfg = original.match(/bloc:\{poleCount:(\d+),poleSearchPool:(\d+),poleSeparation:([\d.]+),affiliationThreshold:([\d.]+)/);
 if (!cfg) throw new Error('bloc constants not found');
 const Bg = { bloc: { poleCount: +cfg[1], poleSearchPool: +cfg[2], poleSeparation: +cfg[3], affiliationThreshold: +cfg[4] } };
 // Stub alignment: every pair below the pole separation, except what a test sets in `A.align`.
 const e2 = (A, B, Q) => A.align?.[`${B.key}|${Q.key}`] ?? 0;
-const load = text => new Function('Hga', 'Jr', 'Kp', `${cut(text)}; return {UAB:u1t, BvA:vAe};`)(new WeakMap(), Bg, e2);
+const load = text => new Function('IjA', 'Dr', 'c2', `${cut(text)}; return {UAB:Svt, BvA:fHe};`)(new WeakMap(), Bg, e2);
 const fresh = () => ({ P: load(patched), V: load(original) });
 
 let failures = 0, checks = 0;
@@ -36,10 +37,10 @@ check(Bg.bloc.poleCount === 4 && Bg.bloc.poleSearchPool === 30, 'game constants 
 check(patched.includes('(e.day||0)===t.day)return t.poles') && !patched.includes('e.day-t.day<365)return t.poles'), 'the patch is in the built bundle');
 
 // Premises in the host: views never run while a day is in progress, and a yield restores the published day.
-check(/async viewSnapshot\(t=\{\}\)\{[^}]{0,200}await this\.settlePendingDay\(r\)/.test(patched), 'viewSnapshot settles the pending day first');
+check(/async viewSnapshot\(t=\{\}\)\{[^}]{0,200}await this\.settlePendingDay\(\w\)/.test(patched), 'viewSnapshot settles the pending day first');
 check(/subscribeView\(t=\{\}\)\{.{0,500}\w\._dayJob\)\{/.test(patched), 'subscribeView does not build a view during a day');
-check(/!a\._dayJob&&this\.viewSubscriptions\.size\?this\.subscribedViews\(\)/.test(patched), 'status does not build subscribed views during a day');
-check(/e\.day=t\.published,l\?"waiting"/.test(patched), 'a yield restores the published day');
+check(/!\w\._dayJob&&this\.viewSubscriptions\.size\?this\.subscribedViews\(\)/.test(patched), 'status does not build subscribed views during a day');
+check(/e\.day=t\.published,\w\?"waiting"/.test(patched), 'a yield restores the published day');
 check(/function\*\w+\(e\)\{e\.day\+\+;/.test(patched), 'the tick moves the day before it reads');
 
 // Core property: a view at day D, then the GDP order changes, then the tick reads at day D+1.
@@ -112,7 +113,7 @@ const scenario = (mod, viewFirst) => {
   const noPol = world(100); noPol.countries.get('a').pol = null;
   check(!keys(P.UAB(noPol)).includes('a'), 'patched: a country with no political model is still skipped');
   const w = world(100);
-  check(P.BvA(w, w.countries.get('a')).role === 'pole' && V.BvA(world(100), world(100).countries.get('e')).role === 'none', 'vAe roles unchanged');
+  check(P.BvA(w, w.countries.get('a')).role === 'pole' && V.BvA(world(100), world(100).countries.get('e')).role === 'none', 'fHe roles unchanged');
 }
 const srcP = cut(patched), srcV = cut(original);
 check(srcP.replace('(e.day||0)===t.day', 'e.day-t.day<365') === srcV, 'nothing else in the two functions changed');

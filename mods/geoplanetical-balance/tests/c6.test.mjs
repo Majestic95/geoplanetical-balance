@@ -1,6 +1,7 @@
 // C6 function test: sector transfer value (RGg), patched vs original, with stubbed aggregate and multiple.
 // Minified names in comments are those of build 26296134; the code and strings use the current build's names.
 // Usage: node mods/geoplanetical-balance/tests/c6.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -9,10 +10,10 @@ const build = pinnedBuild();
 const original = readFileSync(bundlePath(build, 'simulation-worker.bundle.js'), 'utf8');
 const patched = buildAll(build, loadMods(MODS_DIR, { only: ['geoplanetical-balance'] })).get('simulation-worker.bundle.js').text;
 const rgg = (text, agg, multiple) => {
-  const a = text.indexOf('function J3o('), b = text.indexOf('}}', a) + 2;
+  const a = text.indexOf('function FAo('), b = text.indexOf('}}', a) + 2;
   if (a < 0 || b - a > 400) throw new Error('RGg not found');
   const Tt = (x, d = 0) => (Number.isFinite(Number(x)) ? Number(x) : d), round = x => Math.round(x * 1e6) / 1e6;
-  return new Function('om', 'zm', 'TDt', 'ae', `${text.slice(a, b)};return J3o;`)(() => agg, Tt, () => multiple, round);
+  return new Function('Y2', 'Wp', 'eoA', 'ie', `${text.slice(a, b)};return FAo;`)(() => agg, Tt, () => multiple, round);
 };
 let failures = 0, checks = 0;
 const check = (ok, what) => { checks++; if (!ok) { failures++; console.log(`FAIL ${what}`); } };

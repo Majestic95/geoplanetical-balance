@@ -7,6 +7,7 @@
 // state holds, the FX reclassification of inherited lots, and that every skip or failed precheck leaves the state
 // untouched (game write-off). The ledger effects themselves are checked end to end in w3.headless.mjs.
 // Usage: node mods/geoplanetical-balance/tests/w3.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -19,20 +20,20 @@ const ok = (cond, what) => { checks++; if (!cond) { failures++; console.log(`FAI
 
 // Call site: in gWg's retirement loop, after VXg, conquest only, with H = the plan's heir (tkQ for conquest).
 {
-  const at = patched.indexOf('G_o(e,_,p);let __gbW3R=r.integration?null:__geobalW3(e,_,p,R);');
-  const head = patched.lastIndexOf('R=r.integration?r.integration.targetKey:wtr(e,_,p),x=pWe(e,k,{heirKey:R}),A=__geobalW3Spare0(r.integration||R==null?null:{country:String(_),heir:String(R)},()=>mWe(e,x));', at);
-  ok(at > 0 && head > 0 && at - head < 300, 'call site: right after amo, R is the retirement heir (wtr for conquest), skipped for integration');
-  const ewe = patched.indexOf('EWe(e,_,{deferInvalidation:!0,retirementPlan:x', at);
-  ok(at > 0 && ewe > at && ewe - at < 600, 'call site: before EWe runs the finance retirement steps (incl. finance:sovereign-debt)');
+  const at = patched.indexOf('TBo(e,C,d);let __gbW3R=a.integration?null:__geobalW3(e,C,d,R);');
+  const head = patched.lastIndexOf('R=a.integration?a.integration.targetKey:ava(e,C,d),P=utt(e,M,{heirKey:R}),D=__geobalW3Spare0(a.integration||R==null?null:{country:String(C),heir:String(R)},()=>dtt(e,P));', at);
+  ok(at > 0 && head > 0 && at - head < 300, 'call site: right after TBo, R is the retirement heir (ava for conquest), skipped for integration');
+  const ewe = patched.indexOf('T0e(e,C,{deferInvalidation:!0,retirementPlan:P', at);
+  ok(at > 0 && ewe > at && ewe - at < 600, 'call site: before T0e runs the finance retirement steps (incl. finance:sovereign-debt)');
   // Since 26346311 the game moves the conquered strategic reserves to the heir itself (F9A) after this point; W3 has
   // already moved them (and handed the reserve accounts to the heir), so the game's move runs only when W3 refused.
-  const guard = patched.indexOf('O&&(e.finance&&!__gbW3R&&WEe(e,k,O),n1a(k.energy,O.energy))', at);
-  ok(guard > at && guard - at < 400 && original.includes('O&&(e.finance&&WEe(e,k,O),n1a(k.energy,O.energy))'), 'call site: the game\'s own reserve move (WEe) is skipped when W3 took over the treasury, kept otherwise');
-  const vxg = t => { const s = t.indexOf('function G_o(e,t,a){'); return t.slice(s, t.indexOf('function wtr(', s)); };
-  ok(vxg(patched) === vxg(original) && vxg(original).length > 500, 'amo itself unchanged');
+  const guard = patched.indexOf('N&&(e.finance&&!__gbW3R&&Sqe(e,M,N),bDA(M.energy,N.energy))', at);
+  ok(guard > at && guard - at < 400 && original.includes('N&&(e.finance&&Sqe(e,M,N),bDA(M.energy,N.energy))'), 'call site: the game\'s own reserve move (Sqe) is skipped when W3 took over the treasury, kept otherwise');
+  const vxg = t => { const s = t.indexOf('function TBo(e,t,A){'); return t.slice(s, t.indexOf('function NBo(', s)); };
+  ok(vxg(patched) === vxg(original) && vxg(original).length > 500, 'TBo itself unchanged');
 }
 
-const s = patched.indexOf('function __geobalW3Ready('), e = patched.indexOf('function G_o(e,t,a){', s);
+const s = patched.indexOf('function __geobalW3Ready('), e = patched.indexOf('function TBo(e,t,A){', s);
 if (s < 0 || e < s || e - s > 5000) throw new Error('W3 functions not found');
 const NA = (A, B = 0) => (Number.isFinite(Number(A)) ? Number(A) : B);
 const gA = x => Math.round(x * 1e8);
@@ -69,28 +70,28 @@ function makeWorld({ debt = 50, heirNet = 100, claimBook = 0, heirCcy = 'EUR' } 
       return { faceBn: face };
     },
     tt: F => { calls.push(['tt']); return F.economicObligations; },
-    XnB: (F, rows) => { calls.push(['qTt', rows.map(r => r.row.id)]); for (const r of rows) if (r.row.bad) throw new Error('economic-obligation:retirement-account'); return rows.map(r => ({ accountId: r.row.payer.payableAccountId, debitBn: r.units / 1e8 })); },
+    XnB: (F, rows) => { calls.push(['QnA', rows.map(r => r.row.id)]); for (const r of rows) if (r.row.bad) throw new Error('economic-obligation:retirement-account'); return rows.map(r => ({ accountId: r.row.payer.payableAccountId, debitBn: r.units / 1e8 })); },
     ZW: () => calls.push(['ZW']),
     dA: (F, tx) => calls.push(['ke', tx.kind, tx.refs.retiredCount]),
     $CQ: (A, g, h) => { calls.push(['$CQ', g.key, h.key]); return new Map([['stock:001', 'stock:002']]); },
     exB: (A, g, h) => {
-      calls.push(['Eha', g.key, h.key]);
+      calls.push(['VpA', g.key, h.key]);
       net[h.key] += net[g.key]; net[g.key] = 0;
       for (const i of sovereigns[g.key].lotIds) { instruments[i].countryKey = h.key; sovereigns[h.key].lotIds.push(i); }
       sovereigns[g.key].lotIds = [];
       return { accountMap: new Map(FIELDS.map(f => [`${f}:${g.key}`, `${f}:${h.key}`])) };
     },
     xsg: (A, h) => calls.push(['xsg', h.key]),
-    OnB: (F, from, to, r, day) => calls.push(['UCt', from, to, r.accountMap.get('stock:001'), day]),
+    OnB: (F, from, to, r, day) => calls.push(['IJt', from, to, r.accountMap.get('stock:001'), day]),
     taB: (A, from, to, r) => calls.push(['taB', from, to, r.accountMap.size]),
     Ur: (A, h) => calls.push(['sr', h.key]),
     AE: st => { if (st.bad) throw new Error('strategic-reserve:book-mismatch'); return st; },
   };
   const names = ['Si', 'QxB', 'tt', 'XnB', 'ZW', 'dA', '$CQ', 'exB', 'xsg', 'OnB', 'taB', 'Ur', 'AE'];
-  const NEW = { Si: 'fh', QxB: 'dut', tt: 'w3', XnB: 'qTt', ZW: 'Kne', dA: 'ke', $CQ: 'WEe', exB: 'Eha', xsg: 'ZXr', OnB: 'OTt', taB: 'PBt', Ur: 'ms', AE: 'D1' };
+  const NEW = { Si: 'r4', QxB: 'F2t', tt: 'yQ', XnB: 'QnA', ZW: 'CEe', dA: '_e', $CQ: 'Sqe', exB: 'VpA', xsg: 'TBr', OnB: 'snA', taB: 'viA', Ur: 'xi', AE: 'a1' };
   // Names only the early-retirement helpers (__geobalW3Early, __geobalW3Unspare) reference: never called here.
-  const unused = { FTt: null, MVe: null, jTt: null };
-  const fn = new Function(...names.map(n => NEW[n]), ...Object.keys(unused), 'gSr', 'rt', 'le', 'Y', `${patched.slice(s, e)};return{ready:__geobalW3Ready,run:__geobalW3};`)(...names.map(n => stubs[n]), ...Object.values(unused), jxQ, NA, gA, R);
+  const unused = { mnA: null, Eut: null, gnA: null };
+  const fn = new Function(...names.map(n => NEW[n]), ...Object.keys(unused), 'Mnr', 'Qt', 'Be', 'Z', `${patched.slice(s, e)};return{ready:__geobalW3Ready,run:__geobalW3};`)(...names.map(n => stubs[n]), ...Object.values(unused), jxQ, NA, gA, R);
   const A = { day: 40, countries, finance: { sovereigns, accounts, instruments, positions, economicObligations: { schemaVersion: 1, open: {} } } };
   return { A, fn, calls, net };
 }
@@ -101,8 +102,8 @@ const order = calls => calls.map(c => c[0]).join(',');
 { // One conqueror: the integration finance block, in TdQ's order, then xsg after the claim move, then Ur.
   const { A, fn, calls, net } = makeWorld();
   const r = fn.run(A, '001', moves(['002', 9]), '002');
-  ok(order(calls) === '$CQ,Eha,xsg,UCt,taB,sr', `one conqueror: $CQ, Eha, xsg, UCt, taB, sr (got ${order(calls)})`);
-  ok(calls[3][3] === 'stock:002' && calls[4][3] === FIELDS.length + 1, 'one conqueror: the stockpile account map is merged into the succession map before UCt and taB (as TdQ)');
+  ok(order(calls) === '$CQ,VpA,xsg,IJt,taB,sr', `one conqueror: $CQ, VpA, xsg, IJt, taB, sr (got ${order(calls)})`);
+  ok(calls[3][3] === 'stock:002' && calls[4][3] === FIELDS.length + 1, 'one conqueror: the stockpile account map is merged into the succession map before IJt and taB (as TdQ)');
   ok(calls[3][4] === (A.day || 0) && Number.isInteger(calls[3][4]), 'one conqueror: the obligation move (NsB since 26346311) is dated today, as the game\'s own integration calls it');
   ok(r?.heirKey === '002' && close(r.inheritedNetDebtBn, 50) && r.shares.length === 0 && close(net['002'], 150), 'one conqueror: the heir takes the whole net debt (100 + 50)');
 }
@@ -113,7 +114,7 @@ for (const heirNet of [100, 0, -40, -100]) {
   const q = calls.filter(c => c[0] === 'dut');
   ok(q.length === 1 && q[0][1] === '001' && q[0][2] === '003' && close(q[0][4], 15) && close(r.shares[0].faceBn, 15),
     `70/30, heir net debt ${heirNet}: one bond of 30% x 50 = 15 from the other conqueror, booked to the conquered treasury (got ${q.map(c => c[4])})`);
-  ok(order(calls).startsWith('dut,$CQ,Eha'), `heir net debt ${heirNet}: the bond is booked before the treasury passes to the heir`);
+  ok(order(calls).startsWith('dut,$CQ,VpA'), `heir net debt ${heirNet}: the bond is booked before the treasury passes to the heir`);
 }
 { // The bond, booked to the conquered treasury, passes to the heir with it (finding 2 machinery).
   const { A, fn } = makeWorld();
@@ -162,7 +163,7 @@ for (const heirNet of [100, 0, -40, -100]) {
 { // A conqueror with no treasury record is skipped; the heir keeps its share.
   const { A, fn, calls } = makeWorld();
   fn.run(A, '001', moves(['002', 6], ['004', 4]), '002');
-  ok(calls.filter(c => c[0] === 'dut').length === 0 && calls.some(c => c[0] === 'Eha'), 'conqueror without a treasury record: no bond, the heir keeps the debt');
+  ok(calls.filter(c => c[0] === 'dut').length === 0 && calls.some(c => c[0] === 'VpA'), 'conqueror without a treasury record: no bond, the heir keeps the debt');
 }
 { // Dust and no debt: no bonds.
   const a = makeWorld({ debt: 5 + 2e-6 }); // lots face 5 + 2e-6 minus claims 5 -> 2e-6
@@ -175,7 +176,7 @@ for (const heirNet of [100, 0, -40, -100]) {
   ok(b.calls.filter(c => c[0] === 'dut').length === 0, 'inherited net debt not positive (claims exceed lots): no bonds');
   const c = makeWorld();
   c.fn.run(c.A, '001', moves(['002', 0], ['003', 0]), '002');
-  ok(c.calls.some(x => x[0] === 'Eha') && !c.calls.some(x => x[0] === 'dut'), 'no population moved: heir takes the treasury, no shares');
+  ok(c.calls.some(x => x[0] === 'VpA') && !c.calls.some(x => x[0] === 'dut'), 'no population moved: heir takes the treasury, no shares');
 }
 { // Finding 1: treasury obligations between the conquered state and the heir are cancelled first (as the game's
   // retirement does, kind economic_obligation_country_retirement), the others pass to the heir through OnB.
@@ -188,15 +189,15 @@ for (const heirNet of [100, 0, -40, -100]) {
     'o:4': { id: 'o:4', payer: t('treasury:001'), payee: { ownerType: 'company', ownerId: 'treasury:002' }, remainingBn: 2 },
   };
   fn.run(A, '001', moves(['002', 9]), '002');
-  const x = calls.filter(c => c[0] === 'qTt');
+  const x = calls.filter(c => c[0] === 'QnA');
   ok(x.length === 2 && JSON.stringify(x[1][1]) === '["o:1","o:2"]', `the two obligations between the treasuries, both directions, sorted by id (got ${JSON.stringify(x.map(c => c[1]))})`);
   ok(calls.some(c => c[0] === 'ke' && c[1] === 'economic_obligation_country_retirement' && c[2] === 2), 'cancelled with the retirement posting kind');
   ok(!A.finance.economicObligations.open['o:1'] && !A.finance.economicObligations.open['o:2'] && A.finance.economicObligations.open['o:3'] && A.finance.economicObligations.open['o:4'],
-    'only those two are removed; obligations with third parties stay for UCt');
-  ok(order(calls).indexOf('ke') < order(calls).indexOf('Eha') && order(calls).indexOf('Eha') < order(calls).indexOf('UCt'), 'cancelled before Eha and UCt (no self-sale after the remap)');
+    'only those two are removed; obligations with third parties stay for IJt');
+  ok(order(calls).indexOf('ke') < order(calls).indexOf('VpA') && order(calls).indexOf('VpA') < order(calls).indexOf('IJt'), 'cancelled before VpA and IJt (no self-sale after the remap)');
   const w = makeWorld();
   w.A.finance.economicObligations.open = { 'o:9': { id: 'o:9', bad: true, payer: t('treasury:001'), payee: t('treasury:002'), remainingBn: 1 } };
-  ok(w.fn.run(w.A, '001', moves(['002', 9]), '002') === null && w.calls.filter(c => c[0] !== 'qTt').length === 0,
+  ok(w.fn.run(w.A, '001', moves(['002', 9]), '002') === null && w.calls.filter(c => c[0] !== 'QnA').length === 0,
     'precheck: an obligation between the two that cannot be cancelled (no retirement account) leaves everything untouched');
 }
 { // Finding 2: succession claims the conquered state holds on third countries (not bilateral) pass to the heir.
@@ -212,9 +213,9 @@ for (const heirNet of [100, 0, -40, -100]) {
   const p = F.positions['gov:005:succession:001:1'];
   ok(!p['treasury:001'] && p['treasury:002']?.quantity === 20 && p['treasury:002'].bookValueBn === 20 && p['treasury:002'].cashAccountId === 'cashAccountId:002' && p['treasury:002'].assetAccountId === 'claim:001' &&
     F.instruments['gov:005:succession:001:1'].terms.creditorCountryKey === '002', 'a 20 bn succession claim on a third country: held by the heir, creditor the heir (no dead-creditor write-down)');
-  ok(F.positions['bil:1']['treasury:001'] && F.instruments['bil:1'].terms.creditorCountryKey === '001', 'bilateral instruments are left to Eha');
+  ok(F.positions['bil:1']['treasury:001'] && F.instruments['bil:1'].terms.creditorCountryKey === '001', 'bilateral instruments are left to VpA');
   ok(F.positions['gov:006:succession:001:1']['treasury:001'], 'a claim the heir already co-holds is not merged (left as the game has it)');
-  ok(order(calls).indexOf('xsg') > order(calls).indexOf('Eha') && order(calls).indexOf('xsg') < order(calls).indexOf('UCt'), 'xsg runs again after the move, so a claim on the heir itself is released');
+  ok(order(calls).indexOf('xsg') > order(calls).indexOf('VpA') && order(calls).indexOf('xsg') < order(calls).indexOf('IJt'), 'xsg runs again after the move, so a claim on the heir itself is released');
 }
 { // Finding 3: inherited lots are reclassified against the heir's currency (as the game's currency reform does).
   const a = makeWorld({ heirCcy: 'EUR' });
@@ -233,7 +234,7 @@ const untouched = (label, mutate, args) => {
   const w = makeWorld();
   mutate?.(w);
   const r = w.fn.run(w.A, ...(args || ['001', moves(['002', 9]), '002']));
-  ok(r === null && w.calls.filter(c => c[0] !== 'qTt').length === 0, `${label}: nothing moved`);
+  ok(r === null && w.calls.filter(c => c[0] !== 'QnA').length === 0, `${label}: nothing moved`);
 };
 untouched('no heir', null, ['001', moves(['002', 9]), null]);
 untouched('heir is the conquered country', null, ['001', moves(['002', 9]), '001']);

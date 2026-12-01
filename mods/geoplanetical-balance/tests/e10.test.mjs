@@ -1,5 +1,6 @@
 // E10 function test: the sector power-cost adjustment (CpB, powerCostUnit) from the patched and the original bundle,
 // with the game's own price breakdown (eLB) and stubbed goods. Usage: node mods/geoplanetical-balance/tests/e10.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -21,17 +22,17 @@ const slice = (text, startText, endText) => {
   return text.slice(i, j + endText.length);
 };
 const fn = text => {
-  const eLBsrc = slice(text, 'function sra(', 'transmissionRatio:c}}');
-  const eLB = new Function('MNr', `return (${eLBsrc})`)(I2G);
-  const at = text.indexOf('a.powerCostUnit[s]=t?0:Br(');
+  const eLBsrc = slice(text, 'function XbA(', 'transmissionRatio:l}}');
+  const eLB = new Function('m5r', `return (${eLBsrc})`)(I2G);
+  const at = text.indexOf('A.powerCostUnit[i]=t?0:Za(');
   const start = text.lastIndexOf('function ', at);
   // Since 26368058 the game adds electrified industry's power use at the current generation cost (WvB) after the clamp;
   // the function ends after that term (`/1e3}}`), which E10 also changes.
-  const wvb = text.indexOf('+hKt(e,Dt[s].id)*', at);
-  if (wvb < 0 || wvb - at > 400) throw new Error('hKt term not found after powerCostUnit');
+  const wvb = text.indexOf('+xnA(e,Tt[i].id)*', at);
+  if (wvb < 0 || wvb - at > 400) throw new Error('xnA term not found after powerCostUnit');
   const src = text.slice(start, text.indexOf('/1e3}}', wvb) + '/1e3}}'.length);
-  if (!src.startsWith('function ana(')) throw new Error('ana not found');
-  const CpB = new Function('yot', 'Se', 'ii', 'Dt', 'aa', 'Br', 'oo', 'sra', 'gPe', 'hKt', `return (${src})`)(
+  if (!src.startsWith('function $SA(')) throw new Error('$SA not found');
+  const CpB = new Function('E4t', 'Me', 'zn', 'Tt', 'iA', 'Za', 'Cr', 'XbA', 'gTe', 'xnA', `return (${src})`)(
     () => {}, XB.length, Kw, XB, mB, clamp, clamp, eLB, s => TRANSMISSION.has(String(s)), () => electrified);
   return { CpB, eLB };
 };
@@ -90,7 +91,7 @@ electrified = 0.5;
   const c = { s: 0.4, s0: 0, genCost: 60 };
   const support = e => p0.contract * (TRANSMISSION.has(Kw[e]) ? p0.transmissionRatio : 1) * 0.4;
   const pe = run(P, country(c)), ve = run(V, country(c));
-  check(ve.every((x, i) => close(x, base[i] + 0.5 * 60 / 1e3)), 'vanilla: electrified power use (hKt) added at the generation cost, after the clamp');
+  check(ve.every((x, i) => close(x, base[i] + 0.5 * 60 / 1e3)), 'vanilla: electrified power use (xnA) added at the generation cost, after the clamp');
   check(pe.every((x, i) => close(x, up[i] + 0.5 * Math.max(0, 60 - support(i)) / 1e3)), 'electrified power use priced at generation cost less the support change, after the clamp');
   check(pe.every((x, i) => x < ve[i]), 'a subsidy above the day-0 rate lowers electrified power cost too');
   for (const s of [0, 0.3]) check(same(run(P, country({ s, s0: s, genCost: 75 })), run(V, country({ s, s0: s, genCost: 75 }))), `electrified, rate at its day-0 value ${s}: bit-identical`);

@@ -7,8 +7,8 @@
     {
       "anchor": "[\"sovereign\",\"micro\"].includes(",
       "near": 300,
-      "find": "let t=hA(e.key).status;return t===\"sovereign\"||t===\"micro\"}",
-      "replace": "let __geobalS=hA(e.key),t=__geobalS.status;return t===\"sovereign\"||t===\"micro\"||(t===\"dependency\"||t===\"disputed\")&&!!__geobalS.relationProfile&&(!e.constitutional||e.constitutional.actorKind===\"sovereign_state\")}"
+      "find": "let t=vx(e.key).status;return t===\"sovereign\"||t===\"micro\"}",
+      "replace": "let __geobalS=vx(e.key),t=__geobalS.status;return t===\"sovereign\"||t===\"micro\"||(t===\"dependency\"||t===\"disputed\")&&!!__geobalS.relationProfile&&(!e.constitutional||e.constitutional.actorKind===\"sovereign_state\")}"
     }
   ]
 }

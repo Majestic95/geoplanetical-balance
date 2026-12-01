@@ -7,38 +7,38 @@
     {
       "anchor": "get publicContext(){return",
       "near": 300,
-      "find": "function Pae(e,t){",
-      "replace": "function __geobalElecNear(e,t){let n=Oh(e,t),a=Number(t?.approval),r=Number.isFinite(a)?Math.min(1,Math.max(0,(45-a)/20)):0;return n*(1+r)+(Lpe(e,t)==null?0:.25*r)}function Pae(e,t){"
+      "find": "function X0e(e,t){",
+      "replace": "function __geobalElecNear(e,t){let n=gh(e,t),a=Number(t?.approval),r=Number.isFinite(a)?Math.min(1,Math.max(0,(45-a)/20)):0;return n*(1+r)+(LR(e,t)==null?0:.25*r)}function X0e(e,t){"
     },
     {
       "anchor": "get publicContext(){return",
       "near": 200,
-      "find": "get publicWeight(){return n??=_f(t)*(.15+.45*Oh(e,t))}",
-      "replace": "get publicWeight(){return n??=_f(t)*(.15+.45*__geobalElecNear(e,t))}"
+      "find": "get publicWeight(){return o??=xm(t)*(.15+.45*gh(e,t))}",
+      "replace": "get publicWeight(){return o??=xm(t)*(.15+.45*__geobalElecNear(e,t))}"
     },
     {
       "anchor": "?.publicContext)",
       "near": 200,
-      "find": "h=o?.publicWeight??_f(t)*(.15+.45*Oh(e,t))",
-      "replace": "h=o?.publicWeight??_f(t)*(.15+.45*__geobalElecNear(e,t))"
+      "find": "Q=r?.publicWeight??xm(t)*(.15+.45*gh(e,t))",
+      "replace": "Q=r?.publicWeight??xm(t)*(.15+.45*__geobalElecNear(e,t))"
     },
     {
       "anchor": "climateUrgency:",
       "near": 400,
-      "find": "i=_f(t),s=Oh(e,t),l=Math.max(0,Jh(e.climate?.temperatureOffset))",
-      "replace": "i=_f(t),s=__geobalElecNear(e,t),l=Math.max(0,Jh(e.climate?.temperatureOffset))"
+      "find": "n=xm(t),i=gh(e,t),s=Math.max(0,Gh(e.climate?.temperatureOffset))",
+      "replace": "n=xm(t),i=__geobalElecNear(e,t),s=Math.max(0,Gh(e.climate?.temperatureOffset))"
     },
     {
       "anchor": "climateUrgency:",
       "near": 200,
-      "find": "electoralPull:i*s,",
-      "replace": "electoralPull:Math.min(1,i*s),"
+      "find": "electoralPull:n*i,",
+      "replace": "electoralPull:Math.min(1,n*i),"
     },
     {
       "anchor": "climateUrgency:",
       "near": 200,
-      "find": "fiscalDiscipline:O4e(1-i*s*(1-",
-      "replace": "fiscalDiscipline:O4e(1-Math.min(1,i*s)*(1-"
+      "find": "fiscalDiscipline:D9e(1-n*i*(1-",
+      "replace": "fiscalDiscipline:D9e(1-Math.min(1,n*i)*(1-"
     }
   ]
 }

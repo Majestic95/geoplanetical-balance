@@ -1,0 +1,20 @@
+{
+  "id": "en13-below-break-even",
+  "finding": "EN13",
+  "effect": "Extraction sites whose net price is under the game's break-even estimate were labelled loss-making, but the estimate is charged to no one: it only decides whether an expansion of the site counts as profitable. The label now says below break-even. English and French only; the other 16 languages keep the old text.",
+  "bundle": "app.bundle.js",
+  "edits": [
+    {
+      "anchor": "\"rf.loss\":\"En d\\xE9ficit\"",
+      "near": 40,
+      "find": "\"rf.loss\":\"En d\\xE9ficit\"",
+      "replace": "\"rf.loss\":\"Sous le seuil de rentabilit\\xE9\""
+    },
+    {
+      "anchor": "\"rf.loss\":\"Loss-making\"",
+      "near": 40,
+      "find": "\"rf.loss\":\"Loss-making\"",
+      "replace": "\"rf.loss\":\"Below break-even\""
+    }
+  ]
+}

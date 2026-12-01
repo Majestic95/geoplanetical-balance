@@ -4,6 +4,7 @@
 // the day it reached 0 (stored per war in the player's sovereign record, cleared when support rises above 0).
 // The player's own collapse is unchanged. Negative control: the original never collapses the player's enemy.
 // Usage: node mods/geoplanetical-balance/tests/q20.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -21,14 +22,15 @@ const fnSrc = (text, name) => {
   return text.slice(s, i + 1);
 };
 // The statement runs from the player's-collapse test to the end of i8o (the brace after U8t(..."B",()=>{})).
+// Build 27016717 names: U8t is mFt, ds is Vi; the step's own locals are e, t, A (side A), a (side B).
 const tail = (text) => {
-  const head = 't.support.p<=0?U8t(e,t,a,r,"A",()=>ds(e,t,"front_collapsed",{notif:"bad"})):';
+  const head = 't.support.p<=0?mFt(e,t,A,a,"A",()=>Vi(e,t,"front_collapsed",{notif:"bad"})):';
   const s = text.indexOf(head);
   if (s < 0 || text.indexOf(head, s + 1) >= 0) throw new Error('collapse statement not found once');
-  return text.slice(s, text.indexOf('()=>{})}', text.indexOf('U8t(e,t,a,r,"B"', s)) + 7);
+  return text.slice(s, text.indexOf('()=>{})}', text.indexOf('mFt(e,t,A,a,"B"', s)) + 7);
 };
 const helpers = (text) => text.includes('function __geobalEnemyCollapse(') ? fnSrc(text, '__geobalWarKey') + fnSrc(text, '__geobalEnemyCollapse') : '';
-const load = (text) => new Function('e', 't', 'a', 'r', 'U8t', 'ds', `${helpers(text)}${tail(text)};`);
+const load = (text) => new Function('e', 't', 'A', 'a', 'mFt', 'Vi', `${helpers(text)}${tail(text)};`);
 const P = load(patched), O = load(original);
 check(tail(patched) !== tail(original) && !!helpers(patched), 'patch applied');
 

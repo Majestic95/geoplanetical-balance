@@ -7,17 +7,17 @@
 // active at D+150.
 // Run: node --max-old-space-size=6000 headless/prototype/probe-edits.mjs mods/geoplanetical-balance/tests/q20.probes.mjs
 //      --seed 12345 --days 30
-// Code uses 26734764 names. Test tooling only; never shipped.
+// Code uses 27016717 names. Test tooling only; never shipped.
 
 export const probes = [
   {
     id: 'q20-enemy-front-collapse',
     edits: ['q20-enemy-front-collapse#1'],
     code: String.raw`
-const e = Ogr.sim, pk = e.playerKey, me = e.countries.get(pk);
+const e = V$a.sim, pk = e.playerKey, me = e.countries.get(pk);
 let enemy = null, tried = 0;
-for (const c of [...e.countries.values()].sort((a, b) => K(a.key, b.key))) {
-  if (c.key === pk || ha(e, pk, c.key) || yr(e, pk, c.key)) continue;
+for (const c of [...e.countries.values()].sort((a, b) => k(a.key, b.key))) {
+  if (c.key === pk || dA(e, pk, c.key) || DA(e, pk, c.key)) continue;
   tried++;
   if (e.declareWar(c.key, 'conquest')) { enemy = c.key; break; }
   if (tried > 40) break;
@@ -28,11 +28,11 @@ const w = e.wars.get(enemy), foe = e.countries.get(enemy);
 check(!!w && w.sideAKey === pk && w.status === 'active', 'player is side A of an active war', JSON.stringify({ a: w?.sideAKey, s: w?.status }));
 check(!!e.finance?.sovereigns?.[pk], 'the player has a sovereign record');
 const ended = [];
-const prevEnd = e._onWarEnd, day0 = e.day, real8t = _8t;
+const prevEnd = e._onWarEnd, day0 = e.day, real8t = sFt;
 e._onWarEnd = (u) => { ended.push(u); prevEnd && prevEnd(u); };
 let support = 0;
-_8t = () => support;
-const stepAt = (d, s) => { e.day = d; support = s; const g = i8o(e, w, me, foe); for (let x = g.next(); !x.done; x = g.next()); };
+sFt = () => support;
+const stepAt = (d, s) => { e.day = d; support = s; const g = W2o(e, w, me, foe); for (let x = g.next(); !x.done; x = g.next()); };
 const live = () => e.wars.get(enemy) === w && !ended.length;
 const D = day0 + 1;
 const rec = () => JSON.stringify(e.finance?.sovereigns?.[pk]?.geobalEnemyZero ?? null);
@@ -48,7 +48,7 @@ try {
   stepAt(D + 150, 0);
   check(e.wars.get(enemy) !== w, 'day D+150: 60 days at 0, the war has ended', rec());
   check(ended.length === 1 && ended[0].outcome === 'victory', 'the player won', JSON.stringify(ended.map(u => u.outcome)));
-} finally { _8t = real8t; e._onWarEnd = prevEnd; e.day = day0; }
+} finally { sFt = real8t; e._onWarEnd = prevEnd; e.day = day0; }
 return { enemy, outcome: ended[0]?.outcome ?? null, annexed: ended[0]?.annexed ?? null, record: rec() };
 `,
   },

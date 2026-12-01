@@ -3,6 +3,7 @@
 // rebuild (YCr) and day-0 learning give the game's values.
 // uFt and SFt come from both bundles; the policy-yield helper zCr is stubbed.
 // Usage: node mods/geoplanetical-balance/tests/s6.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -21,7 +22,7 @@ const fnSrc = (text, name) => {
 };
 const K3 = (e, t, a = 1) => (t > 1e-12 ? e / t : a);
 const ao = (e, t, a) => Math.max(t, Math.min(a, e));
-const load = (text) => new Function('K3', 'ao', `const zCr=(t)=>t.__yield;${fnSrc(text, 'uFt')}${fnSrc(text, 'SFt')};return {uFt,SFt};`)(K3, ao);
+const load = (text) => new Function('KQ', 'wr', `const TEr=(t)=>t.__yield;${fnSrc(text, 'yBA')}${fnSrc(text, 'RBA')};return {uFt:yBA,SFt:RBA};`)(K3, ao);
 const P = load(patched), O = load(original);
 const level = (learn, opts = {}) => ({ eligibleM: 10, completionsLastMonthM: opts.comp ?? 0.1, learningIndex: learn,
   baseline: { eligibleM: 10, completionsM: 0.1, learningIndex: 0.6 } });
@@ -44,15 +45,15 @@ check(P.uFt(noBase, 0.7, true) === 0.7, 'no baseline: yield unchanged');
 const edu = (ls, lh) => ({ __yield: { mid: 0.8, high: 0.4 }, levels: { secondary: level(ls), higher: level(lh) } });
 const g0 = [0.2, 0.5, 0.3];
 const base = P.SFt(g0, edu(0.6, 0.6), true), oBase = O.SFt(g0, edu(0.6, 0.6));
-check(base.every((x, i) => Math.abs(x - oBase[i]) < 1e-12), 'SFt day-0 mix identical', base.map((x) => x.toFixed(3)).join('/'));
+check(base.every((x, i) => Math.abs(x - oBase[i]) < 1e-12), 'RBA day-0 mix identical', base.map((x) => x.toFixed(3)).join('/'));
 const good = P.SFt(g0, edu(0.72, 0.72), true), bad = P.SFt(g0, edu(0.45, 0.45), true);
 check(good[0] < base[0] && good[2] > base[2], 'better learning: fewer low-skill, more high-skill', good.map((x) => x.toFixed(3)).join('/'));
 check(bad[0] > base[0] && bad[2] < base[2], 'worse learning: more low-skill, fewer high-skill', bad.map((x) => x.toFixed(3)).join('/'));
 for (const mix of [good, bad, P.SFt(g0, edu(9, 9), true)]) check(mix.every((x) => x >= 0) && Math.abs(mix[0] + mix[1] + mix[2] - 1) < 1e-12, 'mix stays a valid share vector', mix.map((x) => x.toFixed(3)).join('/'));
 // Only the cohort-entry flow (PFt, generation0) is weighted; the monthly youth rebuild (YCr) is not.
 check(P.uFt(level(0.9), 0.7) === O.uFt(level(0.9), 0.7), 'unflagged call (youth rebuild): game value');
-{ const a = P.SFt(g0, edu(0.72, 0.72)), b = O.SFt(g0, edu(0.72, 0.72)); check(a.every((x, i) => x === b[i]), 'SFt without the flag: game mix'); }
-check(fnSrc(patched, 'PFt').includes('SFt(e.skills.generation0,e,!0)'), 'PFt weights the cohort entering the adult stock');
-check(!fnSrc(patched, 'YCr').includes(',!0)'), 'YCr does not');
+{ const a = P.SFt(g0, edu(0.72, 0.72)), b = O.SFt(g0, edu(0.72, 0.72)); check(a.every((x, i) => x === b[i]), 'RBA without the flag: game mix'); }
+check(fnSrc(patched, 'DBA').includes('RBA(e.skills.generation0,e,!0)'), 'DBA weights the cohort entering the adult stock');
+check(!fnSrc(patched, 'NEr').includes(',!0)'), 'NEr does not');
 console.log(failures ? `${failures} of ${checks} checks failed` : `all ${checks} checks passed`);
 process.exit(failures ? 1 : 0);

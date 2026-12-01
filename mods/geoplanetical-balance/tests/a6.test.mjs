@@ -1,11 +1,12 @@
 // A6 function test: the smoothed tier value from the patched bundle. Usage: node mods/geoplanetical-balance/tests/a6.test.mjs
 // Minified names in comments are those of build 26296134; the code and strings use the current build's names.
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
 
 const text = buildAll(pinnedBuild(), loadMods(MODS_DIR, { only: ['geoplanetical-balance'] })).get('simulation-worker.bundle.js').text;
-const a = text.indexOf('function __geobalStep('), b = text.indexOf('function sd(e){', a);
+const a = text.indexOf('function __geobalStep('), b = text.indexOf('function I1(e){', a);
 const { tier, step } = new Function(`${text.slice(a, b)};return { tier: __geobalTierValue, step: __geobalStep };`)();
 let failures = 0, checks = 0;
 const check = (ok, what) => { checks++; if (!ok) { failures++; console.log(`FAIL ${what}`); } };
@@ -36,9 +37,9 @@ for (const [name, v] of Object.entries(FIELDS)) {
 {
   const original = readFileSync(bundlePath(pinnedBuild(), 'simulation-worker.bundle.js'), 'utf8');
   const no = src => {
-    const s = src.indexOf('function __geobalStep(') >= 0 ? src.indexOf('function __geobalStep(') : src.indexOf('function sd(e){');
-    const e = src.indexOf('}}', src.indexOf('function sd(e){')) + 2;
-    return new Function('R7', 'uMr', 'BLt', `${src.slice(s, e)};return sd;`)((x, lo, hi) => Math.max(lo, Math.min(hi, x)), () => 1.3, () => 0.002);
+    const s = src.indexOf('function __geobalStep(') >= 0 ? src.indexOf('function __geobalStep(') : src.indexOf('function I1(e){');
+    const e = src.indexOf('}}', src.indexOf('function I1(e){')) + 2;
+    return new Function('Oy', 'A1r', 'L1A', `${src.slice(s, e)};return I1;`)((x, lo, hi) => Math.max(lo, Math.min(hi, x)), () => 1.3, () => 0.002);
   };
   const p = no(text), v = no(original);
   for (const g of [0.4, 0.7, 2, 3, 6, 10, 18, 25, 60]) {

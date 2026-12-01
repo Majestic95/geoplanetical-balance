@@ -3,6 +3,7 @@
 // and the country inspector's snapshot, Ayr) still read the setting rather than a constant. Also shows the settled
 // scale: alignment x 45 with no aid passes 40 from alignment 0.89 and never passes 60.
 // Usage: node mods/geoplanetical-balance/tests/lc1.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { workspaceBuild, buildAll, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
 
@@ -28,14 +29,14 @@ check(o.alignmentScale === 45 && o.driftPerMonth === .08 && o.allyFloor === 45, 
 
 const readers = text => (text.match(/\.allyAcceptRelation\b/g) || []).length;
 check(readers(patched) === 4 && readers(withoutFix) === 4, 'four reads of the setting, unchanged (TNo filter, MAe test, MAe refusal reason, the inspector snapshot)', `${readers(withoutFix)} -> ${readers(patched)}`);
-check(patched.includes('At(e,n.partner,t)>=r.allyAcceptRelation') && patched.includes('i>=r.allyAcceptRelation&&n>=r.allyAcceptAlign'),
+check(patched.includes('xt(e,o.partner,t)>=a.allyAcceptRelation') && patched.includes('n>=a.allyAcceptRelation&&o>=a.allyAcceptAlign'),
   'TNo and MAe compare relations with the setting');
 // Settled relations (alignment x 45, no aid) against each bar.
 const settled = a => a * o.alignmentScale;
 check(settled(.89) >= 40 && settled(.88) < 40, 'at 40 a pair without aid stays eligible from alignment 0.89');
 check(settled(1) < 60, 'at 60 no pair without aid stays eligible once relations settle');
 check(!/allyAcceptRelation:60/.test(patched), 'no copy of the old bar left in the simulation');
-check(patched.includes('allianceAcceptance:{relationMin:$f(Jr.relations.allyAcceptRelation)'), 'the inspector snapshot sends the setting, so the "close" badge moves with it');
+check(patched.includes('allianceAcceptance:{relationMin:of(Dr.relations.allyAcceptRelation)'), 'the inspector snapshot sends the setting, so the "close" badge moves with it');
 
 console.log(failures ? `${failures} of ${checks} checks failed` : `all ${checks} checks passed`);
 process.exit(failures ? 1 : 0);

@@ -5,6 +5,7 @@
 // the same credit. qCa and the module quote's credit statement are sliced from the balance mod built with and without
 // this patch and run with stubs for the helium-3 price, the stock cap and the country's stock.
 // Usage: node mods/geoplanetical-balance/tests/x3.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { workspaceBuild, buildAll, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
 
@@ -17,24 +18,26 @@ const patched = SIMB(MOD), withoutFix = SIMB({ ...MOD, patches: MOD.patches.filt
 let failures = 0, checks = 0;
 const check = (ok, what, detail = '') => { checks++; if (!ok) { failures++; console.log(`FAIL ${what}${detail ? `: ${detail}` : ''}`); } };
 
-const ANCHOR = '{machinery:.45,electronics:.35,metal_products:.2}),w3t=';
-const QUOTE_HEAD = 'C=y2(e,t)?.strategicStock||{},_=M*F0o,k={},R=';
-const QUOTE_END = 'let x=R*w3t;';
+const ANCHOR = '{machinery:.45,electronics:.35,metal_products:.2}),kje=';
+// 27016717: the module quote (ura) takes the stock c from its arguments and leaves out tonnes already committed to
+// the order (A.strategicInputs); cost w, cap I, tonnes M, credit R.
+const QUOTE_HEAD = 'I=w*_Yr,C={},M=';
+const QUOTE_END = 'let R=M*kje;';
 const lib = text => {
   const a = text.indexOf(ANCHOR);
   if (a < 0 || text.indexOf(ANCHOR, a + 1) >= 0) throw new Error('constant not found once');
   const w3t = Number(text.slice(a + ANCHOR.length, text.indexOf(',', a + ANCHOR.length)));
-  const s = text.indexOf('function qCa(e,t,a={}){'), e = text.indexOf('}function R3t(', s) + 1;
-  if (s < 0 || e - s > 500) throw new Error('qCa not found');
+  const s = text.indexOf('function Iye(e,t,A={}){'), e = text.indexOf('}function yra(', s) + 1;
+  if (s < 0 || e <= s || e - s > 500) throw new Error('Iye not found');
   // Since 1.1.5 the cargo value also counts Mars deposits (a5: the deposit ids, HKe: their Earth price), outside X3.
-  const qCa = new Function('xe', 'AEe', 'l2e', 'w3t', 'a5', 'HKe', `${text.slice(s, e)};return qCa;`)(
+  const qCa = new Function('Fe', 'khe', 'Iie', 'kje', 'G4', 'Cje', `${text.slice(s, e)};return Iye;`)(
     x => Number(x) || 0, () => 1000, () => 2.5, w3t, ['gold'], (A, k, id, q) => 3 * q);
-  // The module quote's credit: R tonnes of the country's stock, at most 20 % of the cost M (F0o), credit x = R * w3t.
+  // The module quote's credit: M tonnes of the country's stock, at most 20 % of the cost w (_Yr), credit R = M * kje.
   const q0 = text.indexOf(QUOTE_HEAD), q1 = text.indexOf(QUOTE_END, q0);
   if (q0 < 0 || text.indexOf(QUOTE_HEAD, q0 + 1) >= 0 || q1 < 0 || q1 - q0 > 300) throw new Error('module quote not found once');
   const body = text.slice(q0, q1 + QUOTE_END.length);
-  const quote = new Function('y2', 'xe', 'F0o', 'w3t', 'M', 'e', 't', `let ${body}return{R,x,k};`)
-    .bind(null, (A) => ({ strategicStock: A.stock }), x => Number(x) || 0, 0.2, w3t);
+  const quote = new Function('Fe', '_Yr', 'kje', 'w', 'c', 'A', `let ${body}return{R:M,x:R,k:C};`)
+    .bind(null, x => Number(x) || 0, 0.2, w3t);
   return { w3t, qCa, quote, quoteText: body };
 };
 const P = lib(patched), V = lib(withoutFix);
@@ -46,11 +49,11 @@ check(P.qCa({}, 'X', { gold: 2 }) === 6 && V.qCa({}, 'X', { gold: 2 }) === 6, 'M
 check(P.quoteText === V.quoteText, 'module quote credit code identical in both builds');
 // A 1 bn module, 5 000 t in stock: the 20 % cap binds at 2.5 t, credit 0.2 bn, in both builds; the stock is not swept.
 for (const [M, stock] of [[1, 5000], [1, 1], [0.5, 0], [10, 100]]) {
-  const p = P.quote(M, { stock: { refined_space_metals: stock } }, {}), v = V.quote(M, { stock: { refined_space_metals: stock } }, {});
+  const p = P.quote(M, { refined_space_metals: stock }, { strategicInputs: {} }), v = V.quote(M, { refined_space_metals: stock }, { strategicInputs: {} });
   check(p.R === v.R && p.x === v.x, `module order (cost ${M} bn, stock ${stock} t): same tonnage and credit`, `${JSON.stringify(p)} vs ${JSON.stringify(v)}`);
   if (M === 1 && stock === 5000) check(Math.abs(p.R - 2.5) < 1e-9 && Math.abs(p.x - 0.2) < 1e-12, '5 000 t in stock: the order uses 2.5 t for a 0.2 bn credit', JSON.stringify(p));
 }
-const around = (text, a = text.indexOf('function qCa('), c = text.indexOf('}function R3t(', a)) => text.slice(a - 2000, a) + text.slice(c, c + 2000);
+const around = (text, a = text.indexOf('function Iye('), c = text.indexOf('}function yra(', a)) => text.slice(a - 2000, a) + text.slice(c, c + 2000);
 check(around(withoutFix) === around(patched), 'nothing else changed around the return-cargo value');
 
 console.log(failures ? `${failures} of ${checks} checks FAILED` : `${checks}/${checks} checks passed`);

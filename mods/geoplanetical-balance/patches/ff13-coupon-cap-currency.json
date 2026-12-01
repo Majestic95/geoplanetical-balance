@@ -1,0 +1,20 @@
+{
+  "id": "ff13-coupon-cap-currency",
+  "finding": "FF13",
+  "effect": "After a default, the cap on the new interest rate of restructured bonds now follows the inflation of the currency each bond is written in. The game capped every restructured bond at the defaulter's own expected inflation plus 1.9 points, even dollar or euro bonds: a defaulter with 100% inflation kept paying its old dollar coupon (the cap was far above it), while a defaulter with 1% inflation had its dollar coupons cut to 2.9%, below what dollar lenders earn anywhere. Now a bond in another country's currency is capped with the same game rule (inflation plus 1.5 plus 0.4) on that currency's expected inflation, read from the game's own record of that currency (the figure the home cap uses for the home currency; 2% if the currency is missing or retired, the rule's own fallback). Bonds in the country's own currency keep the cap they had. Real-world behaviour: coupons on restructured foreign-currency bonds are set against the lender currency's rates, not the debtor's inflation (Argentina's 2020 dollar bonds step up from 0.125% to about 5% while Argentine inflation was above 30%; Greece's 2012 exchange paid 2% rising to 4.3% in euros). Only defaulters with restructured, non-monetised bonds are affected; payments can go either way. No new saved state. Day-0 effect: none (no country starts restructured).",
+  "bundle": "simulation-worker.bundle.js",
+  "edits": [
+    {
+      "anchor": "terms.monetized",
+      "near": 200,
+      "find": "function gQA(e,t,A){let a=0;for(let r of bi(e,t,!0))r.terms?.defaultStatus!==\"restructured\"||r.terms.monetized||Qt(r.terms.couponRatePct)>A&&(r.terms.couponRatePct=A,a++);return a}",
+      "replace": "function gQA(e,t,A,__geobalFF13C,__geobalFF13W){let a=0;for(let r of bi(e,t,!0)){if(r.terms?.defaultStatus!==\"restructured\"||r.terms.monetized)continue;let __geobalFF13Cap=A;if(__geobalFF13C&&r.currencyCode&&r.currencyCode!==(__geobalFF13C.ccyCode||__geobalFF13C.ccy?.code||\"USD\")){let __geobalFF13Y=__geobalFF13W?.currencies?.get?.(r.currencyCode);__geobalFF13Cap=yVr(__geobalFF13Y&&!__geobalFF13Y.dead?__geobalFF13Y:void 0)}Qt(r.terms.couponRatePct)>__geobalFF13Cap&&(r.terms.couponRatePct=__geobalFF13Cap,a++)}return a}"
+    },
+    {
+      "anchor": "finance.rating_outlook_changed",
+      "near": 1000,
+      "find": "let A=gQA(e.finance,t.key,yVr(t));",
+      "replace": "let A=gQA(e.finance,t.key,yVr(t),t,e);"
+    }
+  ]
+}

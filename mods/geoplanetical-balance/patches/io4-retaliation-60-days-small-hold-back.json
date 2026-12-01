@@ -7,20 +7,20 @@
     {
       "anchor": "trade.disputes_opened",
       "near": 1900,
-      "find": "p=Math.max(i,c.activeDay)+30,",
-      "replace": "p=Math.max(i,c.activeDay)+60,"
+      "find": "d=Math.max(n,l.activeDay)+30,",
+      "replace": "d=Math.max(n,l.activeDay)+60,"
     },
     {
-      "anchor": "verb:\"trade.requestActMandate\",draft:n",
+      "anchor": "verb:\"trade.requestActMandate\",draft:",
       "near": 700,
-      "find": "function SGo(e,t){let a=dGo(e,t.key).filter(s=>!fGo(e,t,s));",
-      "replace": "function __geobalRetaliationHoldBack(e,a){let c=new Set(Xe(e,a.complainantPartyId)),r=new Set(Xe(e,a.respondentPartyId));if(!c.size||!r.size)return!1;let g=s=>{let v=0;for(let k of[...s].sort())v+=Math.max(0,Number(e.countries.get(k)?.gdp)||0);return v},gc=g(c),gr=g(r);if(!(gr>0)||gc>=.05*gr)return!1;let to=0,all=0;for(let f of nr(e)||[]){if(!c.has(f.exporterActorId)||c.has(f.importerActorId))continue;let v=Math.max(0,Number(f.tradeValue)||0);all+=v,r.has(f.importerActorId)&&(to+=v)}return all>0&&to>=.25*all}function SGo(e,t){let a=dGo(e,t.key).filter(s=>!fGo(e,t,s));"
+      "find": "function bPo(e,t){let A=EPo(e,t.key).filter(i=>!QPo(e,t,i));",
+      "replace": "function __geobalRetaliationHoldBack(e,a){let c=new Set(Bt(e,a.complainantPartyId)),r=new Set(Bt(e,a.respondentPartyId));if(!c.size||!r.size)return!1;let g=s=>{let v=0;for(let k of[...s].sort())v+=Math.max(0,Number(e.countries.get(k)?.gdp)||0);return v},gc=g(c),gr=g(r);if(!(gr>0)||gc>=.05*gr)return!1;let to=0,all=0;for(let f of LA(e)||[]){if(!c.has(f.exporterActorId)||c.has(f.importerActorId))continue;let v=Math.max(0,Number(f.tradeValue)||0);all+=v,r.has(f.importerActorId)&&(to+=v)}return all>0&&to>=.25*all}function bPo(e,t){let A=EPo(e,t.key).filter(i=>!QPo(e,t,i));"
     },
     {
-      "anchor": "verb:\"trade.requestActMandate\",draft:n",
-      "near": 4000,
-      "find": "&&!uGo(e,r)).sort((r,o)=>r.openedDay-o.openedDay||K(r.id,o.id)).slice(0,eGo)}",
-      "replace": "&&!uGo(e,r)&&!__geobalRetaliationHoldBack(e,r)).sort((r,o)=>r.openedDay-o.openedDay||K(r.id,o.id)).slice(0,eGo)}"
+      "anchor": "verb:\"trade.requestActMandate\",draft:",
+      "near": 4500,
+      "find": "&&!dPo(e,a)).sort((a,r)=>a.openedDay-r.openedDay||k(a.id,r.id)).slice(0,APo)}",
+      "replace": "&&!dPo(e,a)&&!__geobalRetaliationHoldBack(e,a)).sort((a,r)=>a.openedDay-r.openedDay||k(a.id,r.id)).slice(0,APo)}"
     }
   ]
 }

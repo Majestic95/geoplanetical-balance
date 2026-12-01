@@ -1,6 +1,7 @@
 // H12 function test: the fertility target's income term r = k(tfr0) x ln(gdpCap / gdpCap0), patched vs original.
 // Minified names in comments are those of build 26296134; the code and strings use the current build's names.
 // Usage: node mods/geoplanetical-balance/tests/h12.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -10,11 +11,11 @@ const original = readFileSync(bundlePath(build, 'simulation-worker.bundle.js'), 
 const patched = buildAll(build, loadMods(MODS_DIR, { only: ['geoplanetical-balance'] })).get('simulation-worker.bundle.js').text;
 // The income term's slope k: a number in the original, a function of tfr0 (day-0 fertility) in the patch.
 const slopeOf = text => {
-  const i = text.indexOf('function Qot('), a = text.indexOf(',i=', i) + 3, b = text.indexOf('*Zot(e)', a);
-  return new Function('r', `return ${text.slice(a, b)}`);
+  const i = text.indexOf('function HNe('), a = text.indexOf(',n=', i) + 3, b = text.indexOf('*Dae(e)', a);
+  return new Function('a', `return ${text.slice(a, b)}`);
 };
 const rz = text => {
-  const i = text.indexOf('function Zot(');
+  const i = text.indexOf('function Dae(');
   return new Function(`return (${text.slice(i, text.indexOf('}', i) + 1)})`)();
 };
 let failures = 0, checks = 0;

@@ -6,8 +6,8 @@
   "edits": [
     {
       "anchor": ".avoidableDeathsPer100kYear=",
-      "find": "t.laborHoursIndex=vn(1-(f-t.seed.sickDays0Per100kYear)/(260*1e5)",
-      "replace": "t.laborHoursIndex=vn(1-(__gbN=>__gbN>0?.06*(f-Ur(t.epidemicHospitalNeedPer100k)*Ur(t.lines.hospital.unmetRate)*5-t.seed.sickDays0Per100kYear)/__gbN:0)(Bh.reduce((__gbI,__gbU)=>__gbI+Ur(t.lines[__gbU].need0Per100k)*(__gbU===\"hospital\"?5:__gbU===\"emergency\"?3:__gbU===\"maternal\"?2.5:1.4),0))",
+      "find": "t.laborHoursIndex=co(1-(f-t.seed.sickDays0Per100kYear)/(260*1e5)",
+      "replace": "t.laborHoursIndex=co(1-(__gbN=>__gbN>0?.06*(f-Ia(t.epidemicHospitalNeedPer100k)*Ia(t.lines.hospital.unmetRate)*5-t.seed.sickDays0Per100kYear)/__gbN:0)(Op.reduce((__gbI,__gbU)=>__gbI+Ia(t.lines[__gbU].need0Per100k)*(__gbU===\"hospital\"?5:__gbU===\"emergency\"?3:__gbU===\"maternal\"?2.5:1.4),0))",
       "near": 400
     }
   ]

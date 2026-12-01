@@ -1,10 +1,11 @@
-// Q14 function test: the arms-industry quote (QM) prices a new line at one year of its added output (was 30%) and
+// Q14 function test: the arms-industry quote (eR) prices a new line at one year of its added output (was 30%) and
 // sets its lead time: an expansion of an existing line 12 months for ammunition and explosives, 24 for most goods, 36
 // for ships (was 6, 18, 36); a first line (no capacity) 24, 36 and 48 months (was 6 for every good), also in the
-// procurement scheduler's first-line wait (p5a). The cost and lead-time
+// procurement scheduler's first-line wait (RWA). The cost and lead-time
 // expressions are cut from both bundles and run with the game's rounding stubbed. Negative control: the original
 // quotes 30% and a 6-month first line.
 // Usage: node mods/geoplanetical-balance/tests/q14.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -21,8 +22,8 @@ const cut = (text, from, to) => {
   if (j < 0 || j - i > 600) throw new Error(`${to} not near ${from}`);
   return text.slice(i, j);
 };
-const PCT = Number((/,Pct=(\d+);/.exec(original) || [])[1]);
-// g (cost) and v (months) from `g=ae(` to `,b=e.finance`; m (validity amount) from `m=n?` to `,f=`.
+const PCT = Number((/,j9t=(\d+);/.exec(original) || [])[1]);
+// cost (m) and months (f) from `m=ie(` to `,g=e.finance`; validity amount (E) from `E=o?` to `,B=`.
 const fnSrc = (text, name) => {
   const s = text.indexOf(`function ${name}(`);
   if (s < 0 || text.indexOf(`function ${name}(`, s + 1) >= 0) throw new Error(`${name}: not found once`);
@@ -31,12 +32,12 @@ const fnSrc = (text, name) => {
   return text.slice(s, i + 1);
 };
 const helper = (text) => (text.includes('function __geobalFirstLineMonths(') ? fnSrc(text, '__geobalFirstLineMonths') : '');
-const quote = (text) => new Function('h', 's', 'a', 'p', 'n', 'o', 'ae', 'Pct',
-  `${helper(text)};let g,v,m;${cut(text, 'g=ae(Math.max(0,h*', ',b=e.finance')};${cut(text, 'm=n?p*o.base*', ',f=Number.isFinite(m)')};return {g,v,m};`);
+const quote = (text) => new Function('Q', 'i', 'A', 'd', 'o', 'r', 'ie', 'j9t',
+  `${helper(text)};let m,f,E;${cut(text, 'm=ie(Math.max(0,Q*', ',g=e.finance')};${cut(text, 'E=o?d*r.base*', ',B=Number.isFinite(E)')};return {g:m,v:f,m:E};`);
 const stubAe = (x) => Math.ceil(x * 100) / 100;
 const run = (text, { h = 10, s = 0, a = 'ammunition', p = 2 } = {}) => quote(text)(h, s, a, p, true, { base: 5 }, stubAe, PCT);
 check(PCT === 6, 'the game\'s first-line constant is 6 months', String(PCT));
-check(cut(patched, 'g=ae(Math.max(0,h*', ',b=e.finance') !== cut(original, 'g=ae(Math.max(0,h*', ',b=e.finance'), 'patch applied');
+check(cut(patched, 'm=ie(Math.max(0,Q*', ',g=e.finance') !== cut(original, 'm=ie(Math.max(0,Q*', ',g=e.finance'), 'patch applied');
 
 // Negative control.
 check(run(original).g === 3 && run(original).v === 6, 'original: 30% and a 6-month first line', JSON.stringify(run(original)));
@@ -58,9 +59,9 @@ for (const a of ['ammunition', 'naval_military', 'land_weapons']) {
   check(months(1, a) >= run(original, { s: 1, a }).v && months(0, a) > run(original, { s: 0, a }).v, `never quicker than the game (${a})`);
 }
 
-// The procurement scheduler's wait for a producer with no capacity (p5a, read by eL for contract months) follows the
+// The procurement scheduler's wait for a producer with no capacity (RWA) follows the
 // first-line months; with capacity it is 0, and a line being built gives its months left (unchanged).
-const sched = (text) => new Function('dh', 'Pct', `${helper(text)}${fnSrc(text, 'p5a')};return p5a;`)((c, g) => c.cap?.[g] || 0, PCT);
+const sched = (text) => new Function('$4', 'j9t', `${helper(text)}${fnSrc(text, 'RWA')};return RWA;`)((c, g) => c.cap?.[g] || 0, PCT);
 const SP = sched(patched), SO = sched(original);
 check(SO({}, 'ammunition') === 6 && SO({}, 'naval_military') === 6, 'original: the scheduler waits 6 months for any first line');
 for (const g of ['ammunition', 'explosives', 'naval_military', 'land_weapons', 'military_aircraft'])

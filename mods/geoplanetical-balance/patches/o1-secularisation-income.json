@@ -6,8 +6,8 @@
   "edits": [
     {
       "anchor": "Math.log10(7e4)-Math.log10(1200)",
-      "find": "let t=Math.max(500,ia(e?.gdpCap,ia(e?.gdpIncome,12e3)));",
-      "replace": "let t=Math.max(500,Number.isFinite(Number(e?.gdpCap))?Number(e.gdpCap)*1e3:ia(e?.gdpIncome,12e3));"
+      "find": "let t=Math.max(500,vA(e?.gdpCap,vA(e?.gdpIncome,12e3)));",
+      "replace": "let t=Math.max(500,Number.isFinite(Number(e?.gdpCap))?Number(e.gdpCap)*1e3:vA(e?.gdpIncome,12e3));"
     }
   ]
 }

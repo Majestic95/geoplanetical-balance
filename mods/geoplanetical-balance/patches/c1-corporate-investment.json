@@ -6,8 +6,8 @@
   "edits": [
     {
       "anchor": "\"contributionsBn\"",
-      "find": "validate(e,t,a){let r=e.finance?.companies?.[a.companyId];if(!r||r.headquartersCountryKey!==t?.key)return{ok:!1,reason:\"company\"};let o=Bde(e,a);return o.ok?!0:o},apply(e,t,a){return VYa(e,{type:\"country\",id:t.key},a)}",
-      "replace": "validate(e,t,a){let r=e.finance?.companies?.[a.companyId];if(!r||r.headquartersCountryKey!==t?.key)return{ok:!1,reason:\"company\"};if(!a.decisionSource&&r.ownership?.controlled!==!0&&Object.values(e.finance.projects||{}).some(k=>k.companyId===r.id&&k.status===\"funded\"&&(k.purpose||\"expansion\")===\"expansion\"))return{ok:!1,reason:\"active_project\",companyId:r.id};let o=Bde(e,a.decisionSource||r.ownership?.controlled===!0?a:{...a,requireProfitable:!0});return o.ok?!0:o},apply(e,t,a){let r=e.finance?.companies?.[a.companyId];return VYa(e,{type:\"country\",id:t.key},a.decisionSource||r?.ownership?.controlled===!0?a:{...a,requireProfitable:!0})}",
+      "find": "validate(e,t,A){let a=e.finance?.companies?.[A.companyId];if(!a||a.headquartersCountryKey!==t?.key)return{ok:!1,reason:\"company\"};let r=ghe(e,A);return r.ok?!0:r},apply(e,t,A){return U9a(e,{type:\"country\",id:t.key},A)}",
+      "replace": "validate(e,t,A){let a=e.finance?.companies?.[A.companyId];if(!a||a.headquartersCountryKey!==t?.key)return{ok:!1,reason:\"company\"};if(!A.decisionSource&&a.ownership?.controlled!==!0&&Object.values(e.finance.projects||{}).some(k=>k.companyId===a.id&&k.status===\"funded\"&&(k.purpose||\"expansion\")===\"expansion\"))return{ok:!1,reason:\"active_project\",companyId:a.id};let r=ghe(e,A.decisionSource||a.ownership?.controlled===!0?A:{...A,requireProfitable:!0});return r.ok?!0:r},apply(e,t,A){let a=e.finance?.companies?.[A.companyId];return U9a(e,{type:\"country\",id:t.key},A.decisionSource||a?.ownership?.controlled===!0?A:{...A,requireProfitable:!0})}",
       "near": 3200
     }
   ]

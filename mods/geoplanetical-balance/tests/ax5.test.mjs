@@ -1,8 +1,9 @@
-// AX5 function test: the AI budget policy's recession test (g4t's "support" mode) reads the ratio of the last three
+// AX5 function test: the AI budget policy's recession test (zkt's "support" mode) reads the ratio of the last three
 // months' real output to the three months before, taken from the game's twelve-month output ring (_gdpRing,
-// _gdpRingIdx), instead of this month against last month. The observation builder (h4t), the patch's helper, the mode
-// rule (g4t) and its constants are taken from the bundles; the fiscal-state helper Zn is stubbed.
+// _gdpRingIdx), instead of this month against last month. The observation builder (jkt), the patch's helper, the mode
+// rule (zkt) and its constants are taken from the bundles; the fiscal-state helper Un is stubbed (names of build 27016717).
 // Usage: node mods/geoplanetical-balance/tests/ax5.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -19,17 +20,17 @@ const fnSrc = (text, name) => {
   for (; i < text.length; i++) { if (text[i] === '{') depth++; else if (text[i] === '}' && --depth === 0) break; }
   return text.slice(s, i + 1);
 };
-// The constants block of the mode rule: `var C1o=.999,k1o=-.5,A1o=2,R1o=.5;` sits just before h4t.
+// The constants block of the mode rule: `var kVr=.999,RVr=-.5,DVr=2,xVr=.5;` sits just before jkt.
 const consts = (text) => {
-  const h = text.indexOf('function h4t(');
+  const h = text.indexOf('function jkt(');
   const v = text.lastIndexOf('var ', h);
   return text.slice(v, h);
 };
-const f4t = Number((/,f4t=([\d.]+),/.exec(original) || [])[1]);
-check(f4t > 0, 'primary-deficit threshold f4t read from the bundle', String(f4t));
-const src = (text) => consts(text) + `var f4t=${f4t};` + fnSrc(text, 'h4t') +
-  (text.includes('function __geobalGdpQ3(') ? fnSrc(text, '__geobalGdpQ3') : '') + fnSrc(text, 'g4t');
-const load = (text) => new Function('Zn', 'Zl', `${src(text)};return {h4t,g4t};`)(
+const Ykt = Number((/[,\s]Ykt=([\d.]+)[,;]/.exec(original) || [])[1]);
+check(Ykt > 0, 'primary-deficit threshold Ykt read from the bundle', String(Ykt));
+const src = (text) => consts(text) + `var Ykt=${Ykt};` + fnSrc(text, 'jkt') +
+  (text.includes('function __geobalGdpQ3(') ? fnSrc(text, '__geobalGdpQ3') : '') + fnSrc(text, 'zkt');
+const load = (text) => new Function('Un', 'ql', `${src(text)};return {jkt,zkt};`)(
   (c) => ({ deficitPct: c.deficitPct ?? 5, primaryDeficitPct: c.primaryDeficitPct ?? 4, crisis: !!c.crisis, pressure: c.pressure ?? 1 }),
   (e, t = 0) => (Number.isFinite(e) ? e : t),
 );
@@ -45,9 +46,9 @@ const country = (hist, extra = {}) => {
     debtRatio: 60, unemployment: 5, inflation: 2, ...extra };
 };
 const mode = (L, c, prevGdp) => {
-  const obs = L.h4t(c, 300);
+  const obs = L.jkt(c, 300);
   const prev = prevGdp == null ? null : { gdpBn: prevGdp, debtRatio: 60 };
-  return L.g4t(obs, prev, 0);
+  return L.zkt(obs, prev, 0);
 };
 
 // 1. Growing economy with one small dip this month (-0.3%): the original calls recession; the patch does not.
@@ -76,19 +77,19 @@ for (const [name, extra] of [['no ring', { _gdpRing: undefined }], ['short ring'
 // A non-finite or non-positive month among the six read falls back to the original test exactly, and the ratio is null.
 for (const bad of [NaN, Infinity, 0, -5]) for (const slot of [1, 4, 6]) {
   const c = country(dip); c._gdpRing[((c._gdpRingIdx - slot) % 12 + 12) % 12] = bad;
-  check(P.h4t(c, 300).__geobalGdpQ3 === null && mode(P, c, dip[10]) === mode(O, c, dip[10]),
-    `bad month (${bad}) at ring slot -${slot}: original test`, `${P.h4t(c, 300).__geobalGdpQ3} ${mode(P, c, dip[10])}`);
+  check(P.jkt(c, 300).__geobalGdpQ3 === null && mode(P, c, dip[10]) === mode(O, c, dip[10]),
+    `bad month (${bad}) at ring slot -${slot}: original test`, `${P.jkt(c, 300).__geobalGdpQ3} ${mode(P, c, dip[10])}`);
 }
 // A bad month outside the six read (seven months ago) does not matter.
 const far = country(dip); far._gdpRing[((far._gdpRingIdx - 7) % 12 + 12) % 12] = NaN;
-check(Number.isFinite(P.h4t(far, 300).__geobalGdpQ3), 'a bad month older than six months is ignored');
+check(Number.isFinite(P.jkt(far, 300).__geobalGdpQ3), 'a bad month older than six months is ignored');
 
 // 5. Crisis still wins, and the observation carries the ratio as a finite number.
 check(mode(P, country(rising, { }), null) !== 'crisis', 'no crisis without the crisis flag');
-const obs = P.h4t(country(rising), 300);
+const obs = P.jkt(country(rising), 300);
 check(Number.isFinite(obs.__geobalGdpQ3) && obs.__geobalGdpQ3 > 1, 'observation records the 3-month ratio', String(obs.__geobalGdpQ3));
 const crisisC = country(dip, { crisis: true });
-check(P.g4t({ ...P.h4t(crisisC, 300), crisis: true }, null, 0) === 'crisis', 'crisis mode unchanged');
+check(P.zkt({ ...P.jkt(crisisC, 300), crisis: true }, null, 0) === 'crisis', 'crisis mode unchanged');
 
 // 6. Same inputs, same answer (determinism of the helper).
 check(mode(P, country(dip), dip[10]) === mode(P, country(dip), dip[10]), 'deterministic');

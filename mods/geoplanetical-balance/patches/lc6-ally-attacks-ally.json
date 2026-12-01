@@ -7,56 +7,56 @@
     {
       "anchor": "\"fiscal_constraint\"",
       "near": 500,
-      "find": "d=t.memberBreach?.7:0,",
-      "replace": "d=0,"
+      "find": "u=t.memberBreach?.7:0,",
+      "replace": "u=0,"
     },
     {
       "anchor": "\"fiscal_constraint\"",
       "near": 500,
-      "find": "h=y>.9?\"join\":y>.42?\"support\":y>.12?\"access\":\"refuse\",g=[]",
-      "replace": "h=t.memberBreach?y>.12?\"access\":\"refuse\":y>.9?\"join\":y>.42?\"support\":y>.12?\"access\":\"refuse\",g=[]"
+      "find": "Q=p>.9?\"join\":p>.42?\"support\":p>.12?\"access\":\"refuse\",m=[]",
+      "replace": "Q=t.memberBreach?p>.12?\"access\":\"refuse\":p>.9?\"join\":p>.42?\"support\":p>.12?\"access\":\"refuse\",m=[]"
     },
     {
       "anchor": "kind:\"defense_refused\"",
       "near": 400,
-      "find": "if(c<1){for(let p of l)hde(p,e.day||0,eRe(a)),a===\"refuse\"&&p.violations.push({day:e.day||0,memberKey:r.memberKey,kind:\"defense_refused\"});let u=e.countries.get(r.defenderKey),d=e.countries.get(r.memberKey);bp(e,d,u,\"defense_refused\",{obligation:.8*(1-c)})}else{",
-      "replace": "if(c<1){if(!r.memberBreach){for(let p of l.filter(q=>!D7a(q).includes(r.aggressorKey)))hde(p,e.day||0,eRe(a)),a===\"refuse\"&&p.violations.push({day:e.day||0,memberKey:r.memberKey,kind:\"defense_refused\"});let u=e.countries.get(r.defenderKey),d=e.countries.get(r.memberKey);bp(e,d,u,\"defense_refused\",{obligation:.8*(1-c)})}}else{"
+      "find": "if(l<1){for(let d of s)ehe(d,e.day||0,eYe(A)),A===\"refuse\"&&d.violations.push({day:e.day||0,memberKey:a.memberKey,kind:\"defense_refused\"});let c=e.countries.get(a.defenderKey),u=e.countries.get(a.memberKey);t2(e,u,c,\"defense_refused\",{obligation:.8*(1-l)})}else{",
+      "replace": "if(l<1){if(!a.memberBreach){for(let d of s.filter(q=>!wVA(q).includes(a.aggressorKey)))ehe(d,e.day||0,eYe(A)),A===\"refuse\"&&d.violations.push({day:e.day||0,memberKey:a.memberKey,kind:\"defense_refused\"});let c=e.countries.get(a.defenderKey),u=e.countries.get(a.memberKey);t2(e,u,c,\"defense_refused\",{obligation:.8*(1-l)})}}else{"
     },
     {
       "anchor": "supportQuote:",
       "near": 200,
-      "find": "[\"join\",\"support\",\"access\",\"refuse\"].map(o=>[o,eRe(o)])",
-      "replace": "[\"join\",\"support\",\"access\",\"refuse\"].map(o=>[o,t.memberBreach&&L7a[o]<1?0:eRe(o)])"
+      "find": "[\"join\",\"support\",\"access\",\"refuse\"].map(r=>[r,eYe(r)])",
+      "replace": "[\"join\",\"support\",\"access\",\"refuse\"].map(r=>[r,t.memberBreach&&DVA[r]<1?0:eYe(r)])"
     },
     {
       "anchor": "response:\"pending\",score:null",
       "near": 200,
-      "find": "s.memberBreach||=n",
-      "replace": "s.memberBreach&&=n"
+      "find": "i.memberBreach||=o",
+      "replace": "i.memberBreach&&=o"
     },
     {
       "anchor": "kind:\"member_aggression\",warId:",
       "near": 300,
-      "find": "let p=c.has(d);if(d===a||!G7a(e,d))continue;",
-      "replace": "let p=s.every(x=>!qB(x,r,{theaterKey:r}).includes(d)||D7a(x).includes(a));if(d===a||!G7a(e,d))continue;"
+      "find": "let d=l.has(u);if(u===A||!kVA(e,u))continue;",
+      "replace": "let d=i.every(x=>!MW(x,a,{theaterKey:a}).includes(u)||wVA(x).includes(A));if(u===A||!kVA(e,u))continue;"
     },
     {
       "anchor": "kind:\"member_aggression\",warId:",
       "near": 400,
-      "find": "m.memberBreach||=p",
-      "replace": "m.memberBreach&&=p"
+      "find": "E.memberBreach||=d",
+      "replace": "E.memberBreach&&=d"
     },
     {
       "anchor": "\"defense_refused\",{obligation:.8}",
       "near": 500,
-      "find": "u&&d&&!s&&a!==\"support\"&&(a===\"join\"&&x9(",
-      "replace": "u&&d&&!s&&a!==\"support\"&&!(r.memberBreach&&a===\"access\")&&(a===\"join\"&&x9("
+      "find": "c&&u&&!i&&A!==\"support\"&&(A===\"join\"&&y9(",
+      "replace": "c&&u&&!i&&A!==\"support\"&&!(a.memberBreach&&A===\"access\")&&(A===\"join\"&&y9("
     },
     {
       "anchor": "kind:\"alliance_response\"",
       "near": 500,
-      "find": "else{let y=JQ(e,f.id,l.get(d)||Hao(e,f));!y.ok&&y.reason===\"support\"&&JQ(e,f.id,\"access\")}}if(a===e.playerKey){",
-      "replace": "}for(let f of i)e.playerControlsGovernment(f.memberKey)||(y=>!y.ok&&y.reason===\"support\"&&JQ(e,f.id,\"access\"))(JQ(e,f.id,l.get(f.memberKey)||Hao(e,f)));if(a===e.playerKey){"
+      "find": "else{let p=lie(e,B.id,s.get(u)||EGr(e,B));!p.ok&&p.reason===\"support\"&&lie(e,B.id,\"access\")}}if(se(e,A)){",
+      "replace": "}for(let f of n)e.playerControlsGovernment(f.memberKey)||(y=>!y.ok&&y.reason===\"support\"&&lie(e,f.id,\"access\"))(lie(e,f.id,s.get(f.memberKey)||EGr(e,f)));if(se(e,A)){"
     }
   ]
 }

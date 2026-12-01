@@ -2,6 +2,7 @@
 // USD 1 200 to 1 at USD 70 000 instead of 0 for every country, and the yearly secular pull (bfB) follows. o0g and bfB
 // are sliced from the patched and unmodded bundles; the religion-policy helpers are stubbed.
 // Usage: node mods/geoplanetical-balance/tests/o1.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -26,7 +27,7 @@ const fn = (text, name) => {
   throw new Error(`${name}: unbalanced`);
 };
 // Religion policy levels and a two-group country (christian 70 %, unaffiliated 30 %), no favoured faith.
-const lib = (text, policy) => new Function('ia', '_n', 'w7', 'q8e', 'ln', 'oR', `${fn(text, 'Lwr')}\n${fn(text, 'eNt')}\nreturn {k0g:Lwr,NqB:eNt};`)(
+const lib = (text, policy) => new Function('vA', 'on', 'Z8', 'APe', 'eo', 'J8', `${fn(text, 'rlr')}\n${fn(text, 'cdt')}\nreturn {k0g:rlr,NqB:cdt};`)(
   (A, B = 0) => Number.isFinite(Number(A)) ? Number(A) : B, (x, lo, hi) => Math.max(lo, Math.min(hi, x)),
   () => ({ groups: [{ id: 'christian' }, { id: 'unaffiliated' }] }),
   () => ({ religious_funding: 0, religion_in_education: 0, religion_state: 0, ...policy }), ['christian', 'unaffiliated'], () => 'tolerated');

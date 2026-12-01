@@ -7,14 +7,14 @@
     {
       "anchor": "\"dyn:\"+t+\":\"",
       "near": 300,
-      "find": "function Kso(e,t=.7,a=0){let r=.003+Math.exp((e-72)/8)*.012;",
-      "replace": "function Kso(e,t=.7,a=0,__gbSex,__gbIncK){let r=8e-4+Math.exp((e-80)/11.2)*.055;__gbSex===\"f\"&&(r*=.65);let __gbK=Number(__gbIncK);Number.isFinite(__gbK)&&__gbK>0&&(r*=1+.5*Xo(Math.log(30/__gbK)/Math.log(15),0,1));"
+      "find": "function hWr(e,t=.7,A=0){let a=.003+Math.exp((e-72)/8)*.012;",
+      "replace": "function hWr(e,t=.7,A=0,__gbSex,__gbIncK){let a=8e-4+Math.exp((e-80)/11.2)*.055;__gbSex===\"f\"&&(a*=.65);let __gbK=Number(__gbIncK);Number.isFinite(__gbK)&&__gbK>0&&(a*=1+.5*Uo(Math.log(30/__gbK)/Math.log(15),0,1));"
     },
     {
-      "anchor": "\"violent\":d?\"illness\"",
-      "near": 200,
-      "find": "Kso(l,s.traits.health,p)",
-      "replace": "Kso(l,s.traits.health,p,s.g,c?.gdpCap)"
+      "anchor": "\"accident\":\"natural\"",
+      "near": 300,
+      "find": "hWr(s,i.traits.health,d)",
+      "replace": "hWr(s,i.traits.health,d,i.g,l?.gdpCap)"
     }
   ]
 }

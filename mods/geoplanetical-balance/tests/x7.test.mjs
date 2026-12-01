@@ -2,6 +2,7 @@
 // operator (or its legal owner), as the fulfilled and cancelled paths do; other contract kinds are unchanged. The
 // expiry loop is sliced from the patched and unmodded bundles; Y2Q, n5, yJA, Eo and L2Q are stubbed.
 // Usage: node mods/geoplanetical-balance/tests/x7.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -12,7 +13,7 @@ const patched = buildAll(build, loadMods(MODS_DIR, { only: ['geoplanetical-balan
 let failures = 0, checks = 0;
 const check = (ok, what, detail = '') => { checks++; if (!ok) { failures++; console.log(`FAIL ${what}${detail ? `: ${detail}` : ''}`); } };
 
-const HEAD = 'for(let a of e.space?.contracts?.values?.()||[]){if(a.status!=="active"||a.deadlineDay>=(e.day||0)';
+const HEAD = 'for(let A of e.space?.contracts?.values?.()||[]){if(A.status!=="active"||A.deadlineDay>=(e.day||0)';
 const loop = (text, events) => {
   const s = text.indexOf(HEAD);
   if (s < 0 || text.indexOf(HEAD, s + 1) >= 0) throw new Error('expiry loop: not found once');
@@ -20,8 +21,10 @@ const loop = (text, events) => {
   for (; i < text.length; i++) { if (text[i] === '{') depth++; else if (text[i] === '}' && --depth === 0) break; }
   const body = text.slice(s, i + 1);
   if (!body.includes('"space.contract.expired"')) throw new Error('expiry loop: wrong slice');
-  return new Function('dSa', 'xP', 'BVe', 'hu', 'Bm', 'pSa', `return e=>{let t=!1;${body};return t}`)(
-    () => false, () => true, () => 0, () => {}, 1e-9, (A, Q, kind) => events.push([Q.id, kind]));
+  // Build 27016717: sNA (shipment in transit), BI (the buyer, now an object; null here so no escrow is read), zut
+  // (refund), E0 (release reservation), Cp (delivery epsilon), lNA (event).
+  return new Function('sNA', 'BI', 'zut', 'E0', 'Cp', 'lNA', `return e=>{let t=!1;${body};return t}`)(
+    () => false, () => null, () => 0, () => {}, 1e-9, (A, Q, kind) => events.push([Q.id, kind]));
 };
 const world = contracts => ({
   day: 400,

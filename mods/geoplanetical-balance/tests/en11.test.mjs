@@ -1,9 +1,12 @@
-// EN11 function test: the AI power-plant builder (LCo, holding `.startPowerProject(t,a,c)`) scales the capacity it
-// orders by one minus the country's fiscal pressure (Zn(t).pressure), rounded down to whole units (part-units only below 1, the game's H3t gate), unless the AI
-// energy tick flags a firm shortfall (planned firm supply below demand), which is never scaled. LCo and the patch's
-// helper are taken from the bundles; the site finder, grid capacity, quote, unit maths and the project starters are
-// stubbed, and Zn is stubbed to return the test's pressure.
+// EN11 function test: the AI power-plant sizing step (hLt on build 27016717, holding `.findPlantExpansionTarget(`;
+// 1.1.5's LCo, which also started the plant) scales the capacity it orders by one minus the country's fiscal pressure
+// (Un(t).pressure), rounded down to whole units (part-units only below 1, the game's WMt gate), unless the AI energy
+// tick flags a firm shortfall (planned firm supply below demand), which is never scaled; the player's electricity
+// automation (since 1.1.7 it sizes through hLt too, with no flag) is never scaled. hLt and the patch's helper are taken
+// from the bundles; the site finder, grid capacity, quote and unit maths are stubbed, the start step (yLt) is done
+// here, and Un is stubbed to return the test's pressure.
 // Usage: node mods/geoplanetical-balance/tests/en11.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -22,16 +25,16 @@ const enclosing = (text, needle) => {
   return text.slice(s, i + 1);
 };
 const fnSrc = (text, name) => enclosing(text, `function ${name}(`);
-const lco = (text) => enclosing(text, '.startPowerProject(t,a,c)');
+const lco = (text) => enclosing(text, '.findPlantExpansionTarget(');
 const nameOf = (src) => /function ([\w$]+)\(/.exec(src)[1];
 // Free names LCo calls: site finder, grid capacity, max-buildable, unit table, unit picker, gap-to-units.
 const load = (text) => {
   const src = lco(text), name = nameOf(src);
   const helper = text.includes('function __geobalEN11(') ? fnSrc(text, '__geobalEN11') : '';
   const calls = [...src.matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)\(/g)].map((m) => m[1]).filter((x) => x !== name && !['function', 'if', 'return', '__geobalEN11'].includes(x));
-  const unitTable = /\/([\w$]+)\[a\]\.unitGW/.exec(src)[1];
+  const unitTable = /\/([\w$]+)\[A\]\.unitGW/.exec(src)[1];
   const [site, grid, maxB, pick, toUnits] = [...new Set(calls)];
-  return (state) => new Function(site, grid, maxB, pick, toUnits, unitTable, 'Zn', `${helper}${src};return ${name};`)(
+  return (state) => new Function(site, grid, maxB, pick, toUnits, unitTable, 'Un', `${helper}${src};return ${name};`)(
     () => ({ id: 'prov' }),
     () => ({ availableGW: null, yieldFactor: 1 }),
     () => ({ maxUnits: null, reason: null }),
@@ -42,14 +45,16 @@ const load = (text) => {
   );
 };
 const P = load(patched), O = load(original);
-// The game's unit gate (H3t, read by the plant quote TC and the expansion finder Cka): a whole number of units, or a
+// The game's unit gate (WMt, 1.1.5's H3t, read by the plant quote TC and the expansion finder Cka): a whole number of units, or a
 // single part-unit below 1. The project starter below accepts only what the gate accepts, as txe does through TC.
-const H3t = new Function(`${fnSrc(original, 'H3t')};return H3t;`)();
+const H3t = new Function(`${fnSrc(original, 'WMt')};return WMt;`)();
 check(H3t(2) && H3t(0.6) && !H3t(2.7) && !H3t(1.4), 'game gate: whole units or a part-unit below 1');
-const order = (L, units, pressure, short = false) => {
+const order = (L, units, pressure, short = false, ...rest) => {
   const state = { units, pressure }; let ordered = null;
   const sim = { findPlantExpansionTarget: () => null, startPowerProject: (t, a, c) => { if (!H3t(c)) return false; ordered = c; return true; } };
-  L(state)(sim, { key: 'X', energy: {} }, 'gas', 10, {}, short);
+  const t = { key: 'X', energy: {} };
+  const r = rest.length ? L(state)(sim, t, 'gas', 10, {}) : L(state)(sim, t, 'gas', 10, {}, short);
+  if (r) sim.startPowerProject(t, r.sourceId, r.units);  // yLt (no expansion target here)
   return ordered;
 };
 const near = (a, b) => a != null && b != null && Math.abs(a - b) < 1e-12;
@@ -71,7 +76,9 @@ check(near(order(P, 0.6, 0.5), 0.3), 'a part-unit order is scaled the same way')
 check(order(P, 4, 7) === null, 'pressure above 1 treated as 1');
 check(order(P, 0, 0.2) === null && order(O, 0, 0.2) === null, 'nothing needed: nothing ordered in both');
 check(order(P, 1e6, 0.5) === 5e5, 'huge order scales');
-check(patched.includes('l&&LCo(e,r,l,i.gapToTargetTWh,n,i.plannedFirmTWh<i.demandTWh)'), 'the AI energy tick passes the firm-shortfall flag');
+check(patched.includes('s&&hLt(e,a,s,n.gapToTargetTWh,o,n.plannedFirmTWh<n.demandTWh)'), 'the AI energy tick passes the firm-shortfall flag');
+for (const p of [0.3, 0.9]) check(order(P, 4, p, false, 'no flag') === 4, `player electricity automation (no flag): never scaled (pressure ${p})`);
+check(/let u=hLt\(e,t,l,n,r\);/.test(patched), 'the player automation still calls hLt with five arguments');
 
 console.log(failures ? `${failures} of ${checks} checks failed` : `all ${checks} checks passed`);
 process.exit(failures ? 1 : 0);

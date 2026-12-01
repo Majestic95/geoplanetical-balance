@@ -6,14 +6,14 @@
   "edits": [
     {
       "anchor": "politics.bill_submitted",
-      "find": "u===\"government\"&&(t.approval=Eee(t.approval+vGa(e,t,a,l),0,100))",
-      "replace": "u===\"government\"&&(__gbA=>(t.approval=Eee(t.approval+vGa(e,t,a,l),0,100),v.geobalDeposit=t.approval-__gbA))(t.approval)"
+      "find": "u===\"government\"&&(t.approval=Fle(t.approval+V2a(e,t,A,s),0,100))",
+      "replace": "u===\"government\"&&(__gbA=>(t.approval=Fle(t.approval+V2a(e,t,A,s),0,100),h.geobalDeposit=t.approval-__gbA))(t.approval)"
     },
     {
       "anchor": "politics.bill_submitted",
       "near": 800,
-      "find": "n=o.sponsorKind===\"government\"?Math.max(0,vGa(e,a,t,o.target)):0;return a.procedures.splice(r,1),a.approval=Eee(a.approval-2-n,0,100),",
-      "replace": "__gbD=Number(o.geobalDeposit),__gbN=typeof o.day0===\"number\"?Math.max(0,(e.day||0)-o.day0):0,n=Number.isFinite(__gbD)?__gbD*Math.pow(.94,__gbN):o.sponsorKind===\"government\"?Math.max(0,vGa(e,a,t,o.target)):0;return a.procedures.splice(r,1),a.approval=Eee(a.approval-2-n,0,100),(a.lawCooldown||={})[t]=Math.max(Number(a.lawCooldown[t])||0,(e.day||0)+30),"
+      "find": "o=r.sponsorKind===\"government\"?Math.max(0,V2a(e,A,t,r.target)):0;return A.procedures.splice(a,1),A.approval=Fle(A.approval-2-o,0,100),",
+      "replace": "__gbD=Number(r.geobalDeposit),__gbN=typeof r.day0===\"number\"?Math.max(0,(e.day||0)-r.day0):0,o=Number.isFinite(__gbD)?__gbD*Math.pow(.94,__gbN):r.sponsorKind===\"government\"?Math.max(0,V2a(e,A,t,r.target)):0;return A.procedures.splice(a,1),A.approval=Fle(A.approval-2-o,0,100),(A.lawCooldown||={})[t]=Math.max(Number(A.lawCooldown[t])||0,(e.day||0)+30),"
     }
   ]
 }

@@ -6,8 +6,8 @@
   "edits": [
     {
       "anchor": "kind:\"sovereign_bond_issuance\",refs:",
-      "find": "a.bilateral||(t.bondRate=a.clearingRatePct)",
-      "replace": "a.bilateral||a.currencyCode!==o.currencyCode||(t.bondRate=a.clearingRatePct)",
+      "find": "A.bilateral||(t.bondRate=A.clearingRatePct)",
+      "replace": "A.bilateral||A.currencyCode!==r.currencyCode||(t.bondRate=A.clearingRatePct)",
       "near": 800
     }
   ]

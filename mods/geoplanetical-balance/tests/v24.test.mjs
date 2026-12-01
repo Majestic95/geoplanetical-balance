@@ -5,6 +5,7 @@
 // weights (bFt, $b, P3) are stubbed out, so the skill-share step runs without cohorts. hHt runs with the game's fHt, A4
 // and kUt; the refugee, departure-record and population-sum helpers (bUt, y_, Eve) and CUt are stubbed.
 // Usage: node mods/geoplanetical-balance/tests/v24.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { workspaceBuild, buildAll, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
 
@@ -29,10 +30,10 @@ const helper = (text, def) => { // the game's own one-line arrow helpers, e.g. "
   return text.slice(a, i);
 };
 const warnings = [];
-const load = text => new Function('console', `let ${helper(text, 'Oa=(e,t=0)=>')},${helper(text, 'A4=e=>')},${helper(text, 'Sy=e=>')};` +
-  `function CUt(){}const bFt=()=>null,$b=0,P3={working:[0,0]};${fnText(text, 'kUt')}${fnText(text, 'O9e')};return {kUt,O9e};`)({ warn: (...a) => warnings.push(a.join(' ')) });
+const load = text => new Function('console', `let ${helper(text, '$A=(e,t=0)=>')},${helper(text, 'Ff=e=>')},${helper(text, 't4=e=>')};` +
+  `function apA(){}const kBA=()=>null,Vv=0,Pd={working:[0,0]};${fnText(text, 'rpA')}${fnText(text, 'VRe')};return {kUt:rpA,O9e:VRe};`)({ warn: (...a) => warnings.push(a.join(' ')) });
 const P = load(patched), O = load(withoutFix);
-check(!fnText(patched, 'kUt').includes('throw new RangeError') && !fnText(patched, 'O9e').includes('throw new RangeError'), 'patched: no RangeError left in either step');
+check(!fnText(patched, 'rpA').includes('throw new RangeError') && !fnText(patched, 'VRe').includes('throw new RangeError'), 'patched: no RangeError left in either step');
 
 // Stateless departures: province X has 1.0 M, departures ask for 1.5 M; province Y is not no-man's land.
 const world = () => ({ world: { provByKey: new Map([['X', { __polityKey: '__nomans', __pop: 1.0 }], ['Y', { __polityKey: '250', __pop: 5 }]]) } });
@@ -68,26 +69,27 @@ const country = () => ({ key: 'C1', pop: 20, employment: { laborForceM: 10 }, ed
   check(JSON.stringify(a.education.skills) === JSON.stringify(b.education.skills), 'within the stock: same as the original');
 }
 // The whole monthly step: destinations are credited from the same (scaled) amounts the source loses.
-const loadH = text => new Function('console', `let ${helper(text, 'fHt=e=>')},${helper(text, 'A4=e=>')};` +
-  `function CUt(){}const bUt=()=>{},y_=()=>{},Eve=a=>a.reduce((x,y)=>x+y,0);` +
-  `${text.includes('function __geobalClampStateless(') ? fnText(text, '__geobalClampStateless') : ''}${fnText(text, 'kUt')}${fnText(text, 'hHt')};return hHt;`)({ warn: (...a) => warnings.push(a.join(' ')) });
+// Build 27016717 names: hHt is EfA, kUt is rpA, O9e is VRe, the sum Eve is bxe.
+const loadH = text => new Function('console', `let ${helper(text, 'ufA=e=>')},${helper(text, 'Ff=e=>')};` +
+  `function apA(){}const J2A=()=>{},zM=()=>{},bxe=a=>a.reduce((x,y)=>x+y,0);` +
+  `${text.includes('function __geobalClampStateless(') ? fnText(text, '__geobalClampStateless') : ''}${fnText(text, 'rpA')}${fnText(text, 'EfA')};return EfA;`)({ warn: (...a) => warnings.push(a.join(' ')) });
 const PH = loadH(patched), OH = loadH(withoutFix);
 const hw = () => ({ countries: new Map(), world: { provByKey: new Map([['X', { __polityKey: '__nomans', __pop: 1.0 }], ['Y', { __polityKey: '250', __pop: 5 }], ['D', { __polityKey: '276', __pop: 10 }]]) } });
 const flow = (key, amt) => ({ kind: 'migrant', originKey: '__nomans', sourceRef: { kind: 'stateless', provinceKey: key }, amountM: amt, destinationProvinceKey: 'D' });
 {
   let threw = false; try { OH(hw(), [flow('X', 1.5)], 1); } catch (e) { threw = /stateless:departure-stock/.test(e.message); }
-  check(threw, 'original hHt: a stateless request above the stock throws');
+  check(threw, 'original EfA: a stateless request above the stock throws');
   warnings.length = 0;
   const w = hw(), pv = w.world.provByKey; PH(w, [flow('X', 1.0), flow('X', 0.5)], 1);
-  check(Math.abs(pv.get('X').__pop) < 1e-12 && Math.abs(pv.get('D').__pop - 11) < 1e-12, 'patched hHt: 1.5 M asked from 1.0 M moves exactly 1.0 M (source 0, destination +1.0)', JSON.stringify({ X: pv.get('X').__pop, D: pv.get('D').__pop }));
-  check(warnings.some(x => /scaled/.test(x)), 'patched hHt: a warning names the scaled province', warnings.join('|'));
+  check(Math.abs(pv.get('X').__pop) < 1e-12 && Math.abs(pv.get('D').__pop - 11) < 1e-12, 'patched EfA: 1.5 M asked from 1.0 M moves exactly 1.0 M (source 0, destination +1.0)', JSON.stringify({ X: pv.get('X').__pop, D: pv.get('D').__pop }));
+  check(warnings.some(x => /scaled/.test(x)), 'patched EfA: a warning names the scaled province', warnings.join('|'));
   const w2 = hw(), p2 = w2.world.provByKey; PH(w2, [flow('Y', 0.3)], 1);
-  check(p2.get('Y').__pop === 5 && p2.get('D').__pop === 10, 'patched hHt: a province no longer stateless moves nobody (no double count)', JSON.stringify({ Y: p2.get('Y').__pop, D: p2.get('D').__pop }));
+  check(p2.get('Y').__pop === 5 && p2.get('D').__pop === 10, 'patched EfA: a province no longer stateless moves nobody (no double count)', JSON.stringify({ Y: p2.get('Y').__pop, D: p2.get('D').__pop }));
   const w3 = hw(), w4 = hw(); PH(w3, [flow('X', 0.4)], 1); OH(w4, [flow('X', 0.4)], 1);
-  check(w3.world.provByKey.get('X').__pop === w4.world.provByKey.get('X').__pop && w3.world.provByKey.get('D').__pop === w4.world.provByKey.get('D').__pop, 'patched hHt: within the stock, identical to the original');
+  check(w3.world.provByKey.get('X').__pop === w4.world.provByKey.get('X').__pop && w3.world.provByKey.get('D').__pop === w4.world.provByKey.get('D').__pop, 'patched EfA: within the stock, identical to the original');
   const before = [...hw().world.provByKey.values()].reduce((s, x) => s + x.__pop, 0), w5 = hw(); PH(w5, [flow('X', 3), flow('Y', 1)], 1);
   const after = [...w5.world.provByKey.values()].reduce((s, x) => s + x.__pop, 0);
-  check(Math.abs(after - before) < 1e-12, 'patched hHt: total population conserved', `${before} -> ${after}`);
+  check(Math.abs(after - before) < 1e-12, 'patched EfA: total population conserved', `${before} -> ${after}`);
 }
 console.log(failures ? `${failures} of ${checks} checks failed` : `all ${checks} checks passed`);
 process.exit(failures ? 1 : 0);

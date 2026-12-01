@@ -4,6 +4,7 @@
 // game's xn, s9e and Cd stubbed; the term expressions are taken from both bundles. Negative control: the original
 // term costs 5 points just below a majority and ignores support parties.
 // Usage: node mods/geoplanetical-balance/tests/p4.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -20,21 +21,21 @@ const fnSrc = (text, name) => {
   for (; i < text.length; i++) { if (text[i] === '{') depth++; else if (text[i] === '}' && --depth === 0) break; }
   return text.slice(s, i + 1);
 };
-// The term's expression, from `c=` to the `,u=0;` that follows it in cme.
+// The term's expression, from `l=` to the `,c=0;` that follows it in t5e (build 27016717; the majority record is `s`).
 const termExpr = (text) => {
-  const s = text.indexOf('c=l&&!l.hasMajority?');
-  if (s < 0 || text.indexOf('c=l&&!l.hasMajority?', s + 1) >= 0) throw new Error('term not found once');
-  return text.slice(s + 2, text.indexOf(',u=0;', s));
+  const s = text.indexOf('l=s&&!s.hasMajority?');
+  if (s < 0 || text.indexOf('l=s&&!s.hasMajority?', s + 1) >= 0) throw new Error('term not found once');
+  return text.slice(s + 2, text.indexOf(',c=0;', s));
 };
 const Cd = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const helper = patched.includes('function __geobalMinorityTerm(') ? fnSrc(patched, '__geobalMinorityTerm') : '';
-const mk = (text) => new Function('xn', 's9e', 'Cd', `${helper};return (t,l)=>${termExpr(text)};`)(
+const mk = (text) => new Function('Qn', 'nPe', 'V1', `${helper};return (t,s)=>${termExpr(text)};`)(
   (c) => c.gov,
   (c, organ) => c.chambers[organ],
   Cd,
 );
 const P = mk(patched), O = mk(original);
-check(!!helper && termExpr(patched) === 'l&&!l.hasMajority?__geobalMinorityTerm(t,l):0', 'patch applied');
+check(!!helper && termExpr(patched) === 's&&!s.hasMajority?__geobalMinorityTerm(t,s):0', 'patch applied');
 
 // A country with a 100-seat confidence chamber; coalition C1, support S1, opposition X.
 const country = (coal, sup) => ({

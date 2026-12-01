@@ -7,14 +7,14 @@ unmodded game.
 
 This repository holds two mods:
 
-- **Geoplanetical Balance** (`mods/geoplanetical-balance`, version 0.7.0): the simulation changes.
-- **Geoplanetical Balance: wording** (`mods/geoplanetical-balance-wording`, version 0.3.1): corrections to the game's
+- **Geoplanetical Balance** (`mods/geoplanetical-balance`, version 0.8.0): the simulation changes.
+- **Geoplanetical Balance: wording** (`mods/geoplanetical-balance-wording`, version 0.5.0): corrections to the game's
   own English and French text where it misdescribes what the game does. It requires the balance mod.
 
 - **Status:** public playtest. Please report what you see (below).
-- **Game version:** 1.1.5 (build 26734764), the version with Mars.
+- **Game version:** 1.2.0 (build 27016717).
 - **Single player only.** Both mods need the [Geoplanetical Mod Loader](https://github.com/Majestic95/geoplanetical-modloader)
-  0.9.0 or later, which plays game 1.1.5 from its own frozen copy of the game (Steam updates never break it) and
+  0.11.0 or later, which plays game 1.2.0 from its own frozen copy of the game (Steam updates never break it) and
   applies the mods when the game starts. Your Steam game's files are never changed.
 
 Not affiliated with the developers of Geoplanetical.
@@ -22,8 +22,8 @@ Not affiliated with the developers of Geoplanetical.
 ## Installing
 
 1. Get the [Geoplanetical Mod Loader](https://github.com/Majestic95/geoplanetical-modloader/releases/latest)
-   (0.10.0 or later): download `GeoplaneticalModLoader-<version>.zip` and unzip it anywhere.
-2. Run `GeoplaneticalModLoader.exe`. The first time, it offers to get game 1.1.5, the version these mods are made
+   (0.11.0 or later): download `GeoplaneticalModLoader-<version>.zip` and unzip it anywhere.
+2. Run `GeoplaneticalModLoader.exe`. The first time, it offers to get game 1.2.0, the version these mods are made
    for: click **Yes, get it with Steam** and follow the steps on screen (one paste into Steam's console). Your
    normal Steam game is not changed.
 3. On this page, click **Code**, then **Download ZIP**. Drop the downloaded zip onto the loader's window (no need
@@ -35,7 +35,7 @@ Single player only. To update, drop the new zip the same way: it replaces the ol
 
 The frozen game keeps its own saves, apart from your Steam game's, and Steam Cloud does not back them up. A save made
 with the mods needs them to load correctly: load it through the loader with both mods switched on. Saves from game
-1.1.0 or earlier are not supported in 1.1.5.
+1.1.5 or earlier are not supported in 1.2.0.
 
 ## Playtesting
 
@@ -47,25 +47,18 @@ play, the loader's `launcher.log` and, if you can, the save.
 
 ## What it changes
 
-### New in this version (balance 0.7.0, wording 0.3.1)
+### New in this version (balance 0.8.0, wording 0.5.0)
 
-- A bond-market rout now pushes AI governments to tighten before their rating is cut: the budget reads how far borrowing costs have risen since its first reading of the game.
-- AI donors no longer send bilateral aid to a country they are fighting or sanctioning.
-- AI governments losing the public now listen to it more when choosing laws and budgets, most of all before an election; before, approval never changed what they did.
-- AI governments answer a crime wave with police even when fewer crimes are reported, and find the money for it more readily when crime is costing them approval.
-- AI governments review their budget within a month of a rating shock or a jump in unemployment, instead of waiting up to three months for their quarterly review.
-- AI governments no longer give every protest movement half of its budget demand each month: weak movements get nothing, strong ones get concessions in proportion to their strength and what the budget can bear.
-- AI countries weigh their own finances and the sanctions they will face before starting a war or a crisis: indebted, defaulted and open economies start fewer.
-- AI treaty allies weigh the attacker before answering a call to defend a member: a nuclear-armed, much stronger or major trading partner aggressor makes cautious allies support rather than join.
-- An AI country already at war is much less willing to start a second one.
-- A country facing a security crisis now counts the other side as a threat in its defence planning and reviews its defence as the crisis escalates, instead of waiting for war.
-- AI states call off sabotage of power grids, plants and fields when they are likely to be caught, as they already did for covert support to foreign groups.
-- AI governments can hire for schools, administration, police, courts and prisons, and answer lasting health pressure, in the first year of a game; before, these were frozen at their starting staff until day 365.
+- Ported to game 1.2.0. Start a new game: saves from game 1.1.5 or earlier are not supported in 1.2.0.
+- Three fixes are dropped because game 1.2.0 now makes them itself or no longer has the mechanism: legal-drug taxes moving buyers to illegal sellers, the hunger panel naming blocked imports, and warhead damage by size and reliability (the game rebuilt nuclear production).
+- After a default, restructured bonds in another country's currency (dollars, euros) have their new interest rate capped on that currency's inflation, not the defaulter's own.
+- Reworked for game 1.2.0: AI countries plan replacement oil and gas fields from how long a new field takes to come online in the game (fields no longer decline gradually in 1.2.0); the early-election guards now sit in the check the Assembly panel uses, so the panel and the vote agree; the mod's own rally for an attacked country is removed because the game now rallies invaded countries itself; AI sabotage restraint covers every destructive mission the game has, and striking back after exposed sabotage is exempt; the monthly sanctions recheck also covers the new digital sanctions.
+- Wording: the stability tooltip says what its line really does; extraction sites under the game's break-even estimate read "below break-even" instead of "loss-making"; a refused early election no longer says an election result could not be confirmed.
 
-### Game 1.1.5 (build 26734764)
+### Game 1.2.0 (build 27016717)
 
-- Ported to game 1.1.5.
-- Three fixes are dropped because the game now makes them itself: students leaving the labour force when schooling expands (S2), the school leaving age raising enrolment under free schooling (S3), and single road and rail projects, airports, ports and their upgrades paid over their months rather than from cash on hand (K11; the game now does it for every country).
+- Ported to game 1.2.0. Saves from game 1.1.5 are not supported in 1.2.0, so start a new game.
+- Three fixes are dropped because the game now makes them itself or no longer has the mechanism: taxing legal drugs now moves buyers to illegal sellers in the game itself; the hunger panel now explains blocked imports itself; and warhead damage by size and reliability is gone with the game's new nuclear production model.
 
 ### Economy and business
 
@@ -98,6 +91,7 @@ play, the loader's `launcher.log` and, if you can, the save.
 - AI governments judge a recession on three months of output instead of one, so a single weak month no longer blocks their deficit cuts and a single good month no longer hides a real downturn.
 - A bond-market rout now pushes AI governments to tighten before their rating is cut: the budget reads how far borrowing costs have risen since its first reading of the game.
 - AI donors no longer send bilateral aid to a country they are fighting or sanctioning.
+- After a default, restructured bonds in another country's currency (dollars, euros) have their new interest rate capped on that currency's inflation, not the defaulter's own: a high-inflation defaulter's dollar coupons are now cut to near dollar rates, and a low-inflation defaulter's are no longer cut below them.
 
 ### Taxes and energy
 
@@ -107,7 +101,6 @@ play, the loader's `launcher.log` and, if you can, the save.
 - Raising the electricity subsidy now lowers industry's production costs, and cutting it raises them; before, firms only gained or lost cash while their costs, prices and output ignored the subsidy.
 - Iran is exempt from OPEC+ production quotas, as in reality, so cartel cuts fall on the other members (new games).
 - Opening the Energy screen no longer changes what a new well costs or where a plant goes; the screen shows each province's power as of the last update, which runs monthly and whenever territory changes hands.
-- Taxing legal drugs now cuts legal sales and sends buyers to illegal sellers, as the gambling levy already does; cutting the levy brings them back.
 - AI governments under fiscal stress order fewer power-plant units at a time when they are not short of power, so their building is spread over more months; a country short of power still builds what it needs.
 - Countries that start the game with chronic power shortages can now electrify (heat pumps, electric vehicles and equipment) at a reduced pace; blackouts freeze electrification only when the grid is worse than it was at the start.
 - AI governments invest to replace the oil and gas output their fields are about to lose once fields deplete, count fields still ramping up as supply on the way, and approve a project only if its output over the field's life pays back its cost.
@@ -162,14 +155,13 @@ play, the loader's `launcher.log` and, if you can, the save.
 ### War
 
 - War and sabotage damage to power plants must now be paid for by the owner's treasury; unpaid repairs take longer.
-- A war's cost in public opinion now depends on your role: attackers pay most, and a country attacked during play gets a rally that fades over months.
+- A war's cost in public opinion now depends on your role: attackers pay most, and every other fighting member pays 70%.
 - AI countries in active fighting raise defence spending faster, and further when their people are under occupation; the extra effort fades over a long war.
 - An insurgency that spreads now costs its country output, after the first year.
 - An ally that attacks another ally is no longer attacked by the rest of the alliance; other members stay out, or at most give access, at no cost to their treaty standing. A member that also has its own defence pact with the victim still honours it.
 - A state that lacks control of its own defence or foreign policy can no longer declare war on you, as it already could not on other countries; a nuclear strike already launched still starts a war.
 - Conquering a whole country now hands its government debt and its unpaid bills to other countries to the conquerors along with its treasury, instead of wiping them out at the creditors' expense.
 - The world's leading powers are now worked out from the current economy each day, so opening a screen or reloading a save no longer changes which AI countries may join a war or how they weigh military support.
-- Nuclear warheads now do damage by their size and reliability: a first-generation 15-kiloton bomb kills far fewer people than a 300-kiloton thermonuclear warhead, and some warheads fail.
 - Beach landings now need real superiority: about 2.5 times the defenders without air control and about 1.4 times with full air superiority, instead of sometimes winning while outnumbered.
 - The harshest AI occupiers (unaccountable one-party or military regimes with brutal leaders, under no sanctions coalition, facing open hostility) can expel the occupied population; it remains exceedingly rare.
 - In your wars (the only ones where the game resolves individual strikes), sustained strikes on power plants or oil, gas, coal and uranium fields count as a war crime when they leave more than a fifth of the target country's electricity demand unserved beyond where it stood when the strike campaign began; this applies to you, your enemy and either side's allies in that war, and the case goes to the UN like other war crimes.
@@ -180,7 +172,7 @@ play, the loader's `launcher.log` and, if you can, the save.
 - AI countries weigh their own finances and the sanctions they will face before starting a war or a crisis: indebted, defaulted and open economies start fewer.
 - AI treaty allies weigh the attacker before answering a call to defend a member: a nuclear-armed, much stronger or major trading partner aggressor makes cautious allies support rather than join.
 - An AI country already at war is much less willing to start a second one.
-- A country facing a security crisis now counts the other side as a threat in its defence planning and reviews its defence as the crisis escalates, instead of waiting for war.
+- A country facing a security crisis now treats the other side as more hostile in its defence planning and reviews its defence as the crisis escalates, instead of waiting for war.
 
 ### Intelligence and space
 
@@ -191,7 +183,7 @@ play, the loader's `launcher.log` and, if you can, the save.
 - Refined lunar metal brought back to Earth counts as worth an Earth commodity price (about USD 10 000 a tonne, not USD 80 million) when the AI decides whether a return flight pays; using the metal in module orders keeps the game's value.
 - Lunar solar output is capped by latitude: about half of rated power away from the poles, more near them.
 - A lunar helium-3 mine now yields about 5.5 kg a month, the output of real mining designs, instead of 40 kg.
-- AI states call off sabotage of power grids, plants and fields when they are likely to be caught, as they already did for covert support to foreign groups.
+- AI states call off destructive sabotage (power, cables, food supply, nuclear programmes, assassinations and the like) when they are likely to be caught, as they already did for covert support to foreign groups; striking back at a country exposed for sabotaging them in the past year is exempt.
 
 ### Public services
 
@@ -212,16 +204,18 @@ play, the loader's `launcher.log` and, if you can, the save.
 
 ### Game text (wording mod)
 
-- Ported to game 1.1.5. The petition-button wording fix is dropped: the game now names the specific reason itself.
+- Ported to game 1.2.0. The food-imports wording fix is dropped: the game now says no food imports were delivered in the last trade period.
 - The Moon's power screen says how to build lunar power, instead of that it is coming.
 - The prevention panel's budget error no longer mentions wildfire for every hazard.
 - Two refusals in correspondence no longer name a wrong reason.
-- A country with no food imports is no longer told it grows everything it eats.
 - The Rules screen no longer says other countries have the same options as you.
 - The research guide no longer describes a priorities setting that does not exist; it says how projects share research capacity.
 - The security screen's verdict now says it compares each stage with where it started, so it no longer reads 'under control' beside a court-backlog alert.
 - The police panel's cleared-cases count now says it includes protest arrests.
 - The tariff screen's note on trade disputes and the events announcing a dispute now say partners, and you, can retaliate after 60 days of consultations, matching the balance mod's rule.
+- The stability tooltip no longer says unrest breaks out below the line: it says the reading turns to unrest there, as a warning, and names the real risks (protest movements from grievances, a coup by a disloyal army).
+- Extraction sites under the game's break-even estimate are labelled below break-even instead of loss-making, since the estimate costs no one anything.
+- When an early election is refused for a reason the game has no message for, the Assembly panel says the dissolution cannot go ahead right now, instead of that an election result could not be confirmed.
 
 Each patch file in `mods/*/patches/` describes its change in full in its `effect` text and names the finding it fixes
 in its `finding` field.

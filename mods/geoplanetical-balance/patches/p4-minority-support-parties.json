@@ -7,14 +7,14 @@
     {
       "anchor": "\"minority_government\"",
       "near": 3000,
-      "find": "function cme(e,t,a,r=null){",
-      "replace": "function __geobalMinorityTerm(e,l){let g=xn(e),a=g?.confidenceOrganIds?.[0]||null,r=a?s9e(e,a):null,o=r?.composition||{},co=g?.coalitionPartyIds||[],s=(g?.supportPartyIds||[]).filter(p=>!co.includes(p)).reduce((c,u)=>c+(Number(o[u])||0),0),p=Cd((Number.isFinite(l.pct)?l.pct:.5)+(l.total>0?s/l.total:0),0,.5);return-(.5-p)*12}function cme(e,t,a,r=null){"
+      "find": "function t5e(e,t,A,a=null){",
+      "replace": "function __geobalMinorityTerm(e,l){let g=Qn(e),a=g?.confidenceOrganIds?.[0]||null,r=a?nPe(e,a):null,o=r?.composition||{},co=g?.coalitionPartyIds||[],s=(g?.supportPartyIds||[]).filter(p=>!co.includes(p)).reduce((c,u)=>c+(Number(o[u])||0),0),p=V1((Number.isFinite(l.pct)?l.pct:.5)+(l.total>0?s/l.total:0),0,.5);return-(.5-p)*12}function t5e(e,t,A,a=null){"
     },
     {
       "anchor": "\"minority_government\"",
       "near": 3000,
-      "find": "c=l&&!l.hasMajority?-(5+(.5-Cd(l.pct??.5,0,.5))*12):0",
-      "replace": "c=l&&!l.hasMajority?__geobalMinorityTerm(t,l):0"
+      "find": "l=s&&!s.hasMajority?-(5+(.5-V1(s.pct??.5,0,.5))*12):0",
+      "replace": "l=s&&!s.hasMajority?__geobalMinorityTerm(t,s):0"
     }
   ]
 }

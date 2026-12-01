@@ -2,6 +2,7 @@
 // only above 6% of GDP. qC is taken from the bundles; the rating premium, default test and the policy-rate constants
 // it reads are stubbed (the test compares patched against original on the same stubs, so only the deficit term moves).
 // Usage: node mods/geoplanetical-balance/tests/d7.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -40,7 +41,7 @@ const load = (text) => {
   return new Function(...ids, `${src};return ${name};`)(...stubs);
 };
 const P = load(patched), O = load(original);
-check(original.includes('Math.max(0,o-n-6)*.12'), 'original: premium only above 6% of GDP');
+check(original.includes('Math.max(0,r-o-6)*.12'), 'original: premium only above 6% of GDP');
 const sov = (deficit, interestPctGdp = 2, extra = {}) => ({ inflExp: 2, policyRate: 3, deficitNow: deficit, debt: interestPctGdp * 100,
   debtAvgRate: 1, gdpNom: 100, gdp: 100, rating: 5, ...extra });
 const world = {};

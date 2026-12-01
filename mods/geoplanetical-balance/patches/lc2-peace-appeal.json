@@ -7,8 +7,8 @@
     {
       "anchor": "\"long_war\":\"war_young\"",
       "near": 200,
-      "find": "d=-.42+l+u+o*.22+i,p=[",
-      "replace": "d=-.15+l+u+o*.22+i,p=["
+      "find": "u=-.42+s+c+r*.22+n,d=[",
+      "replace": "u=-.15+s+c+r*.22+n,d=["
     }
   ]
 }

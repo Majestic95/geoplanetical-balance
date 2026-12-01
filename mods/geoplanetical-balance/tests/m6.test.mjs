@@ -2,6 +2,7 @@
 // world (issuer X and a second member Y of a pegged currency): cooldown boundaries, the escalating credibility cut,
 // the 3-year window, the anchor floor, missing or malformed state, and refusals the game already had.
 // Minified names in comments are those of build 26318758; the code and strings use the current build's names. Usage: node mods/geoplanetical-balance/tests/m6.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -15,17 +16,18 @@ const slice = (text, from, to, what) => {
   if (a < 0 || b < 0) throw new Error(`${what} not found`);
   return text.slice(a, b);
 };
-// The game's own helpers: Bt (number or default), hX (clamp), m6B (the 15% step) and wH (regime refusals).
+// The game's own helpers: n8 (number or default), XFa (clamp), fjt (the 15% step) and rG (regime refusals).
 const deps = text => {
-  const at = text.indexOf('var r3=');
+  const at = text.indexOf('var n8=');
   return text.slice(at + 4, text.indexOf(';', at));
 };
-const wHText = text => slice(text, 'function Qx(', 'var I2=', 'tf');
-const load = (text, from) => new Function('H', `const ${deps(text)};${wHText(text)};${slice(text, from, 'function cFe(', 'devalue action')};` +
-  'return { devalue: E1r, state: typeof __geobalDevalueState === "function" ? __geobalDevalueState : null, wH:Qx };');
+const wHText = text => slice(text, 'function rG(', 'var ZE=', 'tf');
+// V posts the event; se (is this the player's country) only picks the event's severity.
+const load = (text, from) => new Function('V', 'se', `const ${deps(text)};${wHText(text)};${slice(text, from, 'function Tot(', 'devalue action')};` +
+  'return { devalue: nUa, state: typeof __geobalDevalueState === "function" ? __geobalDevalueState : null, wH:rG };');
 const events = [];
 const z = (A, id) => events.push(id);
-const P = load(patched, 'function __geobalDevalueState(')(z), O = load(original, 'function E1r(')(z);
+const P = load(patched, 'function __geobalDevalueState(')(z, () => false), O = load(original, 'function nUa(')(z, () => false);
 if (!P.state) throw new Error('M6 helpers not found in the patched bundle');
 
 let failures = 0, checks = 0;
@@ -48,7 +50,7 @@ const world = ({ day = 0, log, regime = 'peg', members = ['X', 'Y'], anchors = {
   const r = [O.devalue(w.A, w.B), O.devalue(w.A, w.B), O.devalue(w.A, w.B)];
   check(r.every(x => x.ok) && close(w.ccy.pegRatio, 1.15 ** 3), 'original: three devaluations on day 0 all succeed');
   check(w.B.anchor === 0.9 && w.Y.anchor === 0.6, 'original: no credibility cost');
-  check(w.B.approval === 41 && w.B.stab === 44, 'original: -3 approval, -2 stability each');
+  check(w.B.approval === 50 && w.B.stab === 50, 'original (since 1.1.6): no approval or stability cost');
 }
 
 // Patched: first devaluation goes through with a 5% cut to every member's anchor and is recorded.
@@ -58,7 +60,7 @@ const world = ({ day = 0, log, regime = 'peg', members = ['X', 'Y'], anchors = {
   const r = P.devalue(w.A, w.B);
   check(r.ok && close(r.devaluationPct, 15) && close(w.ccy.pegRatio, 1.15), 'first devaluation succeeds, 15% step unchanged');
   check(close(w.B.anchor, 0.9 * 0.95) && close(w.Y.anchor, 0.6 * 0.95), `5% cut on every member: ${w.B.anchor}, ${w.Y.anchor}`);
-  check(w.B.approval === 47 && w.B.stab === 48 && events.join() === 'finance.currency_devalued', 'game effects and event unchanged');
+  check(w.B.approval === 50 && w.B.stab === 50 && events.join() === 'finance.currency_devalued', 'event unchanged; no approval or stability cost added back');
   check(JSON.stringify(w.sov.geobalDevaluations) === '[0]', 'recorded on the sovereign record');
   // Second on the same day: refused, nothing changes.
   const before = JSON.stringify([w.ccy, w.B, w.Y, w.sov]);
@@ -143,9 +145,9 @@ for (const log of [null, 'x', {}, [], [NaN, 'a', null, -Infinity, Infinity], [50
 
 // The monetary view's devalue reason: the game's reason first, then cooldown.
 {
-  const at = patched.indexOf('u=Qx(e,t,"devalue")||');
-  const expr = patched.slice(at, patched.indexOf(',d=Qx(e,t,"float")', at));
-  const view = new Function('Qx', '__geobalDevalueState', 'e', 't', `let u;${expr};return u`).bind(null, P.wH, P.state);
+  const at = patched.indexOf('c=rG(e,t,"devalue")||');
+  const expr = patched.slice(at, patched.indexOf(',u=rG(e,t,"float")', at));
+  const view = new Function('rG', '__geobalDevalueState', 'e', 't', `let c;${expr};return c`).bind(null, P.wH, P.state);
   check(view(world().A, world().B) === null, 'view: no devaluation yet, available');
   const w = world({ day: 10, log: [0] });
   check(view(w.A, w.B) === 'cooldown', 'view: cooldown after a devaluation');

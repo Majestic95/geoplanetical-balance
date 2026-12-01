@@ -1,5 +1,6 @@
 // M10 function test: the game's own expectations step and drivers, cut from the patched and the original bundle.
 // Usage: node --max-old-space-size=4000 mods/geoplanetical-balance/tests/m10.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -22,8 +23,8 @@ const DRIVERS = ['expectations', 'demand', 'policy', 'money', 'flight', 'currenc
 let pressure = 0; // A negative policy driver, so core inflation can really fall below expectations.
 // The game's own step. Its helpers are stubbed, and constants that only reach the money, trend and neutral-rate lines are placeholders: this test asserts expectations, not those.
 // 26734764: expectations chase realised inflation (Qj, percent) fast only while it is above the target (Hze).
-const step = text => new Function('bb', 'Ft', 'gb', 'hb', 'd7', 'pbr', 'LKt', 'Pbr', 'wc', 'qKt', 'Gze', 'vbr', 'Wze', 'hbr', 'tm', 'Qj', 'gbr', 'XKt', 'N6e', 'Hze',
-  `${between(text, 'function JKt(e,t,a={}){', 't.implicitTargetPct=Math.max(N6e,S)}return t}')}; return JKt;`)(
+const step = text => new Function('av', 'tA', 'tv', 'ev', '_8', 'Irr', 'PtA', '_rr', 'k0', 'ktA', 'Ect', 'Rrr', 'Bct', 'Prr', 'U2', 'TX', 'krr', 'WtA', 'cwe', 'hct',
+  `${between(text, 'function LtA(e,t,A={}){', 't.implicitTargetPct=Math.max(cwe,h)}return t}')}; return LtA;`)(
   () => {}, rQ, G7, lM, DRIVERS, ['expectations', 'demand', 'policy', 'currency'], 0.25,
   (A, B) => ({ expectations: G7(rQ(B.inflExp, 2)), demand: 0, policy: pressure, money: 0, flight: 0, currency: 0 }),
   1.5, 8, 600, 2, 0.5, 2.5, () => 2, B => Math.expm1(G7(B.moneyCoreInflation)) * 100, 1, () => false, 2, () => 2);
@@ -62,7 +63,7 @@ check(!P(ccy(-91)).reformRequired, 'M10: the floor does not by itself ask for a 
 }
 // The loop itself, in the game's own drivers: with the policy rate on its floor, how hard do they push prices down?
 {
-  const g6g = new Function('Uze', 'Ft', 'gb', 'hb', 'wc', 'GKt', 'mbr', 'WKt', `${between(patched, 'function Pbr(e,t,a={}){', 'currency:WKt*i*P}}')}; return Pbr;`)(
+  const g6g = new Function('fct', 'tA', 'tv', 'ev', 'k0', 'CtA', 'wrr', 'MtA', `${between(patched, 'function _rr(e,t,A={}){', 'currency:MtA*n*y}}')}; return _rr;`)(
     () => [], rQ, G7, lM, 1.5, 0.35, 0.25, 0.5);
   const drive = inflExp => g6g({}, { inflExp, neutralRealRatePct: 1.5, policyRate: -3, perUnit: 1, perUnitLast: 1, moneyCoreInflation: inflExp }, { days: 1 });
   const floor = drive(-5), deep = drive(-91);
@@ -72,7 +73,7 @@ check(!P(ccy(-91)).reformRequired, 'M10: the floor does not by itself ask for a 
   check(high.policy > -0.2, 'M10: even at a policy rate of 40 the push stays bounded', high.policy.toFixed(4));
 }
 // The real constants this test stubs: fail if a port changes them.
-for (const [name, want] of [['Gze', '600'], ['Wze', '.5'], ['hbr', '2.5'], ['gbr', '1'], ['LKt', '.25']]) {
+for (const [name, want] of [['Ect', '600'], ['Bct', '.5'], ['Prr', '2.5'], ['krr', '1'], ['PtA', '.25']]) {
   check(new RegExp(`[,\\s]${name.replace('$', '\\$')}=${want.replace('.', '\\.')}[,;]`).test(patched), `constant ${name} is ${want}`);
 }
 

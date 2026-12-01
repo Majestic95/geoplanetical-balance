@@ -6,14 +6,14 @@
   "edits": [
     {
       "anchor": "\"finance.cb_independence_restored\"",
-      "find": "function OEa(e){let t=e.player;return t.cbAuto?!1:(t.cbAuto=!0,",
-      "replace": "function __geobalCbFactor(A,B){let c=B?.geobalCbControlDay,d=A?.day||0;return B?._dollarized||B?.ccy?.dollarized||typeof c!=\"number\"||!Number.isFinite(c)||c>d?1:Math.min(1,.55+.45*(d-c)/1095)}function OEa(e){let t=e.player;return t.cbAuto?!1:(t.cbAuto=!0,t.geobalCbControlDay=e.day||0,"
+      "find": "function Nla(e){let t=q(e);return t.cbAuto?!1:(t.cbAuto=!0,",
+      "replace": "function __geobalCbFactor(A,B){let c=B?.geobalCbControlDay,d=A?.day||0;return B?._dollarized||B?.ccy?.dollarized||typeof c!=\"number\"||!Number.isFinite(c)||c>d?1:Math.min(1,.55+.45*(d-c)/1095)}function Nla(e){let t=q(e);return t.cbAuto?!1:(t.cbAuto=!0,t.geobalCbControlDay=e.day||0,"
     },
     {
       "anchor": "\"macro.quarterly_report\"",
       "near": 3500,
-      "find": "return(t.cbAuto!==!1?1:.55)*(.55+.3*i+.15*ZC(o/3,0,1))*(.7+.3*s)}",
-      "replace": "return(t.cbAuto!==!1?__geobalCbFactor(e,t):(t.geobalCbControlDay=e.day||0,.55))*(.55+.3*i+.15*ZC(o/3,0,1))*(.7+.3*s)}"
+      "find": "return(t.cbAuto!==!1?1:.55)*(.55+.3*n+.15*nD(r/3,0,1))*(.7+.3*i)}",
+      "replace": "return(t.cbAuto!==!1?__geobalCbFactor(e,t):(t.geobalCbControlDay=e.day||0,.55))*(.55+.3*n+.15*nD(r/3,0,1))*(.7+.3*i)}"
     }
   ]
 }

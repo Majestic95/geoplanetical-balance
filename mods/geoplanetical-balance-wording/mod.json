@@ -1,11 +1,11 @@
 {
   "id": "geoplanetical-balance-wording",
   "name": "Geoplanetical Balance: wording",
-  "version": "0.3.1",
+  "version": "0.5.0",
   "description": "Corrects game text that says something untrue, in English and French. Changes wording only, nothing in the simulation or your saves.",
   "format": 3,
   "builds": [
-    "26734764"
+    "27016717"
   ],
   "requires": [
     "geoplanetical-balance"
@@ -15,7 +15,6 @@
     "patches/z17-prevention-budget.json",
     "patches/lc18-un-vote-refusal.json",
     "patches/lc18-fund-opposition-refusal.json",
-    "patches/sc14-no-food-imports.json",
     "patches/ui2-same-rules.json",
     "patches/ps7-research-sharing.json",
     "patches/ui4-security-verdict.json",
@@ -23,13 +22,18 @@
     "patches/ui5-cleared-with-arrests.json",
     "patches/io4-dispute-60-days.json",
     "patches/io4-disputes-opened-against.json",
-    "patches/io4-dispute-opened-for.json"
+    "patches/io4-dispute-opened-for.json",
+    "patches/ui3-stability-tooltip.json",
+    "patches/en13-below-break-even.json",
+    "patches/en13-review-below-break-even.json",
+    "patches/en13-break-even-hint.json",
+    "patches/p3-dissolution-refused.json"
   ],
   "changes": [
     {
-      "group": "Game 1.1.5 (build 26734764)",
+      "group": "Game 1.2.0 (build 27016717)",
       "items": [
-        "Ported to game 1.1.5. The petition-button wording fix is dropped: the game now names the specific reason itself."
+        "Ported to game 1.2.0. The food-imports wording fix is dropped: the game now says no food imports were delivered in the last trade period."
       ]
     },
     {
@@ -38,12 +42,14 @@
         "The Moon's power screen says how to build lunar power, instead of that it is coming.",
         "The prevention panel's budget error no longer mentions wildfire for every hazard.",
         "Two refusals in correspondence no longer name a wrong reason.",
-        "A country with no food imports is no longer told it grows everything it eats.",
         "The Rules screen no longer says other countries have the same options as you.",
         "The research guide no longer describes a priorities setting that does not exist; it says how projects share research capacity.",
         "The security screen's verdict now says it compares each stage with where it started, so it no longer reads 'under control' beside a court-backlog alert.",
         "The police panel's cleared-cases count now says it includes protest arrests.",
-        "The tariff screen's note on trade disputes and the events announcing a dispute now say partners, and you, can retaliate after 60 days of consultations, matching the balance mod's rule."
+        "The tariff screen's note on trade disputes and the events announcing a dispute now say partners, and you, can retaliate after 60 days of consultations, matching the balance mod's rule.",
+        "The stability tooltip no longer says unrest breaks out below the line: it says the reading turns to unrest there, as a warning, and names the real risks (protest movements from grievances, a coup by a disloyal army).",
+        "Extraction sites under the game's break-even estimate are labelled below break-even instead of loss-making, since the estimate costs no one anything.",
+        "When an early election is refused for a reason the game has no message for, the Assembly panel says the dissolution cannot go ahead right now, instead of that an election result could not be confirmed."
       ]
     }
   ]

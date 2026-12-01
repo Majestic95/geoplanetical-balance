@@ -7,8 +7,8 @@
     {
       "anchor": "moneySources=Object.fromEntries",
       "near": 700,
-      "find": "Number.isFinite(t.inflExp)||(t.inflExp=h),",
-      "replace": "Number.isFinite(t.inflExp)||(t.inflExp=h),t.inflExp=Math.max(t.inflExp,-5),"
+      "find": "Number.isFinite(t.inflExp)||(t.inflExp=Q),",
+      "replace": "Number.isFinite(t.inflExp)||(t.inflExp=Q),t.inflExp=Math.max(t.inflExp,-5),"
     }
   ]
 }

@@ -5,10 +5,10 @@
   "bundle": "simulation-worker.bundle.js",
   "edits": [
     {
-      "anchor": "t.inflation>0&&(a/=1+t.inflation/100*.5)",
+      "anchor": "inflation/100*.5)",
       "near": 200,
-      "find": "a*=hce(t),Yx(a,.15,.99)}",
-      "replace": "a*=hce(t),a*=1-(s=>s?(Number(s.shareGDP)||0)-(Number(s.shareGDP0)||0):0)(e?.shadowMarket?.byCountry?.[t.key]),Yx(a,.15,.99)}"
+      "find": "A*=Ffe(t),eG(A,.15,.99)}",
+      "replace": "A*=Ffe(t),A*=1-(s=>s?(Number(s.shareGDP)||0)-(Number(s.shareGDP0)||0):0)(e?.shadowMarket?.byCountry?.[t.key]),eG(A,.15,.99)}"
     }
   ]
 }

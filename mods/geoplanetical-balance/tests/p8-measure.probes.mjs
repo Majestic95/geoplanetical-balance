@@ -4,22 +4,22 @@
 // the ruling parties' combined share falls, where they lose first place, and where they fall below half.
 // Run: node --max-old-space-size=6000 headless/prototype/probe-edits.mjs mods/geoplanetical-balance/tests/p8-measure.probes.mjs
 //      --seed 12345 --days 30
-// Code uses 26734764 names. Test tooling only; never shipped.
+// Code uses 27016717 names. Test tooling only; never shipped.
 export const probes = [{
   id: 'p8-measure', edits: ['p8-election-loss-aversion#1'],
   code: String.raw`
-const e = Ogr.sim;
-const src = Pke.toString(), NEW = 'Math.min(1+h*.02,1/(1+Math.pow(-h/30,2.4)))', OLD = '1/(1+Math.pow(-h/30,2.4))';
-check(src.includes(NEW), 'patched Pke found');
-const PkeOrig = eval('(' + src.replace(NEW, OLD) + ')');
+const e = V$a.sim;
+const src = CWe.toString(), NEW = 'Math.min(1+m*.02,1/(1+Math.pow(-m/30,2.4)))', OLD = '1/(1+Math.pow(-m/30,2.4))';
+check(src.includes(NEW), 'patched CWe found');
+const CWeOrig = eval('(' + src.replace(NEW, OLD) + ')');
 const rows = [];
 for (const t of e.countries.values()) {
   if (!t.pops || !t.pol?.parties?.length) continue;
-  const n = N0(e, t, 'head_of_gov'), ch = n ? TO(1 + (n.traits.charisma - .5) * .3 + (n.traits.notoriety || 0) * .12, .5, 1.7) : 1;
-  const blocs = e._voterBlocs(t), ruling = PXr(t.pol);
+  const n = Mc(e, t, 'head_of_gov'), ch = n ? ZV(1 + (n.traits.charisma - .5) * .3 + (n.traits.notoriety || 0) * .12, .5, 1.7) : 1;
+  const blocs = e._voterBlocs(t), ruling = tTr(t.pol);
   if (!blocs?.length || !ruling?.length) continue;
-  const opts = { sigma: t.pol.sigma || .8, salience: t.pol.salience, ruling, charisma: ch, growthGainPct: lme(e, t) };
-  const a = Pke(t.pol.parties, blocs, opts), b = PkeOrig(t.pol.parties, blocs, opts);
+  const opts = { sigma: t.pol.sigma || .8, salience: t.pol.salience, ruling, charisma: ch, growthGainPct: e5e(e, t) };
+  const a = CWe(t.pol.parties, blocs, opts), b = CWeOrig(t.pol.parties, blocs, opts);
   const tot = (u) => Object.values(u).reduce((s, x) => s + x, 0) || 1;
   const rs = (u) => ruling.reduce((s, id) => s + (u[id] || 0), 0) / tot(u);
   const top = (u) => Object.entries(u).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1))[0][0];

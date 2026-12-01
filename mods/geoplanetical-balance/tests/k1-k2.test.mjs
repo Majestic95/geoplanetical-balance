@@ -8,6 +8,7 @@
 //   Quantity: cost x the basket's normalised construction share / the local construction price, as the game's own
 //   material orders compute it (mG -> VK), so the check and the order book count the same quantity.
 // Usage: node mods/geoplanetical-balance/tests/k1-k2.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -17,14 +18,14 @@ const original = readFileSync(bundlePath(build, 'simulation-worker.bundle.js'), 
 const patched = buildAll(build, loadMods(MODS_DIR, { only: ['geoplanetical-balance'] })).get('simulation-worker.bundle.js').text;
 
 const cut = (text, endMarker) => {
-  const start = text.indexOf('function yX(e,t){');
+  const start = text.indexOf('function LO(e,t){');
   const end = text.indexOf(endMarker, start);
-  if (start < 0 || end < 0 || end - start > 3000) throw new Error('yX/NPA block not found');
+  if (start < 0 || end < 0 || end - start > 3000) throw new Error('LO/NPA block not found');
   return text.slice(start, end + endMarker.length);
 };
 const constant = (text, re) => { const m = text.match(re); if (!m) throw new Error(`constant ${re} not found`); return Number(m[1]); };
-const Skg = constant(original, /,Mco=(\d+(?:\.\d+)?);function yX\(/);
-const wv = constant(original, /,Y_=(\.?\d+(?:\.\d+)?),YY=/);
+const Skg = constant(original, /,vqr=(\d+(?:\.\d+)?);function LO\(/);
+const wv = constant(original, /,MS=(\.?\d+(?:\.\d+)?),hAe=/);
 const TZA = 'construction#';
 const Ls = (A, key, good) => good === 'construction' ? A.prices?.[key] : undefined;
 // Since 1.1.0 LCe walks every project list (i0: construction, extraction, the country's military industry) and skips
@@ -32,14 +33,14 @@ const Ls = (A, key, good) => good === 'construction' ? A.prices?.[key] : undefin
 const i0 = (A, B = null) => [A.construction || [], A.extractProjects || [], ...(B ? [B._milIndustryProjects || []] : [])];
 const HOLDS = new Set(['delivery_hold', 'program_paused', 'legal_hold', 'occupation_hold', 'diplomatic_hold', 'suspended', 'site_hold']);
 const ly = p => HOLDS.has(String(p || ''));
-const load = (src, names) => new Function('Mco', 'cpe', 'Y_', 'T0', 'ec', 'C5', `${src}; return {${names}};`)(Skg, TZA, wv, Ls, i0, ly);
-const P = load(cut(patched, 'return r<=g?g:Math.min(r,g*Mco)}'), 'KeQ:yX,NPA:qRe,__geobalK12Qty,__geobalK12Months');
-const V = load(cut(original, 'return n<=r?r:n<=r*Mco?n:null}'), 'KeQ:yX,NPA:qRe');
+const load = (src, names) => new Function('vqr', 'dse', 'MS', 'Os', 'Zc', 'Pm', `${src}; return {${names}};`)(Skg, TZA, wv, Ls, i0, ly);
+const P = load(cut(patched, 'return a<=g?g:Math.min(a,g*vqr)}'), 'KeQ:LO,NPA:HYe,__geobalK12Qty,__geobalK12Months');
+const V = load(cut(original, 'return o<=a?a:o<=a*vqr?o:null}'), 'KeQ:LO,NPA:HYe');
 
 let failures = 0;
 const check = (ok, what, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${detail ? `: ${detail}` : ''}`); if (!ok) failures++; };
 check(Skg === 3 && wv === 0.1, 'game constants read from the bundle', `bbg ${Skg}, wv ${wv}`);
-check(String(P.NPA) === String(V.NPA) && String(P.KeQ) === String(V.KeQ), 'NPA and yX themselves are unchanged (HP7 is the game\'s own since 1.1.0)');
+check(String(P.NPA) === String(V.NPA) && String(P.KeQ) === String(V.KeQ), 'NPA and LO themselves are unchanged (HP7 is the game\'s own since 1.1.0)');
 
 // A country with yearly construction capacity capY, other (non-project) use otherY and an order book of `books`
 // projects (each needing `need` construction units over 12 months, none received yet).

@@ -1,8 +1,10 @@
-// IO4 function test: (1) a trade dispute's consultations end 60 days after the clause takes effect (CVt), not 30;
-// (2) the AI retaliation step (SGo) skips a due dispute when the complainant is small next to the respondent (GDP under
-// 5%) and depends on it (25% or more of its exports), and still retaliates otherwise. CVt, SGo and the patch's helper
-// are taken from both bundles; party membership (Xe), trade flows (nr), events and the clause builder are stubbed.
+// IO4 function test: (1) a trade dispute's consultations end 60 days after the clause takes effect (pQt), not 30,
+// for tariff raises and the 1.2.0 customs bans alike; (2) the AI's due-dispute picker (EPo, used by the retaliation
+// step bPo) skips a due dispute when the complainant is small next to the respondent (GDP under 5%) and depends on it
+// (25% or more of its exports), and still retaliates otherwise. pQt, EPo and the patch's helper are taken from both
+// bundles; party membership (Bt), trade flows (LA), events and the clause builder are stubbed.
 // Usage: node mods/geoplanetical-balance/tests/io4.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -23,20 +25,21 @@ const K = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const Xe = (e, p) => (e.blocs?.[p] || [p]);
 
 // (1) consultation length
-const loadCVt = (text) => new Function('yEr', 'K', 'Xe', 'H', 'AN', `${fnSrc(text, 'CVt')};return CVt;`)(() => [], K, Xe, () => {}, 'tariff_raise');
-const openDispute = (text) => {
+const loadCVt = (text) => new Function('qQr', 'k', 'Bt', 'V', 'FH', 'cP', `${fnSrc(text, 'pQt')};return pQt;`)(() => [], K, Xe, () => {}, 'tariff_raise', 'customs_ban');
+const openDispute = (text, legalBasis = 'tariff_raise') => {
   const e = { day: 100, tradePolicy: { seq: 1, disputes: new Map() } };
   const act = { id: 'act1', issuerPartyId: 'BIG', sponsorKey: 'BIG' };
-  return loadCVt(text)(e, act, [{ id: 'cl1', activeDay: 110, targetPartyIds: ['SMALL'] }])[0];
+  return loadCVt(text)(e, act, [{ id: 'cl1', activeDay: 110, targetPartyIds: ['SMALL'], legalBasis }])[0];
 };
 const od = openDispute(original), pd = openDispute(patched);
 check(od.responseDueDay === 140, 'original: consultations end 30 days after the clause (negative control)', String(od.responseDueDay));
 check(pd.responseDueDay === 170, 'patched: consultations end 60 days after the clause', String(pd.responseDueDay));
+check(openDispute(patched, 'customs_ban').responseDueDay === 170 && openDispute(original, 'customs_ban').responseDueDay === 140, 'a customs ban (game 1.2.0) gets the same 60 days', String(openDispute(patched, 'customs_ban').responseDueDay));
 
-// (2) hold back, inside dGo (the due-dispute picker, oldest first, at most eGo = 3), before the slice.
+// (2) hold back, inside EPo (the due-dispute picker, oldest first, at most APo = 3), before the slice.
 const loadDGo = (text) => {
   const helper = text.includes('function __geobalRetaliationHoldBack(') ? fnSrc(text, '__geobalRetaliationHoldBack') : '';
-  return new Function('ls', 'cGo', 'uGo', 'Xe', 'K', 'eGo', 'nr', `${helper}${fnSrc(text, 'dGo')};return dGo;`)(
+  return new Function('Hn', 'uPo', 'dPo', 'Bt', 'k', 'APo', 'LA', `${helper}${fnSrc(text, 'EPo')};return EPo;`)(
     () => null, () => false, () => false, Xe, K, 3, (e) => e.flows);
 };
 const D = { o: loadDGo(original), p: loadDGo(patched) };
@@ -67,7 +70,7 @@ check(due('p', nod).includes('d1'), 'patched: no trade flows, no hold back');
 const crowd = world({ gdpSmall: 20, shareToBig: 0.6, disputes: [dispute('h1', 'BIG', 1), dispute('h2', 'BIG', 2), dispute('h3', 'BIG', 3), dispute('ok', 'PEER', 9)] });
 check(JSON.stringify(due('o', crowd)) === '["h1","h2","h3"]', 'original: the three oldest are picked (negative control)', JSON.stringify(due('o', crowd)));
 check(JSON.stringify(due('p', crowd)) === '["ok"]', 'patched: held-back disputes are left out before the three oldest are picked', JSON.stringify(due('p', crowd)));
-// SGo keeps the game's own filter (patrons) and no longer filters again.
-check(fnSrc(patched, 'SGo').includes('let a=dGo(e,t.key).filter(s=>!fGo(e,t,s));'), 'SGo unchanged apart from the helper placed before it');
+// bPo keeps the game's own filter (patrons) and no longer filters again.
+check(fnSrc(patched, 'bPo').includes('let A=EPo(e,t.key).filter(i=>!QPo(e,t,i));'), 'bPo unchanged apart from the helper placed before it');
 console.log(failures ? `${failures} of ${checks} checks failed` : `all ${checks} checks passed`);
 process.exit(failures ? 1 : 0);

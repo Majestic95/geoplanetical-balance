@@ -7,8 +7,8 @@
     {
       "anchor": "\"external_current_account_reserve_change\"",
       "near": 3500,
-      "find": "I=pv(h.caPct||0,-12,12)*.45",
-      "replace": "I=pv((h.caPct||0)-((I,c)=>{for(let k in I)if(I[k]?.geobalCaPct0?.[h.code]!=null)return I[k].geobalCaPct0[h.code];let s=I?.[QC(e,h)];return s?((s.geobalCaPct0||={})[h.code]=c):(h.geobalCaPct0??=c)})(e.finance?.sovereigns,h.caPct||0),-12,12)*.45"
+      "find": "v=lb(Q.caPct||0,-12,12)*.45",
+      "replace": "v=lb((Q.caPct||0)-((v,c)=>{for(let k in v)if(v[k]?.geobalCaPct0?.[Q.code]!=null)return v[k].geobalCaPct0[Q.code];let s=v?.[iD(e,Q)];return s?((s.geobalCaPct0||={})[Q.code]=c):(Q.geobalCaPct0??=c)})(e.finance?.sovereigns,Q.caPct||0),-12,12)*.45"
     }
   ]
 }

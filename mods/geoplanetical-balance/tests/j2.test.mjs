@@ -2,6 +2,7 @@
 // 25% of day 0, so a zero operating budget leaves capacity at staffing x 0.25^exponent instead of zero; at day-0
 // budgets nothing changes. Uot is taken from both bundles; staffing, facilities and helper reads are stubbed.
 // Usage: node mods/geoplanetical-balance/tests/j2.test.mjs (from the repo root)
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -19,7 +20,7 @@ const fnSrc = (text, name) => {
   return text.slice(s, i + 1);
 };
 const Ja = (e, t, a) => Math.max(t, Math.min(a, e)), j3 = (e, t, a = 1) => (t > 1e-9 ? e / t : a), Wa = (e, t = 0) => (Number.isFinite(e) ? e : t);
-const load = (text) => new Function('Ja', 'j3', 'Wa', 'PN', 'Ns', 'Got', 'CI', 'ysa', `${fnSrc(text, 'Uot')};return Uot;`)(
+const load = (text) => new Function('pa', 'JQ', 'WA', 'TH', 'Ms', 'G4t', 'gQ', 'vCA', `${fnSrc(text, 'H4t')};return H4t;`)(
   Ja, j3, Wa, () => 0, (e, r) => e.staff[r], () => 1, () => ({ ordinaryPolicingRelative: 1 }), () => ({ policeStation: 1, courthouse: 1, prison: 1 }));
 const P = load(patched), O = load(original);
 const seed = { seed: { spendPoliceGDP: 1, spendJusticeGDP: 0.5 } };

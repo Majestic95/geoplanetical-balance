@@ -5,10 +5,10 @@
   "bundle": "simulation-worker.bundle.js",
   "edits": [
     {
-      "anchor": "policeFacilities:m,justiceFacilities:f",
+      "anchor": "policeFacilities:",
       "near": 900,
-      "find": "u=(h,g)=>Ja(h?.nonPayroll0Bn>1e-9?j3(Wa(h.nonPayrollBn),h.nonPayroll0Bn):g,0,2.2)",
-      "replace": "u=(h,g)=>Ja(h?.nonPayroll0Bn>1e-9?j3(Wa(h.nonPayrollBn),h.nonPayroll0Bn):g,.25,2.2)"
+      "find": "c=(Q,m)=>pa(Q?.nonPayroll0Bn>1e-9?JQ(WA(Q.nonPayrollBn),Q.nonPayroll0Bn):m,0,2.2)",
+      "replace": "c=(Q,m)=>pa(Q?.nonPayroll0Bn>1e-9?JQ(WA(Q.nonPayrollBn),Q.nonPayroll0Bn):m,.25,2.2)"
     }
   ]
 }

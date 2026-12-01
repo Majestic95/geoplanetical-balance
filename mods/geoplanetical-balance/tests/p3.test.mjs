@@ -1,11 +1,14 @@
-// P3 function test: slices the snap legislative election (aS) out of the patched and the original bundle and runs it
-// with the game's own calendar (Fg, Z6, Ts, mb), term length (o5), dissolve-power lookup (uE), the AI's guard
-// constants (y1C, K1C, b1C) and the AI's mandate reader (T1C), plus stubs for the election itself. Checks the player's
+// P3 function test: slices the snap legislative election out of the patched and the original bundle (since game 1.1.7
+// the eligibility check eKt, shared with the Assembly panel, and the call spa; names of build 27016717) and runs it
+// with the game's own calendar (na, w0, vg), term length (RC), dissolve-power lookup (Dd), reform-freeze and cooldown
+// checks (zZe, Kao), the AI's guard constants (wPo, CPo, MPo) and the AI's mandate reader (DPo), plus stubs for the
+// election itself. Checks the player's
 // mandate, term-end and caretaker guards at their day boundaries, that other causes and the original's own refusals are
 // unchanged, and that T1C clamps pre-game elections to day 0 (why the patch reads the contest's real dates). The
 // caretaker rule counts time in caretaker status from the monthly watch; the watch the patch keeps for the player's
-// country is checked against the AI's own (YJQ) over the same sequence of states.
-// Minified names in comments are those of build 26318758; the code and strings use the current build's names. Usage: node mods/geoplanetical-balance/tests/p3.test.mjs
+// country is checked against the AI's own (BLa) over the same sequence of states.
+// Other minified names in comments are those of build 26318758; the code and strings use build 27016717's names. Usage: node mods/geoplanetical-balance/tests/p3.test.mjs
+// Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
 import { workspaceBuild as pinnedBuild, buildAll, bundlePath, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
 import { loadMods } from 'geoplanetical-modloader/patcher/mods.mjs';
@@ -18,31 +21,31 @@ const slice = (text, from, to) => {
   if (a < 0 || b < 0 || b - a > 20000) throw new Error(`cannot slice ${from} .. ${to}`);
   return text.slice(a, b);
 };
-for (const t of ['var o1=Date.UTC(2026,0,1),', 'var Cj=864e5,', 'kj=e=>Math.max(0,Math.trunc(Number(e)||0));function J1(']) {
+for (const t of ['var Ac=Date.UTC(2026,0,1),', 'var ay=864e5,', 'EX=e=>Math.max(0,Math.trunc(Number(e)||0));function w0(']) {
   if (!original.includes(t)) throw new Error(`calendar constant changed: ${t}`);
 }
 // The game's calendar and constants, from the bundle (identical in both texts).
-const game = text => 'const o1=Date.UTC(2026,0,1),Cj=864e5,kj=e=>Math.max(0,Math.trunc(Number(e)||0));' +
-  `${slice(text, 'function J1(', 'function fr(')}${slice(text, 'function fr(', 'function ')}` +
-  `${slice(text, 'function hI(', 'function ')}${slice(text, 'function p1(', 'function ')}` +
-  `${slice(text, 'var wWo=', 'function kWo(')}${text.includes('function __geobalMonthsRaw(') ? slice(text, 'function __geobalMonthsRaw(', 'function AWo(') : ''}${slice(text, 'function AWo(', 'function RWo(')}`;
-const stubsDecl = 'const {gB:st,yw:xn,IS:xee,RIQ:EGa,D1:I0,al:rk,uJ:vO,z:H,W7:yw,tS:gF}=stubs;';
-const load = text => new Function('stubs', `${stubsDecl}${game(text)}${slice(text, 'function KGa(', 'function Oee(')}${slice(text, 'function Oee(', 'function xGa(')}` +
-  'return {snap:Oee,Fg:fr,T1C:AWo,o5:hI};')(stubs);
+const game = text => 'const Ac=Date.UTC(2026,0,1),ay=864e5,EX=e=>Math.max(0,Math.trunc(Number(e)||0));' +
+  `${slice(text, 'function w0(', 'function na(')}${slice(text, 'function na(', 'function ')}` +
+  `${slice(text, 'function RC(', 'function ')}${slice(text, 'function Dd(', 'function ')}` +
+  `${slice(text, 'var wPo=', 'function RPo(')}${text.includes('function __geobalMonthsRaw(') ? slice(text, 'function __geobalMonthsRaw(', 'function DPo(') : ''}${slice(text, 'function DPo(', 'function xPo(')}`;
+const stubsDecl = 'const {gt,Qn,se,V,Lle,zl,tD,fG,gw}=stubs;';
+// From the reform-freeze check (zZe) to the presidential call (lpa): zZe, W6e, Kao, NP1's helper, eKt, P3's helper,
+// H6e, ipa, spa. The call is H6e (spa's ok), the panel's check is eKt.
+const load = text => new Function('stubs', `${stubsDecl}${game(text)}${slice(text, 'function zZe(', 'function lpa(')}` +
+  'return {snap:(e,t,o)=>H6e(e,t,o),check:eKt,Fg:na,T1C:DPo,o5:RC};')(stubs);
 
 const events = [];
-let frozen = false;
 const stubs = {
-  gB: B => B?.pol?.institutionState || null,
-  yw: B => B?.pol?.institutionState?.government || null,
-  IS: () => frozen,
-  RIQ: (A, B, kind) => events.push({ type: 'politics.snap_election_rejected', payload: { reason: 'reform_freeze', kind } }),
-  D1: () => false,
-  al: () => {},
-  uJ: () => ({ shares: {} }),
-  z: (A, type, payload) => events.push({ type, payload }),
-  W7: (A, B, Q) => Math.max(B, Math.min(Q, A)),
-  tS: (s = 'info') => ({ category: 'politique', severity: s }),
+  gt: B => B?.pol?.institutionState || null,
+  Qn: B => B?.pol?.institutionState?.government || null,
+  se: (A, B) => A.playerKey === B?.key,
+  V: (A, type, payload) => events.push({ type, payload }),
+  Lle: (s = 'info') => ({ category: 'politique', severity: s }),
+  zl: () => null,
+  tD: () => {},
+  fG: () => null,
+  gw: (A, B, Q) => Math.max(B, Math.min(Q, A)),
 };
 const P = load(patched), O = load(original);
 const { Fg, T1C } = P;
@@ -109,6 +112,18 @@ for (const day of [400, 1000]) {
   check(run(O, world({ day, nextDay: nextFor(day, 364) })) === true, `day ${day}: original allows at 364`);
 }
 
+// 3b. a pre-game mandate is dated by P16's rule (next election minus the term, unfloored), so the
+// guard and the AI's reader agree across a leap year: at day 0 a 3-year chamber next due one day after the 2-year mark
+// (a leap year in between) was elected 364 days before, and is refused (counting a term forward from today gave 365).
+{
+  const nextDay = Fg(0, 24) + 1, w = world({ nextDay, termYears: 3 }), B = w.B;
+  check(T1C(B, B.pol.chambers[0]) === -364, "P16's reader dates the last election 364 days before day 0", String(T1C(B, B.pol.chambers[0])));
+  check(Fg(0, 36) - nextDay === 365, 'setup: counting one term forward from today gives 365 days (a leap year in between)', String(Fg(0, 36) - nextDay));
+  check(run(P, w) === false && last().payload.reason === 'recent_mandate', 'the guard refuses on the same date (364 days, recent_mandate)', JSON.stringify(last()));
+  const w2 = world({ nextDay: nextDay - 1, termYears: 3 });
+  check(T1C(w2.B, w2.B.pol.chambers[0]) === -365 && run(P, w2) === true, 'one day older (365 days by P16): allowed');
+}
+
 // 4. Term end: refused 179 days before the scheduled election, allowed at 180 (mandate old).
 for (const day of [0, 700]) {
   check(run(P, world({ day, nextDay: day + 179 })) === false && last().payload.reason === 'term_ending', `day ${day}: 179 days before the election refused (term_ending)`);
@@ -128,7 +143,7 @@ for (const day of [0, 700]) {
   check(run(P, world({ day, status: 'caretaker', nextDay: nextFor(day, 100), watch: watch(day - 60) })) === true, '60 caretaker days: allowed despite a 100-day-old mandate');
   check(run(P, world({ day, status: 'caretaker', nextDay: day + 10, watch: watch(day - 70) })) === true, '70 caretaker days near the term end: allowed');
   check(run(P, world({ day, status: 'caretaker', nextDay: nextFor(day, 900), watch: { governmentId: 'g0', sinceDay: day - 300 } })) === false && last().payload.reason === 'formation_pending', 'watch of an earlier government ignored (0 days)');
-  check(run(P, world({ day, status: 'caretaker', contest: false, watch: watch(day - 10) })) === false && last().payload.reason === 'formation_pending', 'caretaker check applies without a chamber contest (as EWo)');
+  check(run(P, world({ day, status: 'caretaker', contest: false, watch: watch(day - 10) })) === false && last().payload.reason === 'formation_pending', 'caretaker check applies without a chamber contest (as _Po)');
   check(run(P, world({ day, status: 'caretaker', nextDay: nextFor(day, 100), watch: { governmentId: 'g1', sinceDay: 'x' } })) === false, 'malformed watch day counts as today (rm), refused');
   // A formed government ignores any stale watch: the mandate rule decides.
   check(run(P, world({ day, nextDay: nextFor(day, 900), watch: watch(day - 300) })) === true, 'formed government, old mandate: allowed');
@@ -155,11 +170,11 @@ for (const day of [0, 700]) {
 // 5b. The monthly watch for the player's country matches the AI's (YJQ) record over the same states, and the agenda
 // loop still skips the player's country while running AI countries.
 {
-  const loopText = slice(patched, 'for(let g of t)!u.has(g.key)||(', '(p||={fiscal:');
-  const watchExpr = loopText.slice('for(let g of t)!u.has(g.key)||'.length, loopText.lastIndexOf('||e.playerControlsGovernment(g)||'));
-  const tick = new Function('xn', 'VD', `return (e,g)=>${watchExpr};`)(stubs.yw, v => (Number.isFinite(Number(v)) ? Number(v) : 0));
-  const yjq = new Function('xn', 'VD', 'EWo', `${slice(original, 'function c2r(', 'function ')}return c2r;`)(
-    stubs.yw, (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d), () => ({ dissolve: false }));
+  const loopText = slice(patched, 'for(let f of t)!u.has(f.key)||(', '(E||={fiscal:');
+  const watchExpr = loopText.slice('for(let f of t)!u.has(f.key)||'.length, loopText.lastIndexOf('||e.playerControlsGovernment(f)||'));
+  const tick = new Function('Qn', 'yU', `return (e,f)=>${watchExpr};`)(stubs.Qn, v => (Number.isFinite(Number(v)) ? Number(v) : 0));
+  const yjq = new Function('Qn', 'yU', '_Po', 'se', 'H6e', `${slice(original, 'function BLa(', 'var pLa=')}return BLa;`)(
+    stubs.Qn, (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d), () => ({ dissolve: false }), () => false, () => false);
   const country = () => ({ key: 'P', brain: {}, pol: { institutionState: { government: { id: 'g1', status: 'installed' } } } });
   const mine = country(), ai = country();
   const steps = [[7, 'installed', 'g1'], [14, 'caretaker', 'g1'], [21, 'caretaker', 'g1'], [28, 'caretaker', 'g2'], [35, 'installed', 'g2'], [42, 'caretaker', 'g2'], [49, 'caretaker', 'g2']];
@@ -176,7 +191,7 @@ for (const day of [0, 700]) {
   const aiCountry = country();
   aiCountry.pol.institutionState.government.status = 'caretaker';
   check(!tick({ day: 3, playerControlsGovernment: () => false }, aiCountry) && !('geobalCaretakerWatch' in aiCountry), 'AI country: no player watch, falls through to its agenda');
-  check(patched.includes('(xn(g)):0)||e.playerControlsGovernment(g)||(p||={fiscal:'), 'loop still skips the player country after the watch');
+  check(patched.includes('(Qn(f)):0)||e.playerControlsGovernment(f)||(E||={fiscal:'), 'loop still skips the player country after the watch');
 }
 
 // 6. Other causes are untouched: no-confidence, deadlock and opportunity dissolve as before with a fresh mandate.
@@ -191,15 +206,26 @@ for (const bad of [undefined, null, NaN, 'x']) check(run(P, world({ nextDay: bad
 
 // 8. The original's own refusals are unchanged: no dissolve power, reform freeze (before the new guards).
 {
-  const w = world({ nextDay: Fg(0, 42) });
-  w.B.pol.constitution.powers = [];
-  check(run(P, w) === false && events.length === 0, 'no dissolve power: refused silently as before');
-  frozen = true;
+  const w = world({ nextDay: Fg(0, 42) }), wo = world({ nextDay: Fg(0, 42) });
+  w.B.pol.constitution.powers = []; wo.B.pol.constitution.powers = [];
+  check(run(P, w) === false && last().payload.reason === 'chamber_required' && events.length === 1, "no dissolve power: the game's own refusal (chamber_required)");
+  const ep = JSON.stringify(events);
+  check(run(O, wo) === false && JSON.stringify(events) === ep, 'no dissolve power: same refusal as the original');
   const f = world({ day: 400, nextDay: nextFor(400, 10) });
+  f.B.pol._lastElectoralReformDay = 390; // the game's six-month freeze after an electoral reform
   check(run(P, f) === false && last().payload.reason === 'reform_freeze' && events.length === 1, 'reform freeze: the original refusal comes first');
-  frozen = false;
 }
-// A refusal for a country that is not the player's sends no notice (as the game's other refusals in aS).
+// The Assembly panel's check (eKt with the default cause) shows the guards, and only for the player's cause.
+{
+  const w = world({ day: 400, nextDay: nextFor(400, 100) });
+  const c = P.check(w.A, w.B);
+  check(c.ok === false && c.reason === 'recent_mandate' && c.chamberId === 'lower' && c.approvalCost === 3, 'panel check shows recent_mandate', JSON.stringify(c));
+  check(O.check(w.A, w.B).ok === true, 'original panel check allows it');
+  check(P.check(w.A, w.B, 'opportunity').ok === true && P.check(w.A, w.B, 'no_confidence').ok === true, 'panel check for other causes: no guard');
+  const free = () => world({ day: 400, nextDay: nextFor(400, 900) }).B;
+  check(JSON.stringify(P.check(w.A, free())) === JSON.stringify(O.check(w.A, free())), 'no guard applies: same check result as the original');
+}
+// A refusal for a country that is not the player's sends no notice (as the game's other refusals in spa).
 check(run(P, world({ player: false, day: 400, nextDay: nextFor(400, 10) })) === false && events.length === 0, 'non-player country: refused without a notice');
 
 // 9. Partial renewal: the term is the renewal cycle (o5), so the last renewal is one cycle before the next.
