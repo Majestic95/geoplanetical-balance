@@ -1,7 +1,7 @@
 {
   "id": "geoplanetical-balance",
   "name": "Geoplanetical Balance",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "All Geoplanetical Balance improvements in one mod: corrects inaccurate or broken parts of the economic model, starting with household and financial-system fixes. Single player.",
   "builds": [
     "27016717"
@@ -125,6 +125,12 @@
     "patches/ff13-coupon-cap-currency.json"
   ],
   "changes": [
+    {
+      "group": "Other mods",
+      "items": [
+        "Fits on top of OmegaGod's Geo mods made for game 1.2.0 (GeoCore, GeoEconomy and the others; not GeoAtlas), for a launcher that plays both: checked against their code, not yet played together. Before, two fixes (privatised sectors' productivity, aid to enemies) stopped the mod from loading next to them."
+      ]
+    },
     {
       "group": "Game 1.2.0 (build 27016717)",
       "items": [

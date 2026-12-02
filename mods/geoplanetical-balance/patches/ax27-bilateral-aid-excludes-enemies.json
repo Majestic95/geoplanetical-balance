@@ -11,7 +11,7 @@
       "replace": "function __geobalAidSanctioned(e,d){let D=String(d),s=new Set;for(let x of r7(e))String(x.sender)===D&&s.add(String(x.target));return s}function __geobalAidBarred(e,d,a,S){if(d==null||a==null)return!1;return(S||__geobalAidSanctioned(e,d)).has(String(a))||$2(e,d,a)}function o3o(e,t,A=null){let __gbS=t?.key!=null?__geobalAidSanctioned(e,t.key):null;return r3o(e,t,A).filter(a=>qne(e,t,a.target)&&!__geobalAidBarred(e,t?.key,a.target?.key,__gbS))"
     },
     {
-      "anchor": "\"bilateral_aid_transfer\"",
+      "anchor": "_aidPlayerBilateralBn+=",
       "near": 600,
       "find": "let l=n[s];if(!a.aidCommit[l])continue;",
       "replace": "let l=n[s];if(!a.aidCommit[l])continue;if(e.playerControlsGovernment&&!e.playerControlsGovernment(a)&&__geobalAidBarred(e,a.key,l)){delete a.aidCommit[l];continue}"

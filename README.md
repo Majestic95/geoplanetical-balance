@@ -7,7 +7,7 @@ unmodded game.
 
 This repository holds two mods:
 
-- **Geoplanetical Balance** (`mods/geoplanetical-balance`, version 0.8.0): the simulation changes.
+- **Geoplanetical Balance** (`mods/geoplanetical-balance`, version 0.8.1): the simulation changes.
 - **Geoplanetical Balance: wording** (`mods/geoplanetical-balance-wording`, version 0.5.0): corrections to the game's
   own English and French text where it misdescribes what the game does. It requires the balance mod.
 
@@ -47,13 +47,13 @@ play, the loader's `launcher.log` and, if you can, the save.
 
 ## What it changes
 
-### New in this version (balance 0.8.0, wording 0.5.0)
+### New in this version (balance 0.8.1, wording 0.5.0)
 
-- Ported to game 1.2.0. Start a new game: saves from game 1.1.5 or earlier are not supported in 1.2.0.
-- Three fixes are dropped because game 1.2.0 now makes them itself or no longer has the mechanism: legal-drug taxes moving buyers to illegal sellers, the hunger panel naming blocked imports, and warhead damage by size and reliability (the game rebuilt nuclear production).
-- After a default, restructured bonds in another country's currency (dollars, euros) have their new interest rate capped on that currency's inflation, not the defaulter's own.
-- Reworked for game 1.2.0: AI countries plan replacement oil and gas fields from how long a new field takes to come online in the game (fields no longer decline gradually in 1.2.0); the early-election guards now sit in the check the Assembly panel uses, so the panel and the vote agree; the mod's own rally for an attacked country is removed because the game now rallies invaded countries itself; AI sabotage restraint covers every destructive mission the game has, and striking back after exposed sabotage is exempt; the monthly sanctions recheck also covers the new digital sanctions.
-- Wording: the stability tooltip says what its line really does; extraction sites under the game's break-even estimate read "below break-even" instead of "loss-making"; a refused early election no longer says an election result could not be confirmed.
+- Fits on top of OmegaGod's Geo mods made for game 1.2.0 (GeoCore, GeoEconomy and the others; not GeoAtlas), for a launcher that plays both: checked against their code, not yet played together. Before, two fixes (privatised sectors' productivity, aid to enemies) stopped the mod from loading next to them.
+
+### Other mods
+
+- Fits on top of OmegaGod's Geo mods made for game 1.2.0 (GeoCore, GeoEconomy and the others; not GeoAtlas), for a launcher that plays both: checked against their code, not yet played together. Before, two fixes (privatised sectors' productivity, aid to enemies) stopped the mod from loading next to them.
 
 ### Game 1.2.0 (build 27016717)
 

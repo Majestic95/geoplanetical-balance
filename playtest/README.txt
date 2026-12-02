@@ -13,7 +13,8 @@ Balance and Geoplanetical Balance: wording (corrected game text). Both are made 
 WHAT YOU NEED
 -------------
 - Windows, Steam, and Geoplanetical bought on Steam.
-- About 4 GB of free space for the frozen game (below).
+- About 5 GB free on the drive Windows keeps app data on (usually C:) for the frozen game (below), plus
+  about 4 GB on Steam's drive while Steam downloads it.
 
 
 THE FROZEN GAME (SET UP ONCE)
@@ -37,7 +38,7 @@ HOW TO PLAY
    Windows may warn that the program is from an unknown publisher (it is not code-signed). Choose
    "More info" and then "Run anyway". Some antivirus programs may ask too.
 3. The loader opens in its own window. Set up the frozen game if it asks (above). Make sure the switches
-   beside both mods are on, then click "Play with mods".
+   beside both mods are on, then click "Play".
 4. The first time, the loader asks you to confirm the Balance mod. It changes the game's simulation
    (economy, politics, war), which runs in a background process of its own, and such a mod's code runs
    with the same access to your PC as any program you install. The loader asks again whenever the mod's
