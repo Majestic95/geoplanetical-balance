@@ -10,6 +10,7 @@
 // Intent (26403824 patch, edits 5-7): the construction check runs before financing, so the budget gate sees the
 // stretched monthly cost; the player's works are stretched up to 3x, never refused; AI works needing more than 3x are
 // not started; the transport quote shown to the player (transportProjectQuote -> zce) keeps the normal schedule.
+// Also (2026-12-03): a spaceport launch site (launch-site basket THr, no construction) is neither stretched nor refused.
 // Usage: node --max-old-space-size=4000 mods/geoplanetical-balance/tests/k1-k2-transport.test.mjs
 // Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
@@ -43,6 +44,8 @@ const stubs = {
   Oq: (e, t) => e.countries.get(typeof t === 'string' ? t : t?.key) || null,
   Ewr: (e, t, a) => (a.projectType === 'surface_program' ? e.surfaceQuote(a) : { ...e.quote }),
   Nq: e => e.basket,
+  // The game's launch-site basket (THr): construction equipment, steel, machinery, aerospace goods; no construction.
+  THr: Object.freeze({ construction_equip: 0.25, steel: 0.2, machinery: 0.18, aircraft: 0.15, aero_parts: 0.12, electronics: 0.1 }),
   K1: (e, c, costBn, monthlyBn) => {
     if (!Number.isFinite(costBn) || costBn < 0 || !Number.isFinite(monthlyBn) || monthlyBn < 0) throw new TypeError('infrastructureFundingFeasibility: invalid project quote');
     const ok = !e.fin.defaulted || e.fin.cashBn >= e.fin.committedMonthlyBn + monthlyBn;
@@ -83,6 +86,7 @@ const start = (L, o, who = 'X') => { const e = world(o); const r = L.Kg(e, who, 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // Premises: the call site and the unpatched quote.
+check(original.includes('var THr=Object.freeze({construction_equip:.25,steel:.2,machinery:.18,aircraft:.15,aero_parts:.12,electronics:.1})'), 'the game\'s launch-site basket (THr) has no construction');
 check(fnSrc(patched, 'Gq') === fnSrc(original, 'Gq'), 'Gq (the transport quote, transportProjectQuote) is the game' + "'" + 's own, unpatched');
 check(fnSrc(patched, 's3') === fnSrc(original, 's3').replace('r=Gq(e,t,A)', 'r=__geobalK12Ent(e,t,A)'), 's3 differs only in calling __geobalK12Ent');
 check(/transportProjectQuote\(t,A\)\{return A===void 0&&\(A=t,t=q\(this\)\),Gq\(this,t,A\)\}/.test(patched) && /startTransportProject\(t,A\)\{return A===void 0&&\(A=t,t=q\(this\)\),s3\(this,t,A\)\}/.test(patched),
@@ -143,6 +147,13 @@ for (const who of ['X', 'Y']) for (const [cost, months] of [[10, 12], [30, 6], [
   check(b.r.ok === false && b.r.reason === 'construction_backlog', '(d) not started even with cash for it');
   const n = world({ cost: 600, months: 12 }); n.countries.get('Y').atWar = true;
   check(P.Kg(n, 'Y', SPEC).project?.monthsTotal === 12, '(d) a country at war is exempt, as in the game\'s own rule');
+  // A spaceport launch site (startSpaceLaunchSite) orders the launch-site basket, which has no construction: it uses
+  // no construction room, so it starts at full speed however full the order book is (as the effect promises).
+  const LAUNCH = { projectType: 'new_asset', terrainId: 'plain', asset: { assetClass: 'spaceport', segmentClass: 'launch' } };
+  const r = P.Kg(world({ cost: 600, months: 12 }), 'Y', LAUNCH);
+  check(r.ok && r.project?.monthsTotal === 12, '(d) AI spaceport launch site: no construction in its basket, not refused or stretched', JSON.stringify({ ok: r.ok, reason: r.reason, m: r.project?.monthsTotal }));
+  const rx = P.Kg(world({ cost: 600, months: 12 }), 'X', LAUNCH);
+  check(rx.ok && rx.project?.monthsTotal === 12, '(d) player spaceport launch site: full speed', String(rx.project?.monthsTotal));
 }
 
 // (e) The UI quote keeps the normal schedule.

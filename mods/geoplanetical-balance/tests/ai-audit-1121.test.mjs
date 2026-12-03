@@ -3,6 +3,7 @@
 // the AI budget's pressure), AX27 (bilateral aid skips enemies and sanctioned states). Each function is taken from the
 // original and the patched bundle and run on the same inputs with its game helpers stubbed; every effect has a negative
 // control on the unmodded code.
+// AX27 since 2026-12-03: a sanction that is only an arms embargo does not bar bilateral aid (as LC7).
 // Usage: node mods/geoplanetical-balance/tests/ai-audit-1121.test.mjs (from the repo root)
 // Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
@@ -254,6 +255,7 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const st = {
     r3o: () => targets.map(t => ({ target: { key: t.key }, gapBnMo: t.gap })), qne: () => !0, a3o: () => 0.5,
     A3o: (a, b) => b.score - a.score, Dr: { aid: { aiBilateralTargets: 2 } }, r7: () => sanc, $2: (e, a, b) => wars.has(`${a}-${b}`),
+    VN: { trade_arms: { channel: 'military' }, fin_assetfreeze: { channel: 'finance' } },
   };
   const ld = (text) => load(text, ['o3o'], st, ['__geobalAidBarred', '__geobalAidSanctioned']);
   const Lo = ld(O), Lp = ld(P);
@@ -267,6 +269,10 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   sanc.length = 0; wars.clear();
   sanc.push({ sender: 840, target: 408 });
   check(pick(Lp) === '4,50', 'AX27: numeric keys match string keys');
+  sanc.length = 0; sanc.push({ sender: '840', target: '408', instruments: ['trade_arms'] });
+  check(pick(Lp) === '408,4', 'AX27: an arms embargo alone does not bar aid (as LC7)', pick(Lp));
+  sanc[0].instruments.push('fin_assetfreeze');
+  check(pick(Lp) === '4,50', 'AX27: an arms embargo with an asset freeze bars aid', pick(Lp));
   check(Lp.o3o({}, {}).length === 2, 'AX27: a donor without a key falls back to the game rule');
   check(/function r7\(e\)\{let t=\[\];return d1t\(e,\(A,a\)=>\{t\.push\(\{regimeId:A\.id,sender:a\.countryKey,target:A\.targetKey,/.test(P), 'AX27: the game\'s sanctions list (r7) still gives sender and target');
   check(P.includes('let l=n[s];if(!a.aidCommit[l])continue;if(e.playerControlsGovernment&&!e.playerControlsGovernment(a)&&__geobalAidBarred(e,a.key,l)){delete a.aidCommit[l];continue}') && O.includes('let l=n[s];if(!a.aidCommit[l])continue;'),

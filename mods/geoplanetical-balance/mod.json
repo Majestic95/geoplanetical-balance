@@ -1,7 +1,7 @@
 {
   "id": "geoplanetical-balance",
   "name": "Geoplanetical Balance",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "All Geoplanetical Balance improvements in one mod: corrects inaccurate or broken parts of the economic model, starting with household and financial-system fixes. Single player.",
   "builds": [
     "27016717"
@@ -125,6 +125,20 @@
     "patches/ff13-coupon-cap-currency.json"
   ],
   "changes": [
+    {
+      "group": "Final checks before the Workshop release",
+      "items": [
+        "Multiplayer: in a war between two players, the enemy player's front no longer collapses on its own after 60 days at zero support.",
+        "Multiplayer: a UN sanctions resolution no longer enrols another player's country that did not vote yes, and a player whose sanction lapses for lack of means is told, whichever player it is. In single player, your country is enrolled like any computer-run member while your party does not lead its government.",
+        "UN sanctions no longer cut a target's aid from every member: a member whose only measure in force is the arms embargo keeps its aid, as real arms embargoes leave aid in place. A sanction with any other measure still stops the sanctioning country's aid.",
+        "A UN resolution that joins an annexation or war-crimes case to an aggression case keeps all its members after the war ends.",
+        "People leaving a no-man's-land province with fewer people left than are leaving no longer add people at their destination.",
+        "The computer loads a return cargo from the Moon by the Earth price of lunar metal, so it fills the hold with goods worth the flight home.",
+        "Index funds pay dividends to holders in a country under an investment ban, as direct shareholdings already do; frozen holdings are still not paid.",
+        "Spaceport launch sites no longer wait for construction capacity they do not use.",
+        "If your party holds a president who can dissolve parliament but not the cabinet, a snap election opens 60 days into a caretaker government, as when you lead the government."
+      ]
+    },
     {
       "group": "Other mods",
       "items": [

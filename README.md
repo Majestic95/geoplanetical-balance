@@ -7,8 +7,8 @@ unmodded game.
 
 This repository holds two mods:
 
-- **Geoplanetical Balance** (`mods/geoplanetical-balance`, version 0.8.1): the simulation changes.
-- **Geoplanetical Balance: wording** (`mods/geoplanetical-balance-wording`, version 0.5.0): corrections to the game's
+- **Geoplanetical Balance** (`mods/geoplanetical-balance`, version 0.8.2): the simulation changes.
+- **Geoplanetical Balance: wording** (`mods/geoplanetical-balance-wording`, version 0.5.1): corrections to the game's
   own English and French text where it misdescribes what the game does. It requires the balance mod.
 
 - **Status:** public playtest. Please report what you see (below).
@@ -47,9 +47,24 @@ play, the loader's `launcher.log` and, if you can, the save.
 
 ## What it changes
 
-### New in this version (balance 0.8.1, wording 0.5.0)
+### New in this version (balance 0.8.2, wording 0.5.1)
 
-- Fits on top of OmegaGod's Geo mods made for game 1.2.0 (GeoCore, GeoEconomy and the others; not GeoAtlas), for a launcher that plays both: checked against their code, not yet played together. Before, two fixes (privatised sectors' productivity, aid to enemies) stopped the mod from loading next to them.
+Final checks before the Steam Workshop release:
+
+- Multiplayer: in a war between two players, the enemy player's front no longer collapses on its own after 60 days at zero support.
+- Multiplayer: a UN sanctions resolution no longer enrols another player's country that did not vote yes, and a player whose sanction lapses for lack of means is told, whichever player it is. In single player, your country is enrolled like any computer-run member while your party does not lead its government.
+- UN sanctions no longer cut a target's aid from every member: a member whose only measure in force is the arms embargo keeps its aid, as real arms embargoes leave aid in place. A sanction with any other measure still stops the sanctioning country's aid.
+- A UN resolution that joins an annexation or war-crimes case to an aggression case keeps all its members after the war ends.
+- People leaving a no-man's-land province with fewer people left than are leaving no longer add people at their destination.
+- The computer loads a return cargo from the Moon by the Earth price of lunar metal, so it fills the hold with goods worth the flight home.
+- Index funds pay dividends to holders in a country under an investment ban, as direct shareholdings already do; frozen holdings are still not paid.
+- Spaceport launch sites no longer wait for construction capacity they do not use.
+- If your party holds a president who can dissolve parliament but not the cabinet, a snap election opens 60 days into a caretaker government, as when you lead the government.
+
+Wording:
+
+- The security screen's verdict says exactly what it checks: police, courts and reoffending against the start of the game, and prisons under about 115% of capacity.
+- French: clearer text for the police panel's cleared cases, the refused snap election and the button listing sites below break-even.
 
 ### Other mods
 

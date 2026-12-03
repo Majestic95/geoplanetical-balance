@@ -1,7 +1,7 @@
 {
   "id": "v24-migration-clamp",
   "finding": "V24",
-  "effect": "Two hard errors inside the monthly population tick no longer stop the simulation. Stateless departures (people leaving a no-man's-land province, kUt) threw a RangeError when the departure exceeded the province's remaining population or the province was no longer no-man's land, and the education model's emigration step (O9e) threw when skilled emigrants exceeded the skill group's stock. Upstream scaling makes both rare, but the stateless pool also decays between its read and its use, and a save with an inconsistent displacement ledger would halt the game instead of repairing itself (the module already repairs such data on load). Now, at the start of the monthly migration step (hHt) and before any destination is credited, the stateless departures from each province are scaled down to the population actually there (to zero for a province that is missing or no longer no-man's land), with a warning in the console, so the source and every destination move the same number of people and nobody is created or counted twice; the old check in kUt keeps only a warning as a backstop. The skill stock cannot go below zero, which the game's own Math.max(0, stock - leavers) already does once the throw is gone. Real-world behaviour: population accounts are reconciled, not aborted; statistical offices revise a count that does not add up. Day 0 unchanged; no new state; the clamp only acts where the game would otherwise have stopped. Minified names are those of build 26734764.",
+  "effect": "Two hard errors inside the monthly population tick no longer stop the simulation. Stateless departures (people leaving a no-man's-land province, kUt) threw a RangeError when the departure exceeded the province's remaining population or the province was no longer no-man's land, and the education model's emigration step (O9e) threw when skilled emigrants exceeded the skill group's stock. Upstream scaling makes both rare, but the stateless pool also decays between its read and its use, and a save with an inconsistent displacement ledger would halt the game instead of repairing itself (the module already repairs such data on load). Now, at the start of the monthly migration step (hHt) and before any destination is credited, the stateless departures from each province are scaled down to the population actually there (to zero for a province that is missing or no longer no-man's land), with a warning in the console, so the source and every destination move the same number of people and nobody is created or counted twice (the scaling runs before the flows are split by population group and skill and before the destinations' age accounts are built, which set their population, and again where the people move); the old check in kUt keeps only a warning as a backstop. The skill stock cannot go below zero, which the game's own Math.max(0, stock - leavers) already does once the throw is gone. Real-world behaviour: population accounts are reconciled, not aborted; statistical offices revise a count that does not add up. Day 0 unchanged; no new state; the clamp only acts where the game would otherwise have stopped. Minified names in this text are those of build 26734764; the edits use build 27016717's (EfA, rpA, VRe, Dpr).",
   "bundle": "simulation-worker.bundle.js",
   "edits": [
     {
@@ -21,6 +21,12 @@
       "near": 400,
       "find": "if(f>m+1e-10)throw new RangeError(`education:migration:source-stock:${e.key}:${Q}`);return Math.max(0,m-f)+Math.max(0,$A(t[Q]))",
       "replace": "f>m+1e-10&&console.warn(\"[geobal V24] skilled emigration clamped to the skill stock\",e.key,Q);return Math.max(0,m-f)+Math.max(0,$A(t[Q]))"
+    },
+    {
+      "anchor": "regularOutLaborM:0,regularOutGroupsM",
+      "near": 400,
+      "find": "T2A(I,C,A),G2A(I,C,A);let U=F2A(I),",
+      "replace": "__geobalClampStateless(e,I,A),T2A(I,C,A),G2A(I,C,A);let U=F2A(I),"
     }
   ]
 }

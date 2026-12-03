@@ -3,7 +3,8 @@
 // leaves (the game's Xd, which ends an empty regime), seeded regimes and participants with an open relief are skipped,
 // and the GDP-share rule gets a 10% margin; since game 1.2.0 the digital tools' telecom-carrier rule (MTr) is re-checked
 // too. When a participant loses every tool, the player hears it through the game's existing events (as sender:
-// sanction_lifted; as target: sanction_eased through nA, the game's player-addressed event; reason leverage_lapsed).
+// sanction_lifted; as target: sanction_eased; both through nA, the game's player-addressed event, which multiplayer
+// answers for every player; reason leverage_lapsed).
 // The patch's helper and the game's I4e and Xd are taken from the patched bundle (I4e's own tests
 // reserveIssuer/techProducer/telecomCarrier/wTr and the player-seat test se are stubbed); dat's call order is checked
 // in both bundles.
@@ -39,13 +40,14 @@ let recomputed = 0;
 const ueo = { minGdpCap: 10 };
 // qn (node discovered), VYA (output of the technology goods ITr) and the income floor are what the game's CTr reads.
 const events = [];
+let HUM = null; // multiplayer: its nA tells any player's country (isHuman); the game's tells only the session player
 const se = (e, k) => e.playerKey != null && String(k) === String(e.playerKey);
 const load = () => new Function('k', 'VN', 'Gbt', 'RpA', 'qn', 'VYA', 'ITr', 'STr', 'wTr', 'Cne', 'Ubt', 'oh', 'gl', 'V', 'MTr', 'se', 'nA',
   `${fnSrc(patched, 'Xd')}${fnSrc(patched, '__geobalLeverageLapse')};return __geobalLeverageLapse;`)(
   K, zK, Mut, (e, c) => !!c.reserve, (e, c, n) => !!c.chips && n === 'digital.chip_design', (c) => c.techOut ?? (c.chips ? 100 : 0),
   ['semiconductors'], ueo, (e, c, r) => (c.gdp || 0) / (Number.isFinite(r) && r > 0 ? r : 100), () => 100, () => { recomputed++; }, () => {}, () => {},
   (e, type, payload, opts) => { events.push({ type, payload, opts }); }, (e, c) => c.telecom !== false, se,
-  (e, t, type, payload, opts) => (se(e, t) ? events.push({ type, payload, opts }) : null));
+  (e, t, type, payload, opts) => ((HUM ? HUM.has(String(t)) : se(e, t)) ? events.push({ type, payload, opts, to: String(t) }) : null));
 // The helper mirrors the game's leverage rules (I4e, CTr) with a 10% margin; a game change to either must be noticed.
 check(fnSrc(original, 'I4e') === 'function I4e(e,t,A,a=null){let r=VN[A];if(!r||!Gbt.has(A)||!t)return!1;let o=r.requires;return o?!(o.reserveIssuer&&!RpA(e,t)||o.techProducer&&!CTr(e,t)||o.telecomCarrier&&!MTr(e,t)||o.minGdpShare!=null&&wTr(e,t,a)<o.minGdpShare):!0}',
   'the game leverage rule (I4e) is the one the helper mirrors');
@@ -123,6 +125,13 @@ const wo = { ...world({ A: { reserve: false }, P: {} }, [{ ...reg('s1', [{ count
 L(wo);
 check(events.length === 0 && wo.sanctions[0].statusId === 'ended' && wo.sanctions[1].statusId === 'active',
   'sender keeps another sanction on the player: no "lifts its sanctions" notice', JSON.stringify(events.map((x) => x.type)));
+// Multiplayer (nA answering for every player): a second player hears its own lapse, and when both sides are players
+// each hears its own notice.
+HUM = new Set(['P', 'Q']);
+check(notice('P', 'Q', 'T', ['fin_assetfreeze']) === 'diplomacy.sanction_lifted|leverage_lapsed||T', 'multiplayer: a second player as sender hears its lapse', notice('P', 'Q', 'T', ['fin_assetfreeze']));
+check(notice('P', 'P', 'Q', ['fin_assetfreeze']) === 'diplomacy.sanction_lifted|leverage_lapsed||Q,diplomacy.sanction_eased|leverage_lapsed|P|Q', 'multiplayer: player against player, both told', notice('P', 'P', 'Q', ['fin_assetfreeze']));
+check(events.map((x) => x.to).join() === 'P,Q', 'multiplayer: each notice goes to its own player (sender P, target Q)', events.map((x) => x.to).join());
+HUM = null;
 check(!original.includes('leverage_lapsed'), 'original has no lapse notice (negative control)');
 // Ended regimes and missing countries are ignored.
 const w8 = world({ T: {} }, [reg('s1', [{ countryKey: 'GONE', instrumentIds: ['fin_assetfreeze'] }]), reg('s2', [{ countryKey: 'GONE', instrumentIds: ['fin_assetfreeze'] }], { statusId: 'ended' })]);

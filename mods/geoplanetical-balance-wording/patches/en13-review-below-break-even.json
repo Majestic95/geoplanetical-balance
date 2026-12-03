@@ -8,7 +8,7 @@
       "anchor": "\"rf.review\":\"Examiner les d\\xE9ficits ({n})\"",
       "near": 40,
       "find": "\"rf.review\":\"Examiner les d\\xE9ficits ({n})\"",
-      "replace": "\"rf.review\":\"Examiner les sites sous le seuil ({n})\""
+      "replace": "\"rf.review\":\"Examiner les sites sous le seuil de rentabilit\\xE9 ({n})\""
     },
     {
       "anchor": "\"rf.review\":\"Review losses ({n})\"",

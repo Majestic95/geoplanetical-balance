@@ -47,9 +47,10 @@ check(said('enr.moon.note')[1].includes('Outposts') && said('enr.moon.note')[0].
 const [stabFr, stabEn] = said('hud.tip.stability');
 check(!stabEn.includes('breaks out') && stabEn.includes('shown as unrest') && stabEn.includes('coup') && stabFr.includes('signalée comme troubles') && stabFr.includes('coup d\'État'), 'UI3: the line warns, and the risks are named, in both languages');
 check(patched.includes('o("hud.tip.stability",{line:S.stability?.unrestBelow??""})') && original.includes('o("hud.tip.stability",{line:S.stability?.unrestBelow??""})'), 'UI3: the HUD still fills {line} from the game\'s unrest line');
+check(said('rf.review')[0].includes('Examiner les sites sous le seuil de rentabilité ({n})'), 'EN13: the French review button names the break-even threshold');
 check(said('rf.loss')[1] === 'Below break-even' && said('rf.review')[1].includes('below break-even') && said('rf.lossHint')[1].includes('estimated break-even'), 'EN13: label, button and explanation say below break-even');
 check(patched.includes('e.loss?"rf.loss"') && patched.includes('o("rf.review",{n:') && patched.includes('o("rf.lossHint")'), 'EN13: the sites panel still reads the same three keys');
 
-check(said('pol.snap.refused')[1].includes('other {The dissolution cannot go ahead right now.}') && said('pol.snap.refused')[0].includes('other {La dissolution n’a pas pu avoir lieu maintenant.}') && said('pol.snap.refused')[1].includes('chamber {This chamber cannot be dissolved.}'), 'P3: the catch-all refusal says the dissolution cannot go ahead; the specific branches are unchanged');
+check(said('pol.snap.refused')[1].includes('other {The dissolution cannot go ahead right now.}') && said('pol.snap.refused')[0].includes('other {La dissolution est impossible pour le moment.}') && said('pol.snap.refused')[1].includes('chamber {This chamber cannot be dissolved.}'), 'P3: the catch-all refusal says the dissolution cannot go ahead; the specific branches are unchanged');
 console.log(failures ? `${failures} of ${checks} checks FAILED` : `all ${checks} checks passed`);
 process.exit(failures ? 1 : 0);

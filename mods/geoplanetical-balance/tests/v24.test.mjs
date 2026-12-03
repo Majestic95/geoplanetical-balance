@@ -4,6 +4,7 @@
 // with and without this patch and run with the game's own helpers (A4, Oa, Sy); the graveyard pass and the cohort
 // weights (bFt, $b, P3) are stubbed out, so the skill-share step runs without cohorts. hHt runs with the game's fHt, A4
 // and kUt; the refugee, departure-record and population-sum helpers (bUt, y_, Eve) and CUt are stubbed.
+// Also (2026-12-03): the migration step (Dpr) clamps stateless departures before the group/skill split and the age accounts.
 // Usage: node mods/geoplanetical-balance/tests/v24.test.mjs (from the repo root)
 // Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { workspaceBuild, buildAll, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
@@ -90,6 +91,14 @@ const flow = (key, amt) => ({ kind: 'migrant', originKey: '__nomans', sourceRef:
   const before = [...hw().world.provByKey.values()].reduce((s, x) => s + x.__pop, 0), w5 = hw(); PH(w5, [flow('X', 3), flow('Y', 1)], 1);
   const after = [...w5.world.provByKey.values()].reduce((s, x) => s + x.__pop, 0);
   check(Math.abs(after - before) < 1e-12, 'patched EfA: total population conserved', `${before} -> ${after}`);
+}
+// The migration step (Dpr) builds each destination's age accounts (cohortAnnual, which HNe adds to the cohorts that set
+// the country's population) from the flows before it moves anyone (EfA): the clamp must run before those accounts too,
+// or a destination gains the people a short stateless province could not send.
+{
+  const d = fnText(patched, 'Dpr'), c = d.indexOf('__geobalClampStateless(e,I,A),T2A(I,C,A),G2A(I,C,A);let U=F2A(I),');
+  check(c > 0 && c < d.indexOf('_migrationCohortNetAnnualM=') && c < d.indexOf('EfA(e,I,A)'), 'patched Dpr: stateless departures clamped before the group and skill split, the age accounts and the move');
+  check(!fnText(withoutFix, 'Dpr').includes('__geobalClampStateless'), 'without the fix: Dpr does not clamp (negative control)');
 }
 console.log(failures ? `${failures} of ${checks} checks failed` : `all ${checks} checks passed`);
 process.exit(failures ? 1 : 0);

@@ -3,6 +3,7 @@
 // (side A the player) the enemy collapses only after its support has stayed at 0 for 60 days in a row, counted from
 // the day it reached 0 (stored per war in the player's sovereign record, cleared when support rises above 0).
 // The player's own collapse is unchanged. Negative control: the original never collapses the player's enemy.
+// Also (2026-12-03): when both sides are players (multiplayer), the enemy never collapses and nothing is recorded.
 // Usage: node mods/geoplanetical-balance/tests/q20.test.mjs (from the repo root)
 // Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
@@ -35,9 +36,9 @@ const P = load(patched), O = load(original);
 check(tail(patched) !== tail(original) && !!helpers(patched), 'patch applied');
 
 // One world: the player A at war with B (war w1); the sovereign record persists between steps.
-const world = ({ player = true, sovereign = true } = {}) => {
+const world = ({ player = true, sovereign = true, enemyHuman = false } = {}) => {
   const war = { id: 'w1', status: 'active', sideAKey: 'A', sideBKey: 'B', startDay: 0, support: { p: 50, e: 0 } };
-  const e = { day: 0, playerKey: 'A', playerControlsGovernment: (c) => player && c.key === 'A', wars: new Map([['B', war]]),
+  const e = { day: 0, playerKey: 'A', playerControlsGovernment: (c) => player && (c.key === 'A' || enemyHuman && c.key === 'B'), wars: new Map([['B', war]]),
     finance: { sovereigns: sovereign ? { A: {} } : {} } };
   const step = (fn, day, se, sp = 50) => {
     e.day = day; war.support.e = se; war.support.p = sp;
@@ -93,6 +94,18 @@ const world = ({ player = true, sovereign = true } = {}) => {
   w.step(P, 10, 0);
   check(step2(60) === '' && w.rec()['w1@0'] === 10 && w.rec()['w2@50'] === 60, 'second war recorded, first war record kept', JSON.stringify(w.rec()));
   check(w.step(P, 70, 0) === 'B' && step2(119) === '' && step2(120) === 'B', 'each war collapses 60 days after its own zero', JSON.stringify(w.rec())); }
+// Multiplayer: both sides governed by players (the multiplayer mod's per-player test): such a war ends only by peace,
+// so the enemy never collapses and nothing is recorded.
+{ const w = world({ enemyHuman: true });
+  check(w.step(P, 0, 0) === '' && w.step(P, 1000, 0) === '' && w.rec() === undefined, 'both sides players: no collapse, no record', JSON.stringify(w.rec())); }
+// A count started while a computer ran side B is cleared when a player takes B over, so a later return to the
+// computer starts a fresh 60 days.
+{ let human = false;
+  const w = world(); w.e.playerControlsGovernment = (c) => c.key === 'A' || human && c.key === 'B';
+  w.step(P, 0, 0); human = true; w.step(P, 30, 0);
+  check(!('w1@0' in (w.rec() || {})), 'player takes over side B: the old count is cleared', JSON.stringify(w.rec()));
+  human = false;
+  check(w.step(P, 61, 0) === '' && w.rec()['w1@0'] === 61, 'back to the computer at 0: counted from that day, no collapse', JSON.stringify(w.rec())); }
 // A war with no id is keyed by its sides and start day.
 { const w = world(); delete w.war.id; w.step(P, 7, 0); check(w.rec()?.['A>B@0'] === 7, 'war without id keyed by sides and start day', JSON.stringify(w.rec())); }
 

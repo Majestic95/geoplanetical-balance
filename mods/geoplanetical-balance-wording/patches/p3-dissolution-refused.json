@@ -8,7 +8,7 @@
       "anchor": "\"pol.snap.refused\":\"{why, select, chamber {Cette",
       "near": 40,
       "find": "\"pol.snap.refused\":\"{why, select, chamber {Cette chambre ne peut pas \\xEAtre dissoute.} reform {La r\\xE9forme \\xE9lectorale en attente n\\u2019a pas pu \\xEAtre appliqu\\xE9e.} winner {Le scrutin n\\u2019a d\\xE9sign\\xE9 aucun parti vainqueur.} cabinet {La succession du gouvernement n\\u2019a pas pu \\xEAtre valid\\xE9e.} unconfirmed {Aucune confirmation re\\xE7ue. V\\xE9rifiez la composition de la chambre.} other {Le r\\xE9sultat du scrutin n\\u2019a pas pu \\xEAtre valid\\xE9.}}\"",
-      "replace": "\"pol.snap.refused\":\"{why, select, chamber {Cette chambre ne peut pas \\xEAtre dissoute.} reform {La r\\xE9forme \\xE9lectorale en attente n\\u2019a pas pu \\xEAtre appliqu\\xE9e.} winner {Le scrutin n\\u2019a d\\xE9sign\\xE9 aucun parti vainqueur.} cabinet {La succession du gouvernement n\\u2019a pas pu \\xEAtre valid\\xE9e.} unconfirmed {Aucune confirmation re\\xE7ue. V\\xE9rifiez la composition de la chambre.} other {La dissolution n\\u2019a pas pu avoir lieu maintenant.}}\""
+      "replace": "\"pol.snap.refused\":\"{why, select, chamber {Cette chambre ne peut pas \\xEAtre dissoute.} reform {La r\\xE9forme \\xE9lectorale en attente n\\u2019a pas pu \\xEAtre appliqu\\xE9e.} winner {Le scrutin n\\u2019a d\\xE9sign\\xE9 aucun parti vainqueur.} cabinet {La succession du gouvernement n\\u2019a pas pu \\xEAtre valid\\xE9e.} unconfirmed {Aucune confirmation re\\xE7ue. V\\xE9rifiez la composition de la chambre.} other {La dissolution est impossible pour le moment.}}\""
     },
     {
       "anchor": "\"pol.snap.refused\":\"{why, select, chamber {This",

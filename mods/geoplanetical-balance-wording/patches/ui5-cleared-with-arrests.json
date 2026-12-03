@@ -8,7 +8,7 @@
       "anchor": "\"security.police.cleared\":\"Affaires \\xE9lucid\\xE9es ce mois\"",
       "near": 40,
       "find": "\"security.police.cleared\":\"Affaires \\xE9lucid\\xE9es ce mois\"",
-      "replace": "\"security.police.cleared\":\"Affaires \\xE9lucid\\xE9es ce mois (dont interpellations)\""
+      "replace": "\"security.police.cleared\":\"Affaires \\xE9lucid\\xE9es ce mois (dont interpellations de manifestants)\""
     },
     {
       "anchor": "\"security.police.cleared\":\"Cases cleared this month\"",

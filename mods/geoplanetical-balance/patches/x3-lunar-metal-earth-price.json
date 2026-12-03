@@ -1,7 +1,7 @@
 {
   "id": "x3-lunar-metal-earth-price",
   "finding": "X3",
-  "effect": "Refined lunar metal brought back to Earth is valued at an Earth commodity price, USD 10 000 a tonne (about titanium sponge; iron, aluminium and silicon are cheaper), instead of USD 80 million a tonne, in the value of a return cargo (qCa, the value the AI weighs against a return flight's cost; it flew metal home whenever that value was twice the flight cost). On Earth the metal saves no launch mass, so it is worth what the same metal costs from a terrestrial producer. Using the metal keeps the game's value (design decision, 2026-11-18: 'separate the two'): a module order still credits 0.08 bn per tonne of the stock it uses, up to 20 % of its cost (w3t and the module quote are unchanged), so an order uses the same tonnage as before and the stock is not swept for a token credit. Helium-3 and Mars deposits keep their own prices; converting metal into research credits is unchanged. Real-world basis: titanium sponge trades at roughly USD 10 000 a tonne, steel and aluminium far less (USGS Mineral Commodity Summaries); in-space resources are valued for the launch mass they replace, which applies only off Earth. No day-0 effect (no metal stock at day 0). No new state. Minified names are those of build 26734764.",
+  "effect": "Refined lunar metal brought back to Earth is valued at an Earth commodity price, USD 10 000 a tonne (about titanium sponge; iron, aluminium and silicon are cheaper), instead of USD 80 million a tonne, in the value of a return cargo (qCa, the value the AI weighs against a return flight's cost; it flew metal home whenever that value was twice the flight cost). The same price now ranks the metal when the AI loads a return cargo for the Earth market (the loading order is by value per tonne), so a hold is filled with the goods worth flying home first; before, the cargo was loaded at the old metal price and then valued at the new one, so a hold full of metal could make a flight that platinum would have paid for look unprofitable. The price is written in both places (1e-5 bn a tonne) and must stay equal; the test checks it. On Earth the metal saves no launch mass, so it is worth what the same metal costs from a terrestrial producer. Using the metal keeps the game's value (design decision, 2026-11-18: 'separate the two'): a module order still credits 0.08 bn per tonne of the stock it uses, up to 20 % of its cost (w3t and the module quote are unchanged), so an order uses the same tonnage as before and the stock is not swept for a token credit. Helium-3 and Mars deposits keep their own prices; converting metal into research credits is unchanged. Real-world basis: titanium sponge trades at roughly USD 10 000 a tonne, steel and aluminium far less (USGS Mineral Commodity Summaries); in-space resources are valued for the launch mass they replace, which applies only off Earth. No day-0 effect (no metal stock at day 0). No new state. Minified names in this text are those of build 26734764; the edits use build 27016717's (Iye, DMt).",
   "bundle": "simulation-worker.bundle.js",
   "edits": [
     {
@@ -9,6 +9,12 @@
       "near": 600,
       "find": "function Iye(e,t,A={}){let a=Math.min(Math.max(0,Fe(A.helium3)),khe(e)),r=Math.max(0,Fe(A.refined_space_metals)),o=0;for(let n of G4)Fe(A[n])>0&&(o+=Cje(e,t?.key,n,A[n]));return(a>0?a*Iie(e,null,t):0)+r*kje+o}",
       "replace": "function Iye(e,t,A={}){const __geobalEarthMetalPerT=1e-5;let a=Math.min(Math.max(0,Fe(A.helium3)),khe(e)),r=Math.max(0,Fe(A.refined_space_metals)),o=0;for(let n of G4)Fe(A[n])>0&&(o+=Cje(e,t?.key,n,A[n]));return(a>0?a*Iie(e,null,t):0)+r*__geobalEarthMetalPerT+o}"
+    },
+    {
+      "anchor": "if(a.forEarthMarket){let h={};",
+      "near": 400,
+      "find": "else if(y===\"refined_space_metals\")h[y]=kje;",
+      "replace": "else if(y===\"refined_space_metals\")h[y]=1e-5;"
     }
   ]
 }

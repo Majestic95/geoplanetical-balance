@@ -1,4 +1,5 @@
-// UI4 and UI5 wording test: the security verdict says it compares with the country's start, and the cleared-cases label
+// UI4 and UI5 wording test: the security verdict says what it measures (police, courts and reoffending against the
+// start, prisons under about 115% of capacity; 0.5.1), and the cleared-cases label
 // says it includes protest arrests. Built with the loader's own rules on the game's real interface bundle (the loader
 // refuses an app.bundle.js edit outside a text entry, so a pass also shows the edits are text-only). Checks each new
 // entry appears once in English and French, the old text is gone, nothing else in the bundle moved, and the panel code
@@ -23,10 +24,10 @@ const ids = ['ui4-security-verdict', 'ui4-security-verdict-help', 'ui5-cleared-w
 const mine = wording.patches.filter(p => ids.includes(p.id));
 check(mine.length === 3, 'the three patches are in the wording mod', mine.map(p => p.id).join(','));
 const want = {
-  'security.verdict.balanced': ['No stage much busier than at the start', 'Aucun maillon nettement plus charg\xE9 qu\'au d\xE9part'],
-  'security.verdict.balanced.help': ['No stage of the chain carries much more work than at the start of the game. The alerts below use fixed limits and can still appear.',
-    'Aucun maillon de la cha\xEEne n\'est nettement plus charg\xE9 qu\'au d\xE9but de la partie. Les alertes ci-dessous suivent des seuils fixes et peuvent tout de m\xEAme appara\xEEtre.'],
-  'security.police.cleared': ['Cases cleared this month (incl. protest arrests)', 'Affaires \xE9lucid\xE9es ce mois (dont interpellations)'],
+  'security.verdict.balanced': ['No stage much above its normal load', 'Aucun maillon nettement au-dessus de sa charge normale'],
+  'security.verdict.balanced.help': ['Police, courts and reoffending are not much above their level at the start of the game, and prisons are under about 115% of capacity. The alerts below use fixed limits and can still appear.',
+    'La police, les tribunaux et la r\xE9cidive ne d\xE9passent pas nettement leur niveau du d\xE9but de la partie, et les prisons sont sous environ 115 % de leur capacit\xE9. Les alertes ci-dessous suivent des seuils fixes et peuvent tout de m\xEAme appara\xEEtre.'],
+  'security.police.cleared': ['Cases cleared this month (incl. protest arrests)', 'Affaires \xE9lucid\xE9es ce mois (dont interpellations de manifestants)'],
 };
 const entries = text => [...text.matchAll(/"(security\.(?:verdict\.balanced(?:\.help)?|police\.cleared))":"((?:[^"\\]|\\.)*)"/g)].map(m => [m[1], read(m[2])]);
 const got = entries(patched), was = entries(original);

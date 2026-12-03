@@ -1,7 +1,7 @@
 {
   "id": "geoplanetical-balance-wording",
   "name": "Geoplanetical Balance: wording",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Corrects game text that says something untrue, in English and French. Changes wording only, nothing in the simulation or your saves.",
   "format": 3,
   "builds": [
@@ -30,6 +30,13 @@
     "patches/p3-dissolution-refused.json"
   ],
   "changes": [
+    {
+      "group": "Final checks before the Workshop release",
+      "items": [
+        "The security screen's verdict says exactly what it checks: police, courts and reoffending against the start of the game, and prisons under about 115% of capacity.",
+        "French: clearer text for the police panel's cleared cases, the refused snap election and the button listing sites below break-even."
+      ]
+    },
     {
       "group": "Game 1.2.0 (build 27016717)",
       "items": [

@@ -7,6 +7,7 @@
 // unchanged, and that T1C clamps pre-game elections to day 0 (why the patch reads the contest's real dates). The
 // caretaker rule counts time in caretaker status from the monthly watch; the watch the patch keeps for the player's
 // country is checked against the AI's own (BLa) over the same sequence of states.
+// Also (2026-12-03): the caretaker watch is kept when the player's party holds the head of state but not the cabinet.
 // Other minified names in comments are those of build 26318758; the code and strings use build 27016717's names. Usage: node mods/geoplanetical-balance/tests/p3.test.mjs
 // Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
@@ -172,7 +173,8 @@ for (const day of [0, 700]) {
 {
   const loopText = slice(patched, 'for(let f of t)!u.has(f.key)||(', '(E||={fiscal:');
   const watchExpr = loopText.slice('for(let f of t)!u.has(f.key)||'.length, loopText.lastIndexOf('||e.playerControlsGovernment(f)||'));
-  const tick = new Function('Qn', 'yU', `return (e,f)=>${watchExpr};`)(stubs.Qn, v => (Number.isFinite(Number(v)) ? Number(v) : 0));
+  const tick = new Function('Qn', 'yU', 'se', `return (e,f)=>${watchExpr};`)(stubs.Qn, v => (Number.isFinite(Number(v)) ? Number(v) : 0),
+    (e, c) => e.playerKey != null && String(c?.key ?? c) === String(e.playerKey));
   const yjq = new Function('Qn', 'yU', '_Po', 'se', 'H6e', `${slice(original, 'function BLa(', 'var pLa=')}return BLa;`)(
     stubs.Qn, (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d), () => ({ dissolve: false }), () => false, () => false);
   const country = () => ({ key: 'P', brain: {}, pol: { institutionState: { government: { id: 'g1', status: 'installed' } } } });
@@ -191,7 +193,15 @@ for (const day of [0, 700]) {
   const aiCountry = country();
   aiCountry.pol.institutionState.government.status = 'caretaker';
   check(!tick({ day: 3, playerControlsGovernment: () => false }, aiCountry) && !('geobalCaretakerWatch' in aiCountry), 'AI country: no player watch, falls through to its agenda');
-  check(patched.includes('(Qn(f)):0)||e.playerControlsGovernment(f)||(E||={fiscal:'), 'loop still skips the player country after the watch');
+  check(patched.includes('(Qn(f)),0)||e.playerControlsGovernment(f)||(E||={fiscal:'), 'loop still skips the player country after the watch');
+  // The player's party holds a dissolving head of state but not the cabinet (the computer runs the government): the
+  // watch is kept, so a snap election opens after 60 days of caretaker, and the computer's review of the country runs.
+  const pres = country();
+  pres.pol.institutionState.government.status = 'caretaker';
+  const v = tick({ day: 5, playerKey: 'P', playerControlsGovernment: () => false }, pres);
+  check(!v && JSON.stringify(pres.geobalCaretakerWatch) === JSON.stringify({ governmentId: 'g1', sinceDay: 5 }), 'player head of state without the cabinet: watch kept, the computer review still runs', JSON.stringify({ v, w: pres.geobalCaretakerWatch }));
+  const gov = country(); gov.pol.institutionState.government.status = 'caretaker';
+  check(!tick({ day: 5, playerKey: 'P', playerControlsGovernment: () => true }, gov) && gov.geobalCaretakerWatch?.sinceDay === 5, 'player governing: watch kept (the loop then skips it on playerControlsGovernment)');
 }
 
 // 6. Other causes are untouched: no-confidence, deadlock and opportunity dissolve as before with a fresh mandate.

@@ -6,6 +6,7 @@
 // war (or a peace) recomputes the plan. ivr, eDA, the plan-cache helpers (svr, tDA, Pfe), the patch's helper, SM, zPe
 // and the armed-recipient factor (Dr.aid.nukeAidMult) are taken from the bundles; the budget, need, relations,
 // rounding, split and sanctions-list helpers are stubbed.
+// Also (2026-12-03): a sanction that is only an arms embargo (the game's one military-channel instrument, VN data) bars no aid.
 // Usage: node mods/geoplanetical-balance/tests/lc7.test.mjs (from the repo root)
 // Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { readFileSync } from 'node:fs';
@@ -30,7 +31,15 @@ const src = (text) => `const ${zDecl(text)};var VRA=new WeakMap;` + fnSrc(text, 
   fnSrc(text, 'svr') + fnSrc(text, 'tDA') + fnSrc(text, 'Pfe') + fnSrc(text, 'eDA') + fnSrc(text, 'ivr');
 const NUKE = Number((/nukeAidMult:([\d.]+)/.exec(original) || [])[1]);
 check(NUKE > 0 && NUKE < 1, 'the game reduces aid to nuclear-armed recipients', String(NUKE));
-const load = (text) => new Function('Dr', 'WOe', 'rq', 'xt', 'IM', 'ZRA', 'ie', 'Mt', 'xr', 'kt', 'r7', `${src(text)};return ivr;`)(
+// The game's sanction instruments and their channels (data); the arms embargo is the one military-channel instrument.
+const VN = (() => {
+  const s = original.indexOf('instruments:{trade_embargo:{channel:');
+  if (s < 0 || original.indexOf('instruments:{trade_embargo:{channel:', s + 1) >= 0) throw new Error('instrument table not found once');
+  return Object.fromEntries([...original.slice(s, s + 4000).matchAll(/([a-z_]+):\{channel:"([a-z]+)"/g)].map((m) => [m[1], { channel: m[2] }]));
+})();
+check(VN.trade_arms?.channel === 'military' && VN.fin_assetfreeze?.channel === 'finance' && Object.values(VN).filter((v) => v.channel === 'military').length === 1,
+  'game data: trade_arms is the only military-channel instrument', JSON.stringify(VN));
+const load = (text) => new Function('Dr', 'WOe', 'rq', 'xt', 'IM', 'ZRA', 'ie', 'Mt', 'xr', 'kt', 'r7', 'VN', `${src(text)};return ivr;`)(
   { aid: { nukeAidMult: NUKE } },
   (c) => c.budget || 0,
   (c) => c.need || 0,
@@ -42,6 +51,7 @@ const load = (text) => new Function('Dr', 'WOe', 'rq', 'xt', 'IM', 'ZRA', 'ie', 
   (c) => !!c.armed,
   (a, b, c) => a * b / c,
   (e) => e.sanctions || [],
+  VN,
 );
 check(original.includes('function eDA(') && !original.includes('__geobalAidExclusions'), 'original has the split without the exclusion');
 const world = (opts = {}) => {
@@ -105,6 +115,18 @@ const P = load(patched), O = load(original);
   check(JSON.stringify(afterWar) === JSON.stringify(run(P, world())), 'cache: the reused-state split equals a fresh state (reload) split', JSON.stringify(afterWar));
   w.conflicts.get('w1').status = 'ended'; w.sanctions = [];
   check(JSON.stringify(run(P, w)) === JSON.stringify(before), 'cache: peace and lifted sanctions restore the split', JSON.stringify(run(P, w)));
+  // An arms embargo alone does not stop aid (UN arms embargoes coexist with aid; N1 enrols most members with it alone);
+  // any other instrument in the same regime does.
+  w.sanctions = [{ sender: 'A', target: 'D', instruments: ['trade_arms'] }];
+  check(run(P, w).D > 0, 'arms embargo alone: aid continues', JSON.stringify(run(P, w)));
+  w.sanctions = [{ sender: 'A', target: 'D', instruments: ['trade_arms', 'fin_assetfreeze'] }];
+  check(!(run(P, w).D > 0), 'arms embargo plus an asset freeze: no aid', JSON.stringify(run(P, w)));
+  w.sanctions = [{ sender: 'A', target: 'D', instruments: ['trade_arms'] }, { sender: 'A', target: 'D', instruments: ['trade_embargo'] }];
+  check(!(run(P, w).D > 0), 'a second regime with a trade embargo: no aid', JSON.stringify(run(P, w)));
+  w.sanctions = [{ sender: 'A', target: 'D', instruments: ['trade_arms', 'fin_assetfreeze'], appliedInstruments: ['trade_arms'] }];
+  check(run(P, w).D > 0, 'asset freeze suspended by relief, only the arms embargo in force: aid continues', JSON.stringify(run(P, w)));
+  w.sanctions = [{ sender: 'A', target: 'D', instruments: ['fin_assetfreeze'], appliedInstruments: [] }];
+  check(run(P, w).D > 0, 'every measure suspended by relief: aid continues', JSON.stringify(run(P, w)));
 }
 console.log(failures ? `${failures} of ${checks} checks failed` : `all ${checks} checks passed`);
 process.exit(failures ? 1 : 0);

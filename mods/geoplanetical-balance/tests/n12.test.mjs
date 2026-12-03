@@ -1,6 +1,7 @@
 // N12 function test: the dividend split (in pca) pays every holder on its unfrozen shares; the equity-ban check that
 // withheld the target's holders' dividends is gone, the asset freeze (frozenQuantity) still withholds. The holder-share
 // expression is sliced from the balance mod bundles built without and with this patch and evaluated with stubs.
+// Also (2026-12-03): the index basket payout (ABo -> TQA -> xQA) no longer withholds from banned holders; frozen units still unpaid.
 // Usage: node mods/geoplanetical-balance/tests/n12.test.mjs (from the repo root)
 // Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { workspaceBuild, buildAll, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
@@ -33,7 +34,13 @@ check(JSON.stringify(v) === JSON.stringify([0, 0, 20, 20]), 'without this patch:
 check(JSON.stringify(p) === JSON.stringify([100, 0, 20, 20]), 'patched: unfrozen holdings paid, frozen ones not', JSON.stringify(p));
 check(!patched.slice(patched.indexOf(ANCHOR), patched.indexOf(ANCHOR) + 600).includes('"equity")?0:'), 'equity-ban check removed from the dividend split');
 const trade = withoutFix.split('"equity"').length - patched.split('"equity"').length;
-check(trade === 1, 'exactly one equity check removed; the purchase ban checks stay', String(trade));
+check(trade === 2 && patched.includes('"equity"'), 'exactly two equity checks removed (the firm split and the index basket payout); the purchase ban checks stay', String(trade));
+// The index basket payout (ABo -> TQA -> xQA): a holder the predicate rejects gets a zero share, booked as blocked; with
+// the check gone every holder passes, and xQA still pays only unfrozen units.
+const basket = (text) => { const s = text.indexOf('function ABo(e,t,A){'); return text.slice(s, text.indexOf('}}', s) + 2); };
+check(basket(withoutFix).includes('TQA(a,o,s=>!Cf(t,r.countryKey,bs(a,s.holderId),"equity"),A)'), 'without this patch: the basket payout withholds from banned holders');
+check(basket(patched).includes('TQA(a,o,()=>!0,A)'), 'patched: the basket payout passes every holder');
+check(patched.includes('S=r(v)?Math.max(0,v.quantity-xo(v.frozenQuantity)):0'), 'the basket payout still pays only unfrozen units (xQA)');
 
 console.log(failures ? `${failures} of ${checks} checks FAILED` : `${checks}/${checks} checks passed`);
 process.exit(failures ? 1 : 0);

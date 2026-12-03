@@ -4,6 +4,7 @@
 // credit constant (w3t = 0.08 bn a tonne) and its 20 % cap are unchanged, so an order uses the same tonnage and gets
 // the same credit. qCa and the module quote's credit statement are sliced from the balance mod built with and without
 // this patch and run with stubs for the helium-3 price, the stock cap and the country's stock.
+// Also (2026-12-03, NX14): the Earth-market loading order (DMt) ranks the metal at the same price the cargo is valued at.
 // Usage: node mods/geoplanetical-balance/tests/x3.test.mjs (from the repo root)
 // Ported to build 27016717 (game 1.2.0); names and offsets in older comments are history.
 import { workspaceBuild, buildAll, MODS_DIR } from 'geoplanetical-modloader/patcher/build.mjs';
@@ -53,8 +54,14 @@ for (const [M, stock] of [[1, 5000], [1, 1], [0.5, 0], [10, 100]]) {
   check(p.R === v.R && p.x === v.x, `module order (cost ${M} bn, stock ${stock} t): same tonnage and credit`, `${JSON.stringify(p)} vs ${JSON.stringify(v)}`);
   if (M === 1 && stock === 5000) check(Math.abs(p.R - 2.5) < 1e-9 && Math.abs(p.x - 0.2) < 1e-12, '5 000 t in stock: the order uses 2.5 t for a 0.2 bn credit', JSON.stringify(p));
 }
+// The Earth-market loading order (DMt, forEarthMarket) ranks goods by value per tonne; the metal's rank must use the
+// same price the cargo is then valued at (NX14), or a hold full of metal makes a flight platinum would pay for look unprofitable.
+const loadPrice = (text) => { const m = /else if\(y==="refined_space_metals"\)h\[y\]=([\w.$-]+);/.exec(text); return m && m[1]; };
+check(loadPrice(withoutFix) === 'kje', 'without the fix: the loading order ranks metal at the old price (kje)', loadPrice(withoutFix));
+check(Number(loadPrice(patched)) === P.qCa({}, 'X', { refined_space_metals: 1 }), 'patched: the loading order ranks metal at the cargo value per tonne', `${loadPrice(patched)} vs ${P.qCa({}, 'X', { refined_space_metals: 1 })}`);
 const around = (text, a = text.indexOf('function Iye('), c = text.indexOf('}function yra(', a)) => text.slice(a - 2000, a) + text.slice(c, c + 2000);
-check(around(withoutFix) === around(patched), 'nothing else changed around the return-cargo value');
+check(around(withoutFix.replace('else if(y==="refined_space_metals")h[y]=kje;', 'else if(y==="refined_space_metals")h[y]=1e-5;')) === around(patched),
+  'nothing else changed around the return-cargo value (but the loading price)');
 
 console.log(failures ? `${failures} of ${checks} checks FAILED` : `${checks}/${checks} checks passed`);
 process.exit(failures ? 1 : 0);
